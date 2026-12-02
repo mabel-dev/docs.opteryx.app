@@ -80,7 +80,23 @@ draw down over the day or the month; it's the level above which you're charged
 at each check.
 
 **Data queried** — the total amount of data read from your datasets while
-running your queries.
+running your queries, with a minimum of **10 MB for each dataset a query
+reads**. Every query costs something to run, even one that reads almost nothing,
+so a query that reads 2 MB from one table counts as 10 MB, and a join of two
+small tables counts as 20 MB. Queries over more than 10 MB per dataset count
+exactly what they read.
+
+- Queries with no table, such as `SELECT 1`, and counts answered from dataset
+  statistics count as one dataset: 10 MB.
+- Generated data used as a table (`VALUES`, `GENERATE_SERIES`, `UNNEST`)
+  counts 10 MB for each one.
+- Statements that change things — creating, altering or dropping tables and
+  views, granting access, `ANALYZE` — count at least 10 MB.
+- `EXPLAIN`, `SHOW` and `SET` are free.
+
+Query details in Studio show **Data billed**, which counts against your
+allowance, and — when the minimum applied — **Data read**, what the query
+actually read.
 
 For versioned datasets, every retained version counts toward your storage.
 Maintenance work such as compaction or cleanup can change how your data is
