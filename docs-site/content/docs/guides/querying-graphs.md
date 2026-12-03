@@ -40,6 +40,7 @@ By the end of this page you'll be able to:
 - query it with `GRAPH_TABLE` inside SQL, and combine the result with joins, aggregates, CTEs and views
 - submit a query written in GQL, the ISO graph query language
 - follow paths of more than one hop with bounded quantified edges
+- build a graph of your own on top of a shared one, and query across both
 - say what a graph does and does not grant access to
 
 ## The Model
@@ -127,6 +128,8 @@ FROM public.geopolitics.borders;
 |---|---|---|---|
 | vertex | countries | Country | public.geopolitics.countries |
 | edge | borders | BORDERS | public.geopolitics.country_borders |
+
+A graph that includes other graphs also has one `include` row per included graph, with that graph's name in `table_name`. Read the included graph's own name for its element tables.
 
 The Studio uses these rows to draw the graph as a diagram in the dataset browser. The SQL editor uses them to suggest labels and properties while you write a `GRAPH_TABLE` pattern.
 
@@ -255,6 +258,99 @@ FROM GRAPH_TABLE (public.geopolitics.borders
 - **A quantified edge has to start and end on the same vertex table**, because each repeat has to continue from where the last one ended. `{1}` is the exception.
 - A `WHERE` inside the edge's brackets applies to every repeat.
 
+## Building on Another Graph
+
+Some data is the same for everyone and expensive to keep current. Vulnerability data is the usual example: CVE records, the weaknesses behind them and the attack techniques that use them change daily, and every security team needs the same copy. Other data is yours alone: what you run, where it is exposed, and what it can reach.
+
+A graph can **include** another graph. The shared graph is maintained once, and your graph adds only your own tables and the edges that connect them to it. Nothing is copied.
+
+`public.security.threat_graph` is a shared graph of this kind. Among its labels are `Cve`, over the NVD records in `public.security.nvd_vulnerabilities`, and `Weakness`, over the CWE catalogue, joined by `HAS_WEAKNESS` edges. Its definition is yours to read:
+
+~~~sql
+SHOW CREATE PROPERTY GRAPH public.security.threat_graph;
+~~~
+
+The example below belongs to an imaginary team, `acme`, so unlike the rest of this page it will not run as it is. To try it, create the five tables in a workspace you can write to and replace `acme.estate` with your own names.
+
+The team has five tables:
+
+| Table | One row per | Columns |
+|---|---|---|
+| `workloads` | running service | `id`, `name`, `internet_exposed`, `image_id` |
+| `images` | container image | `id`, `name` |
+| `findings` | vulnerability a scanner found in an image | `image_id`, `cve_id` |
+| `data_stores` | database or bucket | `id`, `name`, `sensitivity` |
+| `access` | data store a workload can read | `workload_id`, `data_store_id` |
+
+Their graph includes the threat graph and adds three vertex tables and three edge tables:
+
+~~~sql
+CREATE PROPERTY GRAPH acme.estate.attack_surface
+  INCLUDES public.security.threat_graph
+  VERTEX TABLES (
+    acme.estate.workloads   AS workloads   KEY (id) LABEL Workload  PROPERTIES (id, name, internet_exposed),
+    acme.estate.images      AS images      KEY (id) LABEL Image     PROPERTIES (id, name),
+    acme.estate.data_stores AS data_stores KEY (id) LABEL DataStore PROPERTIES (id, name, sensitivity)
+  )
+  EDGE TABLES (
+    acme.estate.workloads AS runs KEY (id)
+      SOURCE      KEY (id)       REFERENCES workloads (id)
+      DESTINATION KEY (image_id) REFERENCES images (id)
+      LABEL RUNS NO PROPERTIES,
+    acme.estate.findings AS has_finding KEY (image_id, cve_id)
+      SOURCE      KEY (image_id) REFERENCES images (id)
+      DESTINATION KEY (cve_id)   REFERENCES cves (cve_id)
+      LABEL HAS_FINDING NO PROPERTIES,
+    acme.estate.access AS can_access KEY (workload_id, data_store_id)
+      SOURCE      KEY (workload_id)   REFERENCES workloads (id)
+      DESTINATION KEY (data_store_id) REFERENCES data_stores (id)
+      LABEL CAN_ACCESS NO PROPERTIES
+  );
+~~~
+
+The `has_finding` edge is the join between the two graphs. Its destination is `cves`, which is a vertex table of the threat graph, matched on the CVE identifier that both sides already use.
+
+### An Attack Chain
+
+Which internet-facing workloads run an image with a vulnerability that is being exploited in the wild and can be attacked over the network, and can also read sensitive data?
+
+~~~sql
+SELECT workload, cve_id, cvss_score, weakness, reachable_data
+FROM GRAPH_TABLE (acme.estate.attack_surface
+       MATCH (w:Workload)-[:RUNS]->(:Image)-[:HAS_FINDING]->(c:Cve)-[:HAS_WEAKNESS]->(k:Weakness),
+             (w)-[:CAN_ACCESS]->(d:DataStore)
+       WHERE w.internet_exposed = TRUE
+         AND c.cisa_exploit_added IS NOT NULL
+         AND c.cvss_v3_attack_vector = 'NETWORK'
+         AND d.sensitivity = 'high'
+       COLUMNS (w.name AS workload, c.cve_id AS cve_id, c.cvss_score AS cvss_score,
+                k.name AS weakness, d.name AS reachable_data))
+ORDER BY cvss_score DESC, workload;
+~~~
+
+With a few rows of sample data in the team's tables, the result looks like this:
+
+| workload | cve_id | cvss_score | weakness | reachable_data |
+|---|---|---|---|---|
+| checkout-api | CVE-2021-44228 | 10.0 | Deserialization of Untrusted Data | payments-db |
+
+The pattern has two paths joined by a comma, and they share the workload `w`:
+
+- The first runs from the workload to its image, to a finding, and then **across into the threat graph**: `Cve` and `Weakness` are the included graph's labels, and `HAS_WEAKNESS` is its edge.
+- The second runs from the same workload to the data it can read.
+
+`cisa_exploit_added` is the date CISA added the CVE to its Known Exploited Vulnerabilities catalogue, so `IS NOT NULL` means it is being exploited.
+
+Written as joins, the same question needs seven tables and six join conditions, and the tables on the shared side are ones you would have to know by name.
+
+### What Including a Graph Means
+
+- **It stays current.** The included graph's definition is read each time yours is queried. If its owner adds a label or an edge, your patterns can use it straight away, and you never re-create your graph to keep up.
+- **You only add.** You can't change or hide anything in an included graph. An element name or a label can belong to only one of the graphs, so a clash is refused when you create your graph. If the included graph later gains a name you already use, queries over your graph fail with an error naming both graphs until one is renamed.
+- **You can include several graphs,** separated by commas. A graph that itself includes others can't be included.
+- **Its tables are still tables.** Everything in an included graph can be queried and joined with plain SQL, as before.
+- **Your definition shows only your part.** `SHOW CREATE PROPERTY GRAPH` on your graph returns the `INCLUDES` clause and your own tables.
+
 ## Querying with GQL
 
 `GRAPH_TABLE` puts a graph pattern inside SQL. You can also write the whole query in **GQL** ([ISO/IEC 39075](https://www.iso.org/standard/76120.html)), the ISO graph query language. GQL is not GraphQL, and it is not Cypher, although its patterns look like Cypher's.
@@ -321,6 +417,7 @@ A graph is a definition, like a view, so it is governed the same way:
 | Create, replace or drop a graph | `WRITE` on the graph's name, and `READ` on every table it names (checked at create) |
 | Read its definition (`SHOW CREATE PROPERTY GRAPH`, or its structure) | `READ` on the graph |
 | Query it (`GRAPH_TABLE` or GQL) | `READ` on the graph **and** `READ` on every table the query reads |
+| Create or query a graph that includes others | all of the above, **and** `READ` on each included graph |
 
 **A graph grants no access to its tables.** If you could read the borders graph but not `public.geopolitics.country_borders`, any pattern that uses a `BORDERS` edge would fail with a permission error naming that view. Patterns that don't use it still work. Access to the graph is checked before its definition is read, so a caller without access can't use pattern errors to find out what labels a graph has.
 
@@ -339,9 +436,10 @@ A pattern is planned as the joins it stands for, so it gets the same optimizer a
 Graph querying is new, and the supported subset is growing. Anything outside it is refused with an error that names the construct. It is never approximated. At the moment:
 
 - **Patterns:** edges must be written in full with a direction (`-[:L]->` or `<-[:L]-`). The abbreviated forms `->` and `-`, undirected edges, label expressions (`:A|B`), property maps (`{name: 'x'}`), path variables (`p = ...`) and `SHORTEST` / `ANY` path modes are not supported.
-- **Labels:** each element table has exactly one label, and a label belongs to one table. To give rows from one table different labels, define a view per label and use each view as its own element table.
+- **Labels:** labels and element names ignore case, so `(p:person)` matches `Person`. Each element table has exactly one label, and a label belongs to one table. To give rows from one table different labels, define a view per label and use each view as its own element table.
 - **Results:** return properties (`m.name`), not whole vertices or edges (`m`).
 - **`GRAPH_TABLE`:** `COLUMNS (...)` must be the last clause. Write the PGQ `IS Label` form as `:Label`. `SHOW CREATE VIEW` shows a view's `GRAPH_TABLE` in its internal form, `GRAPH_TABLE('graph', 'MATCH ...')`, which runs the same.
+- **Included graphs:** a graph that includes others can't itself be included, and dropping an included graph is not prevented.
 - **Definitions:** no expressions as properties, no `DEFAULT LABEL`, and no `ALTER PROPERTY GRAPH`. To change a graph, use `CREATE OR REPLACE`.
 
 ## See Also

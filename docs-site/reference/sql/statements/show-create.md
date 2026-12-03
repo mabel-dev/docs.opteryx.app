@@ -72,6 +72,10 @@ CREATE PROPERTY GRAPH public.geopolitics.borders
   );
 ~~~
 
+A graph that [includes other graphs](create-property-graph#building-on-another-graph)
+shows its `INCLUDES` clause and its own tables only. Run `SHOW CREATE PROPERTY GRAPH` on
+each included graph to see theirs.
+
 ### A Table's Shape, Reconstructed
 ~~~sql
 SHOW CREATE TABLE my_workspace.raw.events;

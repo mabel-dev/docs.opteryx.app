@@ -67,6 +67,26 @@ for morsel in session.execute_to_morsels(sql):
     ...
 ~~~
 
+If the graph [includes other graphs](../statements/create-property-graph#building-on-another-graph),
+its definition names them and holds none of their tables. The Jobs API reads them for
+you. In your own code, parse once to find the names, read those definitions, then parse
+again with them:
+
+~~~python
+def definition(name):
+    (morsel,) = session.execute_to_morsels(f"SHOW CREATE PROPERTY GRAPH {name}")
+    return morsel.column("create_statement").to_pylist()[0]
+
+ddl = definition("acme.estate.attack_surface")
+graph = gqlparser.parse_property_graph(ddl)
+if graph.includes:
+    included = [
+        gqlparser.parse_property_graph(definition(".".join(part.value for part in name)))
+        for name in graph.includes
+    ]
+    graph = gqlparser.parse_property_graph(ddl, included=included)
+~~~
+
 To use a graph pattern inside a SQL statement instead, see
 [GRAPH_TABLE](../statements/graph-table). It takes the same patterns.
 
@@ -171,8 +191,8 @@ permission error naming a table you can't read.
 
 ## Permissions
 
-Reading the graph's definition needs `READ` on the graph. This is checked before the
-definition is loaded. Running the query needs `READ` on every table it reads. A graph
+Reading the graph's definition needs `READ` on the graph, and on each graph it includes.
+This is checked before each definition is loaded. Running the query needs `READ` on every table it reads. A graph
 grants no access to its tables.
 
 ## See Also

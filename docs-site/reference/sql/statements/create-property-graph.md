@@ -9,12 +9,15 @@ The `CREATE PROPERTY GRAPH` statement defines a property graph over tables that 
 
 A property graph stores only its definition. Its vertices and edges are the rows of the tables it names, so it is never out of date and never needs refreshing. Query it with [GRAPH_TABLE](graph-table) or with [GQL](../advanced/adv-gql).
 
+A graph can also build on other graphs with `INCLUDES`, adding its own tables to theirs without copying their definitions.
+
 The definition is checked against its tables when it is created, and stored with every clause written out. [SHOW CREATE PROPERTY GRAPH](show-create) returns that stored text.
 
 ## Syntax
 
 ~~~sql
 CREATE [ OR REPLACE ] PROPERTY GRAPH [ IF NOT EXISTS ] <graph_name>
+  [ INCLUDES <included_graph> [, ...] ]
   VERTEX TABLES (
     <vertex_table> [, ...]
   )
@@ -22,6 +25,8 @@ CREATE [ OR REPLACE ] PROPERTY GRAPH [ IF NOT EXISTS ] <graph_name>
     <edge_table> [, ...]
   ) ];
 ~~~
+
+`VERTEX TABLES` is optional when the graph has an `INCLUDES` clause.
 
 Where `<vertex_table>` is:
 
@@ -51,12 +56,18 @@ And `<edge_table>` is:
 
 - **`<graph_name>`** — fully qualified as `<workspace>.<collection>.<graph_name>`. It shares
   the namespace with tables and views.
+- **`INCLUDES <included_graph> [, ...]`** — other property graphs, each fully qualified,
+  whose vertex and edge tables become part of this graph. This graph's edges can
+  reference their vertex tables, and patterns can use their labels. The included
+  definitions are not copied: they are read each time this graph is, so a change to an
+  included graph takes effect here straight away. See
+  [Building on Another Graph](#building-on-another-graph).
 - **`<relation>`** — a table or view, fully qualified. The same relation can appear more
   than once, under different element names (for example, as a vertex table and as an edge
   table).
 - **`<element_name>`** — the name this element goes by inside the graph. Edges use it in
   `REFERENCES` to name their vertex tables. It defaults to the relation's last name part,
-  and must be unique within the graph.
+  and must be unique within the graph, including the graphs it includes.
 - **`KEY ( <column> [, ...] )`** — the columns that identify one vertex or one edge.
   Required on every element table, vertex and edge alike: Opteryx tables have no primary
   key for it to default to.
@@ -188,6 +199,36 @@ CREATE PROPERTY GRAPH acme.infra.g
   );
 ~~~
 
+### Building on Another Graph
+`public.security.threat_graph` is a graph of published vulnerability data: CVEs, the
+weaknesses behind them, and the attack techniques that exploit them. This graph adds a
+team's own images and scanner findings to it. The `has_finding` edge ends on `cves`, a
+vertex table of the included graph:
+~~~sql
+CREATE PROPERTY GRAPH acme.estate.attack_surface
+  INCLUDES public.security.threat_graph
+  VERTEX TABLES (
+    acme.estate.images AS images KEY (id) LABEL Image PROPERTIES (id, name)
+  )
+  EDGE TABLES (
+    acme.estate.findings AS has_finding KEY (image_id, cve_id)
+      SOURCE      KEY (image_id) REFERENCES images (id)
+      DESTINATION KEY (cve_id)   REFERENCES cves (cve_id)
+      LABEL HAS_FINDING NO PROPERTIES
+  );
+~~~
+A pattern over `acme.estate.attack_surface` can now run from `Image` through
+`HAS_FINDING` into `Cve`, and on along the included graph's own edges. The
+[Querying graphs](/docs/guides/querying-graphs#building-on-another-graph) guide works
+through a full example.
+
+### Another Name for a Graph
+A graph that includes one graph and adds nothing reads exactly as that graph does:
+~~~sql
+CREATE PROPERTY GRAPH acme.estate.threats
+  INCLUDES public.security.threat_graph;
+~~~
+
 ### Redefine a Graph
 ~~~sql
 CREATE OR REPLACE PROPERTY GRAPH acme.hr.org
@@ -198,9 +239,26 @@ CREATE OR REPLACE PROPERTY GRAPH acme.hr.org
 
 - **Checked when created.** Every relation must exist and be readable by you. Every key,
   endpoint, reference and property column must exist. Every `REFERENCES` must name a
-  vertex table of this graph, with the same number of columns. Element names must be
+  vertex table of this graph or of a graph it includes, with the same number of columns. Element names must be
   unique, labels must be unique across element tables, and property names must be unique
   within an element. A definition that breaks any of these rules is refused by name.
+- **Names ignore case.** Element names and labels match whatever their case, in the
+  definition and in patterns: `REFERENCES People` finds the vertex table `people`, and
+  `(p:person)` matches the label `Person`. Two names that differ only by case are the
+  same name, so a graph cannot have both.
+- **Included graphs.**
+  - You need `READ` on each included graph to create the graph, and so does everyone who
+    queries it.
+  - An element name or a label can belong to only one of the graphs. A clash is refused
+    when the graph is created, with an error naming both graphs.
+  - The check is repeated on every read, because an included graph can change. If it
+    gains a name or label that this graph already uses, queries over this graph fail with
+    that error until one of them is renamed.
+  - An included graph cannot itself have an `INCLUDES` clause.
+  - Dropping an included graph is not prevented. Graphs that include it then fail with
+    "no such graph" until it is re-created or the clause is removed.
+  - The stored definition keeps the `INCLUDES` clause and holds none of the included
+    graphs' tables. This is the one part of a definition that is not written out in full.
 - **Stored in full.** The stored definition writes out every element name, key, endpoint,
   label and property. `PROPERTIES ALL COLUMNS` and a missing properties clause are expanded
   to the column list, and a foreign-key endpoint is written out. A column added to a table

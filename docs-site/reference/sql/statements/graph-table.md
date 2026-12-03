@@ -267,6 +267,12 @@ ORDER BY borders DESC, from_region, to_region;
   read, and `READ` on every table the pattern reads. A graph grants no access to its
   tables: a pattern that uses an edge whose table you can't read fails with a permission
   error naming that table.
+- **Included graphs.** A graph that
+  [includes other graphs](create-property-graph#building-on-another-graph) is matched
+  against all of them: one pattern can cross from its own tables into theirs. Each
+  included graph's current definition is read when the statement is planned, and needs
+  `READ` like the graph itself.
+- **Labels ignore case.** `(p:person)` matches the label `Person`.
 - **Views.** A view that uses `GRAPH_TABLE` reads the graph's current definition each time
   it runs, so `CREATE OR REPLACE PROPERTY GRAPH` affects it. `SHOW CREATE VIEW` shows the
   pattern in its internal form, `GRAPH_TABLE('<graph>', 'MATCH ...')`, which runs the same
