@@ -14,10 +14,18 @@ name. It never returns a value.
 SHOW SECRETS { IN | FROM } <workspace>;
 ~~~
 
-`IN <workspace>` is required; there is no bare `SHOW SECRETS`.
+- **`IN <workspace>`** — required; there is no bare `SHOW SECRETS`. The workspace
+  must be a plain identifier.
+- `FROM` is accepted in place of `IN`: `SHOW SECRETS FROM <workspace>` is the same
+  statement, with the same result and the same permission check.
 
 ~~~sql
 SHOW SECRETS IN analytics;
+~~~
+
+~~~sql
+-- the same listing, spelled with FROM
+SHOW SECRETS FROM analytics;
 ~~~
 
 ## Result Columns
