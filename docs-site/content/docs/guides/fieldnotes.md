@@ -17,6 +17,11 @@ It is not a notebook in the Jupyter sense. There is no code to write or run cell
 
 A fieldnote belongs to a workspace, at `https://fieldnotes.opteryx.app/{workspace}/{name}`. In Studio, each workspace in the catalog lists its fieldnotes beside its datasets, views and tasks; selecting one opens the live page.
 
+- **Star** a fieldnote with the star beside it, and it moves to the top of its workspace's list, as a starred workspace moves to the top of the catalog. Stars are yours alone and follow you between browsers.
+- **Edit** one with the pencil beside it, which opens it in the designer. The pencil only appears if you can save fieldnotes in that workspace.
+- **Search** for one with the catalog's search box, by its name or its title.
+- **See who reads a dataset**: a dataset's page lists, under *Dataset fieldnotes*, the fieldnotes whose queries read it. This is the fieldnote's lineage, recorded each time it is saved, and covers its query cells. The few custom-drawn panels shipped with the site can run their own queries, and those aren't listed.
+
 The `demo` workspace's fieldnotes are open to anyone, with no account. Try:
 
 - [CVE lookup](https://fieldnotes.opteryx.app/demo/cve?id=CVE-2017-0144): one CVE's NVD record, EPSS score, CISA KEV status, public exploits and weakness chain, joined live.
@@ -50,6 +55,6 @@ A fieldnote holds **no code**. A value a reader types reaches a query only as an
 
 ## The API
 
-Fieldnote definitions are served by the Control API: [`/v1/workspaces/{workspace}/fieldnotes`](/docs/reference/api/control-api#list-fieldnotes) lists a workspace's fieldnotes, and `/v1/workspaces/{workspace}/fieldnotes/{name}` gets, saves (`PUT`) or deletes one.
+Fieldnote definitions are served by the Control API: [`/v1/workspaces/{workspace}/fieldnotes`](/docs/reference/api/control-api#list-fieldnotes) lists a workspace's fieldnotes, and `/v1/workspaces/{workspace}/fieldnotes/{name}` gets, saves (`PUT`) or deletes one. `PUT` and `DELETE` on `/v1/workspaces/{workspace}/fieldnotes/{name}/favourite` star and unstar one for the caller.
 
 The old `/v1/workspaces/{workspace}/notebooks` paths are **deprecated**. They behave the same (the listing keeps its old `notebooks` key), and every response carries a `Deprecation: true` header and a `Link` header naming the new path. Move to `/fieldnotes`.
