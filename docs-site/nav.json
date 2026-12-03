@@ -66,6 +66,9 @@
             "Tasks and triggers": "guides/tasks-and-triggers.md"
           },
           {
+            "Fieldnotes": "guides/fieldnotes.md"
+          },
+          {
             "Querying graphs": "guides/querying-graphs.md"
           },
           {

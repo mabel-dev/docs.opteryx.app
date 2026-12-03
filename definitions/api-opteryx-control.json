@@ -3012,14 +3012,76 @@
         }
       }
     },
+    "/v1/workspaces/{workspace}/fieldnotes": {
+      "get": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "List Fieldnotes",
+        "description": "The fieldnotes in `workspace`, by name. No definitions.",
+        "operationId": "list_fieldnotes_v1_workspaces__workspace__fieldnotes_get",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Fieldnotes V1 Workspaces  Workspace  Fieldnotes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/workspaces/{workspace}/notebooks": {
       "get": {
         "tags": [
-          "Notebooks"
+          "Fieldnotes"
         ],
-        "summary": "List Notebooks",
-        "description": "The notebooks in `workspace`, by name. No definitions.",
+        "summary": "List Fieldnotes (old /notebooks path)",
+        "description": "Deprecated: use `GET /v1/workspaces/{workspace}/fieldnotes`.\n\nThe same listing under its old key, `notebooks`.",
         "operationId": "list_notebooks_v1_workspaces__workspace__notebooks_get",
+        "deprecated": true,
         "parameters": [
           {
             "name": "workspace",
@@ -3073,14 +3135,14 @@
         }
       }
     },
-    "/v1/workspaces/{workspace}/notebooks/{name}": {
+    "/v1/workspaces/{workspace}/fieldnotes/{name}": {
       "get": {
         "tags": [
-          "Notebooks"
+          "Fieldnotes"
         ],
-        "summary": "Get Notebook",
-        "description": "One notebook's definition.",
-        "operationId": "get_notebook_v1_workspaces__workspace__notebooks__name__get",
+        "summary": "Get Fieldnote",
+        "description": "One fieldnote's definition.",
+        "operationId": "get_fieldnote_v1_workspaces__workspace__fieldnotes__name__get",
         "parameters": [
           {
             "name": "workspace",
@@ -3125,7 +3187,7 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Get Notebook V1 Workspaces  Workspace  Notebooks  Name  Get"
+                  "title": "Response Get Fieldnote V1 Workspaces  Workspace  Fieldnotes  Name  Get"
                 }
               }
             }
@@ -3144,11 +3206,11 @@
       },
       "put": {
         "tags": [
-          "Notebooks"
+          "Fieldnotes"
         ],
-        "summary": "Put Notebook",
-        "description": "Create or replace a notebook.",
-        "operationId": "put_notebook_v1_workspaces__workspace__notebooks__name__put",
+        "summary": "Put Fieldnote",
+        "description": "Create or replace a fieldnote.",
+        "operationId": "put_fieldnote_v1_workspaces__workspace__fieldnotes__name__put",
         "parameters": [
           {
             "name": "workspace",
@@ -3190,7 +3252,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NotebookBody"
+                "$ref": "#/components/schemas/FieldnoteBody"
               }
             }
           }
@@ -3203,7 +3265,7 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Put Notebook V1 Workspaces  Workspace  Notebooks  Name  Put"
+                  "title": "Response Put Fieldnote V1 Workspaces  Workspace  Fieldnotes  Name  Put"
                 }
               }
             }
@@ -3222,11 +3284,221 @@
       },
       "delete": {
         "tags": [
-          "Notebooks"
+          "Fieldnotes"
         ],
-        "summary": "Delete Notebook",
-        "description": "Delete a notebook. Idempotent.",
-        "operationId": "delete_notebook_v1_workspaces__workspace__notebooks__name__delete",
+        "summary": "Delete Fieldnote",
+        "description": "Delete a fieldnote. Idempotent.",
+        "operationId": "delete_fieldnote_v1_workspaces__workspace__fieldnotes__name__delete",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workspaces/{workspace}/notebooks/{name}": {
+      "get": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "Get Fieldnote (old /notebooks path)",
+        "description": "One fieldnote's definition.",
+        "operationId": "get_fieldnote_v1_workspaces__workspace__notebooks__name__get",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Fieldnote V1 Workspaces  Workspace  Notebooks  Name  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "Put Fieldnote (old /notebooks path)",
+        "description": "Create or replace a fieldnote.",
+        "operationId": "put_fieldnote_v1_workspaces__workspace__notebooks__name__put",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FieldnoteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Put Fieldnote V1 Workspaces  Workspace  Notebooks  Name  Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "Delete Fieldnote (old /notebooks path)",
+        "description": "Delete a fieldnote. Idempotent.",
+        "operationId": "delete_fieldnote_v1_workspaces__workspace__notebooks__name__delete",
+        "deprecated": true,
         "parameters": [
           {
             "name": "workspace",
@@ -3521,6 +3793,20 @@
         ],
         "title": "DomainClaimRequest"
       },
+      "FieldnoteBody": {
+        "properties": {
+          "document": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Document"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "title": "FieldnoteBody"
+      },
       "GooglePolicy": {
         "properties": {
           "hosted_domains": {
@@ -3681,20 +3967,6 @@
         },
         "type": "object",
         "title": "MicrosoftPolicy"
-      },
-      "NotebookBody": {
-        "properties": {
-          "document": {
-            "additionalProperties": true,
-            "type": "object",
-            "title": "Document"
-          }
-        },
-        "type": "object",
-        "required": [
-          "document"
-        ],
-        "title": "NotebookBody"
       },
       "NotificationCreate": {
         "properties": {

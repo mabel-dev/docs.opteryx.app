@@ -1880,7 +1880,7 @@ kbd {
 }
 /* The shared Opteryx wordmark: mark, "Opteryx" in Space Grotesk 600 navy,
    then the product (here the section: docs / learn / blog) lowercase in
-   IBM Plex Sans 400 muted. Notebooks and Studio use the same form. */
+   IBM Plex Sans 400 muted. Fieldnotes and Studio use the same form. */
 .blog-logo {
     display: inline-flex;
     align-items: center;

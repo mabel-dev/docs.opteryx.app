@@ -48,7 +48,7 @@ Datasets under the `public` workspace are readable by any signed-in account - us
 | `public.security.ghsa_advisories_affected` | Packages/ecosystems affected by GHSA advisories, ordered by `ecosystem`. |
 | `public.security.nvd_vulnerabilities` | National Vulnerability Database (NVD) records. |
 
-Without an account, the `demo` workspace is open to anyone over [OData](/docs/guides/querying-via-odata), with no token at all. It holds copies of some of the datasets above, kept current as they change, and the views built on them that back the [public demo](https://demo.opteryx.app):
+Without an account, the `demo` workspace is open to anyone over [OData](/docs/guides/querying-via-odata), with no token at all. It holds copies of some of the datasets above, kept current as they change, and the views built on them that back the [public fieldnotes](/docs/guides/fieldnotes):
 
 | Dataset | Description |
 | --- | --- |

@@ -208,20 +208,36 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
       <td class="ep-doc"><a href="#get-workspace-guard-properties">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">List Notebooks</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks</code></td>
-      <td class="ep-doc"><a href="#list-notebooks">View</a></td>
+      <td><span class="ep-name">List Fieldnotes</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes</code></td>
+      <td class="ep-doc"><a href="#list-fieldnotes">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Get Notebook</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
-      <td class="ep-doc"><a href="#get-notebook">View</a></td>
+      <td><span class="ep-name">Get Fieldnote</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#get-fieldnote">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Put Notebook</span><span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
-      <td class="ep-doc"><a href="#put-notebook">View</a></td>
+      <td><span class="ep-name">Put Fieldnote</span><span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#put-fieldnote">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Delete Notebook</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
-      <td class="ep-doc"><a href="#delete-notebook">View</a></td>
+      <td><span class="ep-name">Delete Fieldnote</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#delete-fieldnote">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">List Fieldnotes (old /notebooks path)</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks</code></td>
+      <td class="ep-doc"><a href="#list-fieldnotes-old-notebooks-path">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Get Fieldnote (old /notebooks path)</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#get-fieldnote-old-notebooks-path">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Put Fieldnote (old /notebooks path)</span><span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#put-fieldnote-old-notebooks-path">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Delete Fieldnote (old /notebooks path)</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#delete-fieldnote-old-notebooks-path">View</a></td>
     </tr>
   </tbody>
 </table>
@@ -3509,13 +3525,272 @@ either source without knowing which one answered.
   </div>
 </details>
 
-## List Notebooks
+## List Fieldnotes
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes</code>
+
+**Tags:** Fieldnotes
+
+The fieldnotes in `workspace`, by name. No definitions.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Get Fieldnote
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code>
+
+**Tags:** Fieldnotes
+
+One fieldnote's definition.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+- **name** `string` [path; required]
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Put Fieldnote
+
+**Request:** <span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code>
+
+**Tags:** Fieldnotes
+
+Create or replace a fieldnote.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+- **name** `string` [path; required]
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Request Body
+
+- **Content-Type:** `application/json`
+  Schema: `FieldnoteBody`
+  - **document** `object` [required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="PUT" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}" data-auth-docs="/docs/reference/api/authentication-api" data-destructive="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--put">put</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
+      </div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Request body <span class="t-opt">application/json · FieldnoteBody</span></div>
+      <textarea class="t-body" spellcheck="false">{
+  "document": {}
+}</textarea>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Delete Fieldnote
+
+**Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code>
+
+**Tags:** Fieldnotes
+
+Delete a fieldnote. Idempotent.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+- **name** `string` [path; required]
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Responses
+
+- **204** — Successful Response
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="DELETE" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}" data-auth-docs="/docs/reference/api/authentication-api" data-destructive="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--delete">delete</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## List Fieldnotes (old /notebooks path)
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks</code>
 
-**Tags:** Notebooks
+**Tags:** Fieldnotes
 
-The notebooks in `workspace`, by name. No definitions.
+Deprecated: use `GET /v1/workspaces/{workspace}/fieldnotes`.
+
+The same listing under its old key, `notebooks`.
 
 ### Path Parameters
 
@@ -3568,13 +3843,13 @@ The notebooks in `workspace`, by name. No definitions.
   </div>
 </details>
 
-## Get Notebook
+## Get Fieldnote (old /notebooks path)
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code>
 
-**Tags:** Notebooks
+**Tags:** Fieldnotes
 
-One notebook's definition.
+One fieldnote's definition.
 
 ### Path Parameters
 
@@ -3630,13 +3905,13 @@ One notebook's definition.
   </div>
 </details>
 
-## Put Notebook
+## Put Fieldnote (old /notebooks path)
 
 **Request:** <span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code>
 
-**Tags:** Notebooks
+**Tags:** Fieldnotes
 
-Create or replace a notebook.
+Create or replace a fieldnote.
 
 ### Path Parameters
 
@@ -3650,7 +3925,7 @@ Create or replace a notebook.
 ### Request Body
 
 - **Content-Type:** `application/json`
-  Schema: `NotebookBody`
+  Schema: `FieldnoteBody`
   - **document** `object` [required]
 
 ### Responses
@@ -3682,7 +3957,7 @@ Create or replace a notebook.
       </div>
     </div>
     <div class="t-field">
-      <div class="t-label">Request body <span class="t-opt">application/json · NotebookBody</span></div>
+      <div class="t-label">Request body <span class="t-opt">application/json · FieldnoteBody</span></div>
       <textarea class="t-body" spellcheck="false">{
   "document": {}
 }</textarea>
@@ -3704,13 +3979,13 @@ Create or replace a notebook.
   </div>
 </details>
 
-## Delete Notebook
+## Delete Fieldnote (old /notebooks path)
 
 **Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks/<wbr>{name}</code>
 
-**Tags:** Notebooks
+**Tags:** Fieldnotes
 
-Delete a notebook. Idempotent.
+Delete a fieldnote. Idempotent.
 
 ### Path Parameters
 
