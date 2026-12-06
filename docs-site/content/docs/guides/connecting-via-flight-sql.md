@@ -7,7 +7,7 @@ description: Query the hosted Opteryx.app service over Arrow Flight SQL from Pyt
 
 This is for [opteryx.app](https://opteryx.app), the hosted service, via its Arrow Flight SQL endpoint at `flight.opteryx.app:443`. If you want a plain HTTP/JSON API instead, see [Running a Query via the API](/docs/guides/running-a-query-via-the-api); for a SQLAlchemy-based Python workflow, see [Using SQLAlchemy from a Notebook](/docs/guides/using-sqlalchemy).
 
-Flight SQL is a gRPC-based protocol: query results stream back as Arrow record batches natively, with no JSON serialization step. It's read-only in this release — no `INSERT`/`UPDATE`/`DELETE`, no prepared statements, no transactions.
+Flight SQL is a gRPC-based protocol: query results stream back as Arrow record batches natively, with no JSON serialization step. It's read-only in this release — no `INSERT`/`UPDATE`/`DELETE`, no bind parameters, no transactions.
 
 ## What you'll be able to do
 
@@ -138,7 +138,7 @@ Connection parameters, regardless of client:
 ## Things to know
 
 - **Read-only.** No writes, no `DoPut` ingestion, no transactions in this release — the same scope as the OData service, just a different transport.
-- **No prepared statements yet.** Every query is a one-shot `CommandStatementQuery`; there's no `PREPARE`/execute-with-parameters step.
+- **Prepared statements, but no bind parameters.** Drivers that route queries through a prepared statement (ADBC's `cursor.execute`, and JDBC tools generally) work, but the SQL runs exactly as written: there's no `?` placeholder binding, so put values in the query text.
 - **Dataset names are the same as everywhere else** — dot-separated names like `opteryx.test.planets`, resolved through whatever policies your token grants. See [Access and Permissions](/docs/core-concepts/access-and-permissions).
 - **No anonymous access, unlike the OData service.** `odata.opteryx` lets the `demo` workspace through with no credentials at all; the Flight SQL endpoint doesn't — every call, including a metadata call like `GetTableTypes`, needs a valid bearer token.
 
