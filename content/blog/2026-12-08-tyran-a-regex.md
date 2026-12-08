@@ -37,7 +37,7 @@ We looked at running RE2 itself and decided against it. On the shapes SQL worklo
 
 ## What tyran is
 
-Tyran is a small C++ regex engine in the Opteryx repo, next to Draken and Rugo. It depends on nothing in Opteryx. It has two halves:
+Tyran is a small C++ regex engine in the [Opteryx repo](https://github.com/mabel-dev/opteryx-core), next to Draken and Rugo. It depends on nothing in Opteryx, and it's also packaged as a standalone Python library: [mabel-dev/tyran](https://github.com/mabel-dev/tyran). It has two halves:
 
 | half | does | depends on | ships in |
 |---|---|---|---|
