@@ -21,6 +21,7 @@ tags:
 * For each pattern, the compiler picks one execution tier at plan time: literal, class-run, step program, state table, or a general matcher. A valid pattern is never refused for being slow. It runs on the general tier, and EXPLAIN says so.
 * On 100 million ClickBench rows, patterns that used to fall to the slow path got **5 to 14× faster**. `REGEXP_REPLACE` now takes any pattern, and `REGEXP_EXTRACT` and `REGEXP_COUNT` are new.
 * We pointed `LIKE` at tyran too, and kept it only where it won. General globs are about **1.6 to 2× faster**. A plain `'%x%'` stays on the substring search, which tyran loses to by 2.4×.
+* Fuzzing tyran against RE2 found 8 tyran bugs, now fixed, and one bug in RE2 itself.
 
 ## Three regex engines, each with gaps
 
@@ -131,9 +132,31 @@ The substring search wins easily. It searches the raw Parquet pages before they'
 
 So we split it by shape. The optimizer still rewrites exact, prefix, suffix and contains patterns to their own operators. What's left is the general glob, `LIKE ANY` and `NOT LIKE ALL`, and that now compiles to one tyran program. A group of ORed LIKEs becomes one alternation instead of a loop over patterns. One case surprised us. A group made only of prefixes and suffixes was **1.7× slower** as an alternation, because the old kernel tests those directly, so those groups stay where they were. ILIKE stays on its own kernel too. After the move, LIKE's own DFA and op-program compilers were deleted.
 
+## Fuzzing against RE2, and a bug in RE2
+
+"RE2's answers" is a promise, so we check it. Before releasing tyran as a standalone library, we built a differential fuzzer. It generates patterns and subjects, runs them through tyran and RE2, and reports any disagreement.
+
+It found **8 bugs in tyran**, and all are fixed. One example: a match-only state table accepted `b(?:x+a)?c` against `"bxc"`. That's wrong, because the optional group has to end in `a`.
+
+It also found one in RE2. A workaround for an older bug, already fixed, in a vendored copy of RE2 put an always-true `(?:\b|\B)` in front of patterns. With that prefix, RE2 started disagreeing with tyran. We checked the disputed cases against Perl and PCRE2, and they sided with tyran.
+
+Reduced, it looks like this. Against the subject `"-"`:
+
+| pattern | RE2 | Perl 5 | PCRE2 10.49 |
+|---|---|---|---|
+| `(?:\|-\B*)*` | [0,0) | [0,0) | [0,0) |
+| `\B(?:\|-\B*)*` | **[0,1)** | [0,0) | [0,0) |
+
+The only difference is a leading `\B`, and `\B` holds at the start of `"-"`. An assertion that holds and consumes nothing shouldn't change which match wins, but in RE2 it does, so RE2 disagrees with itself. The trigger is narrow:
+
+* an empty-width assertion at the start;
+* then a star over an alternation whose first branch is empty;
+* with a later branch that ends in a starred assertion (`\B*`).
+
+Replace `\B*` with `\B`, `\B?` or `a?` and RE2 is right again. It's still there in current upstream (google-re2 1.1.20261208), and we've reported it as [google/re2#715](https://github.com/google/re2/issues/715). Tyran isn't affected: it uses RE2's parser and simplifier, never its matcher.
+
 ## What we haven't finished
 
-* **Fuzzing has found wrong answers.** Before releasing tyran as a standalone library, we fuzzed it against RE2 itself. The first ten-minute run found real bugs, including a match-only program that misses a match RE2 finds. The library doesn't ship until they're fixed.
 * **x86 is unmeasured.** Every number here is from an Apple Silicon Mac.
 * **The general tier costs several times more per byte** than the state table. Today only EXPLAIN and telemetry show it. Whether a query should warn about it is still open.
 
@@ -143,6 +166,6 @@ So we split it by shape. The optimizer still rewrites exact, prefix, suffix and 
 * **A fallback should be slower, not refused.** Users can live with a pattern that's 3× slower. A pattern that errors because a state table got too big is a bug as far as they're concerned.
 * **Choose the tier once, and say which one.** The tier is fixed at plan time, so EXPLAIN can name it. Nothing degrades silently at run time.
 * **Make it earn the move.** LIKE moved to tyran only where tyran won, and the plain-contains case stayed on code tyran can't beat.
-* **Fuzz against the reference before anyone else does.** "RE2's answers" is only a promise if something checks it.
+* **Fuzz against the reference before anyone else does.** "RE2's answers" is only a promise if something checks it. And when you fuzz against a reference, bring a second and a third reference: sometimes the reference is the one that's wrong.
 
 — Justin
