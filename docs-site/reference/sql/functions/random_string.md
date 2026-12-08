@@ -30,6 +30,16 @@ RANDOM_STRING(n)
 
 **VARBINARY** — Returns the computed result as `VARBINARY`.
 
+## Examples
+
+```sql
+SELECT OCTET_LENGTH(RANDOM_STRING(16));
+```
+
+```
+16
+```
+
 ## Usage Notes
 
 This function is volatile. It returns `n` random bytes as `VARBINARY` for each row; the integer argument is the byte length, not a seed.

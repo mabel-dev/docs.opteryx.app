@@ -35,3 +35,23 @@ LENGTH(arr)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT name, LENGTH(name) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury | 7
+Venus | 5
+Earth | 5
+```
+
+```sql
+SELECT LENGTH(CAST('Zürich' AS NVARCHAR));
+```
+
+```
+6
+```

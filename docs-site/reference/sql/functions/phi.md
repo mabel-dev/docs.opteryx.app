@@ -24,3 +24,13 @@ PHI()
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT PHI();
+```
+
+```
+1.618033988749895
+```

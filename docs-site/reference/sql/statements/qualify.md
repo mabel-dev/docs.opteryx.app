@@ -1,6 +1,6 @@
 ---
-title: QUALIFY Clause — Opteryx Reference
-description: SQL QUALIFY clause syntax and examples for filtering on the result of a window function in Opteryx — top-N, first-row-per-partition, and how it differs from WHERE and HAVING.
+title: SQL QUALIFY Clause - Filter on Window Functions, with Examples — Opteryx
+description: What SQL QUALIFY does and when to use it - filter rows on a window function result for top-N per group and first row per partition, how it differs from WHERE and HAVING, and how to write the same query in a database without QUALIFY.
 ---
 
 # QUALIFY
@@ -103,6 +103,20 @@ SELECT name
   FROM x
  QUALIFY ROW_NUMBER() OVER (ORDER BY id) <= 2;
 ~~~
+
+## Without QUALIFY
+
+`QUALIFY` is not in the SQL standard. Snowflake, BigQuery, Databricks, DuckDB and Teradata have it; PostgreSQL, MySQL and SQL Server do not. In those, the same filter is a window function computed in a subquery and filtered outside it:
+
+~~~sql
+SELECT name, planetId
+  FROM (SELECT name, planetId,
+               ROW_NUMBER() OVER (PARTITION BY planetId ORDER BY id) AS rn
+          FROM testdata.satellites) AS numbered
+ WHERE rn = 1;
+~~~
+
+That query also runs in Opteryx and returns the same rows as the first-row-per-partition example above. `QUALIFY` saves the nesting and the extra `rn` column.
 
 ## Notes
 

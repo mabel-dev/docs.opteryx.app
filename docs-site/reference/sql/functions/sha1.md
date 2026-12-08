@@ -29,3 +29,13 @@ SHA1(val)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT SHA1('Opteryx');
+```
+
+```
+f574eb6fb2355eb457c76bfd186b8bc525e5dbb1
+```

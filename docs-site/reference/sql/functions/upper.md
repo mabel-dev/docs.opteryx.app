@@ -29,3 +29,15 @@ UPPER(str)
 ## Returns
 
 **same as `str`** — Returns a value with the same type as `str`.
+
+## Examples
+
+```sql
+SELECT UPPER(name) FROM $planets WHERE id <= 3;
+```
+
+```
+MERCURY
+VENUS
+EARTH
+```

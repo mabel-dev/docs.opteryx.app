@@ -33,3 +33,14 @@ REPLACE(string, search, replace_val)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT REPLACE(name, 'ur', 'UR') FROM $planets WHERE id IN (1, 7);
+```
+
+```
+MercURy
+Uranus
+```

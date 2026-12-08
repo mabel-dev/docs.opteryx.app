@@ -33,3 +33,21 @@ TIME_BUCKET(magnitude, units, date)
 ## Returns
 
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
+
+## Examples
+
+```sql
+SELECT TIME_BUCKET(15, 'minute', CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+```
+
+```
+2026-12-08 14:30:00+00:00
+```
+
+```sql
+SELECT TIME_BUCKET(1, 'week', CAST('2026-12-08' AS DATE));
+```
+
+```
+2026-12-07 00:00:00+00:00
+```

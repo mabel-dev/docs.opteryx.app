@@ -29,3 +29,13 @@ BASE64_ENCODE(blob)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT BASE64_ENCODE('Opteryx');
+```
+
+```
+T3B0ZXJ5eA==
+```

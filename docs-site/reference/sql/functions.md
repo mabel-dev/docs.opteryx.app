@@ -33,7 +33,7 @@ The following functions are supported by Opteryx.  Click a name for details.
 - [EXTRACT](functions/extract) — Extract a part from a date/timestamp.
 - [FORMAT_TIMESTAMP](functions/format_timestamp) — Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE convention: pattern first).
 - [FROM_UNIXTIME](functions/from_unixtime) — Convert Unix timestamp to TIMESTAMP.
-- [TIMEDIFF](functions/timediff) — Difference between two times.
+- [TIMEDIFF](functions/timediff) — Whole hours from time1 to time2.
 - [TIME_BUCKET](functions/time_bucket) — Bucket date into fixed-width intervals.
 - [UNIXTIME](functions/unixtime) — Convert TIMESTAMP to Unix epoch seconds.
 
@@ -86,6 +86,8 @@ The following functions are supported by Opteryx.  Click a name for details.
 - [MATCH](functions/match) — Text matching by embedding cosine similarity.
 - [OCTET_LENGTH](functions/octet_length) — Return the number of bytes in a string, regardless of string type.
 - [POSITION](functions/position) — Find position of substring.
+- [REGEXP_COUNT](functions/regexp_count) — Count regex matches.
+- [REGEXP_EXTRACT](functions/regexp_extract) — Extract the first regex match.
 - [REGEXP_REPLACE](functions/regexp_replace) — Replace using regex pattern.
 - [REPLACE](functions/replace) — Replace all occurrences.
 - [REVERSE](functions/reverse) — Reverse a string.
@@ -112,7 +114,7 @@ The following functions are supported by Opteryx.  Click a name for details.
 ## Utility Functions
 
 - [COALESCE](functions/coalesce) — Return first non-null argument.
-- [CONNECTION_ID](functions/connection_id) — Current connection identifier.
+- [CONNECTION_ID](functions/connection_id) — The session's query id.
 - [DATABASE](functions/database) — Current database name.
 - [GENERATE_SERIES](functions/generate_series) — Build an array of evenly spaced integers or timestamps.
 - [IFNOTNULL](functions/ifnotnull) — Return second argument if first is not null.

@@ -29,3 +29,23 @@ MD5(val)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT MD5('Opteryx');
+```
+
+```
+b43353f0768d9acb0c6b9d5301485547
+```
+
+```sql
+SELECT name, LEFT(MD5(name), 8) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury | 34dae487
+Venus | 0bdc508a
+Earth | 5cdd21c9
+```

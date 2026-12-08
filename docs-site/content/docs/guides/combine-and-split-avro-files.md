@@ -1,6 +1,6 @@
 ---
-title: Combine and Split Avro Files - the rugo Command
-description: Merge many Avro files into one, or split a big one into parts, with the rugo command. Avro can't be joined with cat, and nested records are flattened to JSON text on the way through, so here is what to expect.
+title: Merge Avro Files into One (and Split Them) - rugo, avro-tools or Python
+description: How to merge two or more Avro files into one. Avro can't be joined with cat; use rugo merge, avro-tools concat, or a few lines of fastavro in Python. Also how to split a big Avro file into parts, and merge Avro straight into Parquet.
 ---
 
 # Combine and Split Avro Files
@@ -86,6 +86,37 @@ merged 3 files (4630 rows) -> space_missions_all.parquet
 That is usually the better end state. Avro is a good format to write and a poor one to query, and combining a pile of small Avro files into one Parquet file does two jobs in a single step. See [Convert Avro to Parquet](/docs/guides/convert-avro-to-parquet) for how types come across.
 
 `rugo split` has a matching option, `--format`: `rugo split big.avro --rows 100000 --format parquet` writes Parquet parts.
+
+## Other Ways to Merge Avro Files
+
+Rugo isn't the only tool for this, and when the schema has nested records and must come out exactly as it went in, one of these is the better choice.
+
+**avro-tools**, the Java command line from the Apache Avro project, has `concat`. It copies the data blocks across without decoding them, so the schema is kept exactly, but every input must have the same schema and codec:
+
+```bash
+java -jar avro-tools.jar concat part-1.avro part-2.avro merged.avro
+```
+
+**Python with fastavro** decodes and re-encodes each record, so the writer schema is whatever you pass it. Taking the first file's schema keeps nested records as records:
+
+```python
+from fastavro import reader, writer
+
+inputs = ["part-1.avro", "part-2.avro"]
+
+with open(inputs[0], "rb") as f:
+    schema = reader(f).writer_schema
+
+def records():
+    for name in inputs:
+        with open(name, "rb") as f:
+            yield from reader(f)
+
+with open("merged.avro", "wb") as out:
+    writer(out, schema, records(), codec="deflate")
+```
+
+Records stream through one at a time, so this works on files larger than memory. Files whose schemas differ need resolving to one reader schema first; `reader(f, reader_schema=schema)` applies Avro's schema-evolution rules as it reads.
 
 ## Large Files
 

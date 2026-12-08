@@ -88,7 +88,7 @@ const PLACEHOLDER = /\bmy_[a-z_]+\b|\byour[-_][a-z]|<[a-z_][a-z_ -]*>|\.\.\.|\bx
 // Workspaces every signed-in reader can read (personal is their own; `$me`
 // resolves to it). An example over any other workspace is illustrating a
 // shape, not something the reader can run, so it gets no link.
-const RUNNABLE_WORKSPACES = new Set(["public", "demo", "samples", "personal"]);
+const RUNNABLE_WORKSPACES = new Set(["public", "samples", "personal"]);
 
 function readsOnlyRunnableTables(sql: string): boolean {
   // Strip strings and comments so a name inside one isn't read as a table.

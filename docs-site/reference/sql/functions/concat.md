@@ -1,6 +1,6 @@
 ---
 title: CONCAT — Opteryx Function
-description: Concatenates multiple string arguments into a single string.
+description: Concatenates multiple string arguments into a single string. NULL arguments are skipped, unlike the `||` operator, where any NULL operand makes the result NULL.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Concatenates multiple string arguments into a single string.
 
 # CONCAT
 
-Concatenates multiple string arguments into a single string.
+Concatenates multiple string arguments into a single string. NULL arguments are skipped, unlike the `||` operator, where any NULL operand makes the result NULL.
 
 **Category:** String Functions
 
@@ -35,3 +35,23 @@ CONCAT(str1, str2, [strs...])
 **VARCHAR** — Returns the computed result as `VARCHAR`.
 **NVARCHAR** — Returns the computed result as `NVARCHAR`.
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT CONCAT(name, ' has ', CAST(number_of_moons AS VARCHAR), ' moons') FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury has 0 moons
+Venus has 0 moons
+Earth has 1 moons
+```
+
+```sql
+SELECT CONCAT('Opteryx', NULL, ' SQL');
+```
+
+```
+Opteryx SQL
+```

@@ -29,3 +29,13 @@ LEAST(arr)
 ## Returns
 
 **element type of `arr`** — Returns a single element from `arr`, preserving the array's element type.
+
+## Examples
+
+```sql
+SELECT LEAST([3, 9, 1]);
+```
+
+```
+1
+```

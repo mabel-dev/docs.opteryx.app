@@ -31,3 +31,15 @@ RIGHT(string, length)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT RIGHT(name, 3) FROM $planets WHERE id <= 3;
+```
+
+```
+ury
+nus
+rth
+```

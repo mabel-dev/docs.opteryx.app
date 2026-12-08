@@ -29,3 +29,15 @@ LOWER(str)
 ## Returns
 
 **same as `str`** — Returns a value with the same type as `str`.
+
+## Examples
+
+```sql
+SELECT LOWER(name) FROM $planets WHERE id <= 3;
+```
+
+```
+mercury
+venus
+earth
+```

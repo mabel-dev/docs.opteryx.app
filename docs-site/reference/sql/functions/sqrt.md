@@ -1,6 +1,6 @@
 ---
 title: SQRT — Opteryx Function
-description: Calculates the square root of the input number.
+description: Computes the square root of the input as a FLOAT64. The result follows IEEE 754 like the rest of the engine's float arithmetic (`POWER`, `LOG`, `/`): a negative input, integer or DECIMAL included, gives `NaN` rather than an error.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Calculates the square root of the input number.
 
 # SQRT
 
-Calculates the square root of the input number.
+Computes the square root of the input as a FLOAT64. The result follows IEEE 754 like the rest of the engine's float arithmetic (`POWER`, `LOG`, `/`): a negative input, integer or DECIMAL included, gives `NaN` rather than an error.
 
 **Category:** Numeric Functions
 
@@ -29,3 +29,13 @@ SQRT(num)
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT SQRT(16), SQRT(2);
+```
+
+```
+4.0 | 1.4142135623730951
+```

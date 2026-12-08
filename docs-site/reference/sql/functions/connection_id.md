@@ -1,6 +1,6 @@
 ---
 title: CONNECTION_ID — Opteryx Function
-description: Current connection identifier.
+description: The id of the session running the statement, as a VARCHAR: the `query_id` the caller gave the session, otherwise one the session generated. Stable for every statement the session runs, and never NULL.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Current connection identifier.
 
 # CONNECTION_ID
 
-Current connection identifier.
+The id of the session running the statement, as a VARCHAR: the `query_id` the caller gave the session, otherwise one the session generated. Stable for every statement the session runs, and never NULL.
 
 **Category:** Utility Functions
 
@@ -23,4 +23,14 @@ CONNECTION_ID()
 
 ## Returns
 
-**INTEGER** — Returns the computed result as `INTEGER`.
+**VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT CONNECTION_ID() IS NOT NULL;
+```
+
+```
+true
+```

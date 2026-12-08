@@ -29,3 +29,13 @@ HEX_DECODE(blob)
 ## Returns
 
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT HEX_DECODE('4F707465727978');
+```
+
+```
+Opteryx
+```

@@ -1,6 +1,6 @@
 ---
 title: CONCAT_WS — Opteryx Function
-description: Concatenates strings with specified separator, skipping nulls.
+description: Concatenates strings, putting the separator between each pair. NULL values are skipped, along with the separator they would have brought; if every value is NULL the result is an empty string. A NULL separator makes the result NULL.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Concatenates strings with specified separator, skipping nulls.
 
 # CONCAT_WS
 
-Concatenates strings with specified separator, skipping nulls.
+Concatenates strings, putting the separator between each pair. NULL values are skipped, along with the separator they would have brought; if every value is NULL the result is an empty string. A NULL separator makes the result NULL.
 
 **Category:** String Functions
 
@@ -35,3 +35,40 @@ CONCAT_WS(separator, str1, [strs...])
 **VARCHAR** — Returns the computed result as `VARCHAR`.
 **NVARCHAR** — Returns the computed result as `NVARCHAR`.
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT CONCAT_WS('-', '2026', '12', '08');
+```
+
+```
+2026-12-08
+```
+
+```sql
+SELECT CONCAT_WS(', ', name, CAST(number_of_moons AS VARCHAR)) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury, 0
+Venus, 0
+Earth, 1
+```
+
+```sql
+SELECT CONCAT_WS('-', 'a', NULL, 'c');
+```
+
+```
+a-c
+```
+
+```sql
+SELECT name, CONCAT_WS(' / ', name, CASE WHEN number_of_moons > 0 THEN 'has moons' END) FROM $planets WHERE id IN (2, 3);
+```
+
+```
+Venus | Venus
+Earth | Earth / has moons
+```

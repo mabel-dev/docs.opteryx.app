@@ -31,3 +31,32 @@ COALESCE(arg0, [args...])
 ## Returns
 
 **compatible input type** — Returns the first non-null argument using a type compatible with the supplied values.
+
+## Examples
+
+```sql
+SELECT COALESCE(NULL, NULL, 'third', 'fourth');
+```
+
+```
+third
+```
+
+```sql
+SELECT name, COALESCE(CASE WHEN number_of_moons > 0 THEN number_of_moons END, -1) FROM $planets WHERE id <= 4;
+```
+
+```
+Mercury | -1
+Venus | -1
+Earth | 1
+Mars | 2
+```
+
+```sql
+SELECT COALESCE(NULL, 1, 2.5);
+```
+
+```
+1.0
+```

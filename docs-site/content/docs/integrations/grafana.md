@@ -12,7 +12,7 @@ description: Chart Opteryx.app datasets in Grafana through the OData service and
 ## Prerequisites
 
 - Grafana. These steps were tested with Grafana 12.2.0 and Infinity 3.11.1, in Docker.
-- For the `demo` workspace, nothing else: it's readable without a token, and the example below uses it.
+- For the `public` workspace, nothing else: it's curated open data, readable without signing in, and the example below uses it.
 - For any other workspace: an opteryx.app client ID and client secret from the [Authentication API](/docs/reference/api/authentication-api).
 
 ## Install
@@ -50,7 +50,7 @@ datasources:
 
 ### Authenticating for private workspaces
 
-Anything outside the `demo` workspace needs credentials. The OData service accepts HTTP Basic authentication with the client ID as the user name and the client secret as the password. It exchanges them for an access token on each request. Add a second data source:
+Anything outside the `public` workspace needs credentials. The OData service accepts HTTP Basic authentication with the client ID as the user name and the client secret as the password. It exchanges them for an access token on each request. Add a second data source:
 
 ```yaml
   - name: Opteryx OData (authenticated)
@@ -70,10 +70,10 @@ Grafana replaces `$OPTERYX_CLIENT_ID` and `$OPTERYX_CLIENT_SECRET` with environm
 
 ## Minimal Working Example
 
-This panel charts how many news articles the GDELT project processed in each 15-minute batch, from `demo.geopolitics.gdelt_coverage_by_batch`. In a new dashboard, add a **Time series** panel using the **Opteryx OData** data source, and set the query to:
+This panel charts how many news articles the GDELT project processed in each 15-minute batch, from `public.geopolitics._gdelt_coverage_by_batch`. Its name starts with `_`, so it's hidden from the catalog listing, but it can still be read by name. In a new dashboard, add a **Time series** panel using the **Opteryx OData** data source, and set the query to:
 
 - **Type:** JSON, **Parser:** Backend, **Source:** URL, **Format:** Time Series
-- **URL:** `https://odata.opteryx.app/api/v4/demo/geopolitics/gdelt_coverage_by_batch`
+- **URL:** `https://odata.opteryx.app/api/v4/public/geopolitics/_gdelt_coverage_by_batch`
 - **Headers, Request params → URL Query Params:**
 
   | Key | Value |
@@ -108,7 +108,7 @@ The same panel as provisioned dashboard JSON:
           "source": "url",
           "parser": "backend",
           "format": "timeseries",
-          "url": "https://odata.opteryx.app/api/v4/demo/geopolitics/gdelt_coverage_by_batch",
+          "url": "https://odata.opteryx.app/api/v4/public/geopolitics/_gdelt_coverage_by_batch",
           "url_options": {
             "method": "GET",
             "params": [
@@ -139,7 +139,7 @@ For a private dataset, select the **Opteryx OData (authenticated)** data source 
 - **Aggregate on the server.** Each panel refresh is a live query. Use `$filter`, `$select` and `$apply` to send back only what the panel draws. See [Querying via OData](/docs/guides/querying-via-odata) for the syntax.
 - **No SQL.** Grafana queries Opteryx through OData, not SQL. For a SQL-based dashboard tool, see [Apache Superset](/docs/integrations/superset).
 - **Read-only.** The OData service doesn't support writes.
-- **`401 Unauthorized`** (shown as `unsuccessful HTTP response code`) means the request reached a dataset outside `demo` without credentials. Use the authenticated data source, and check that the environment variables were set when Grafana started.
+- **`401 Unauthorized`** (shown as `unsuccessful HTTP response code`) means the request reached a dataset outside `public` without credentials. Use the authenticated data source, and check that the environment variables were set when Grafana started.
 - **An empty panel with no error** usually means the `$filter` matched nothing in the current time range. Widen the time picker, or check the dataset's timestamp column with the same URL in a browser.
 
 ## Related

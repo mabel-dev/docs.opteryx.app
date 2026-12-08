@@ -38,6 +38,28 @@ SUBSTRING(str FROM start FOR length)
 
 **same as `string`** — Returns a value with the same type as `string`.
 
+## Examples
+
+```sql
+SELECT SUBSTRING(name, 1, 3) FROM $planets WHERE id <= 3;
+```
+
+```
+Mer
+Ven
+Ear
+```
+
+```sql
+SELECT SUBSTRING(name FROM 2 FOR 3) FROM $planets WHERE id <= 3;
+```
+
+```
+erc
+enu
+art
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `SUBSTRING(str FROM start FOR length)`. Opteryx also accepts `SUBSTRING(str[, start[, length]])`.

@@ -70,7 +70,7 @@ Superset doesn't ship an Opteryx engine spec yet, so it treats Opteryx as a gene
   ```sql
   SELECT DATE_TRUNC('hour', date_added) AS hour,
          SUM(articles)                  AS articles
-    FROM demo.geopolitics.gdelt_coverage_by_batch
+    FROM public.geopolitics._gdelt_coverage_by_batch
    WHERE date_added >= NOW() - INTERVAL '7' DAY
    GROUP BY DATE_TRUNC('hour', date_added)
   ```

@@ -32,7 +32,7 @@ Power BI and Excel connect through OData: see [Iceberg in Power BI and Excel](/d
 ## Choosing a Connection
 
 - **SQL tools** (Superset, notebooks, Streamlit) use `opteryx-sqlalchemy`. It needs a client ID and client secret from the [Authentication API](/docs/reference/api/authentication-api).
-- **Tools that read JSON over HTTP** (Grafana, Power BI, Excel) use the OData service. The `demo` workspace is readable without credentials. Other workspaces accept HTTP Basic authentication with the client ID and secret.
+- **Tools that read JSON over HTTP** (Grafana, Power BI, Excel) use the OData service. The `public` workspace is readable without signing in (curated open data; anything outside it needs a token). Other workspaces accept HTTP Basic authentication with the client ID and secret.
 - **Arrow-native tools** can use [Flight SQL](/docs/guides/connecting-via-flight-sql), which streams results as Arrow record batches.
 
 - **dbt** uses the [`dbt-opteryx`](/docs/integrations/dbt) adapter, which runs statements through the opteryx.app jobs API with the same client ID and secret.

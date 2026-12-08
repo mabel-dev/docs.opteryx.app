@@ -7,7 +7,7 @@ description: A hands-on Opteryx Studio walkthrough - build your own table from p
 
 This page is a complete round trip in [Opteryx Studio](https://opteryx.app): you create a table of your own, query it, change it, look at what those changes did to it, then remove it again. It takes about ten minutes and leaves nothing behind.
 
-Nothing needs to be uploaded first — the table is built from `public.astronomy.planets`, one of the sample datasets everyone signed in can read. If you'd rather start from your own file, [Load and Query Data](reading-data) covers the upload flow; every step below works the same way against an uploaded table.
+Nothing needs to be uploaded first — the table is built from `public.astronomy.planets`, one of the sample datasets in the `public` workspace, which anyone can read. If you'd rather start from your own file, [Load and Query Data](reading-data) covers the upload flow; every step below works the same way against an uploaded table.
 
 If you haven't signed in yet, start with [Logging In](registration), and [Site Tour](quick-start) for where the editor and catalog panel are.
 

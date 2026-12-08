@@ -1,6 +1,6 @@
 ---
 title: COSINE_DISTANCE — Opteryx Function
-description: Embeds both texts with the active embedding provider and returns 1 - cosine similarity. As the leading ORDER BY key, rows whose distance is NULL (no text, so no embedding) are not returned. `ORDER BY COSINE_DISTANCE(col, 'query') LIMIT k` on a column with a vector index is answered through the index - exactly, unless the `nprobe` variable is set, when only that many clusters per file are searched (approximate).
+description: Embeds both texts with the active embedding provider and returns 1 - cosine similarity.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Embeds both texts with the active embedding provider and returns 1 
 
 # COSINE_DISTANCE
 
-Embeds both texts with the active embedding provider and returns 1 - cosine similarity. As the leading ORDER BY key, rows whose distance is NULL (no text, so no embedding) are not returned. `ORDER BY COSINE_DISTANCE(col, 'query') LIMIT k` on a column with a vector index is answered through the index - exactly, unless the `nprobe` variable is set, when only that many clusters per file are searched (approximate).
+Embeds both texts with the active embedding provider and returns 1 - cosine similarity.
 
 **Category:** Text Similarity Functions
 
@@ -21,12 +21,20 @@ Embeds both texts with the active embedding provider and returns 1 - cosine simi
 COSINE_DISTANCE(arr, vec)
 ```
 
+```sql
+COSINE_DISTANCE(index, query)
+```
+
 ## Arguments
 
 - **arr** `varchar`
     First text input.
 - **vec** `varchar`
     Second text input.
+- **index** `vector`
+    Input value of type `vector`.
+- **query** `varchar`
+    String input value.
 
 ## Returns
 

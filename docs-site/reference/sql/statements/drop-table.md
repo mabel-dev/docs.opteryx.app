@@ -1,6 +1,6 @@
 ---
-title: DROP TABLE Statement — Opteryx Reference
-description: SQL DROP TABLE statement syntax and examples for removing tables in Opteryx
+title: DROP TABLE - SQL Syntax, IF EXISTS and Examples — Opteryx
+description: SQL DROP TABLE syntax and examples - drop one or several tables, DROP TABLE IF EXISTS, what is not supported (CASCADE, PURGE), and when to use TRUNCATE or DELETE instead.
 ---
 
 # DROP TABLE
@@ -36,6 +36,14 @@ DROP TABLE workspace.collection.table1, workspace.collection.table2;
 ~~~sql
 DROP TABLE IF EXISTS workspace.collection.staging_data;
 ~~~
+
+## DROP TABLE, TRUNCATE or DELETE?
+
+| You want to | Use |
+| --- | --- |
+| Remove the table, its schema and its data | `DROP TABLE` |
+| Empty the table but keep it, and its schema, for new rows | [TRUNCATE TABLE](truncate-table) |
+| Remove only the rows that match a condition | [DELETE](delete) |
 
 ## Notes
 

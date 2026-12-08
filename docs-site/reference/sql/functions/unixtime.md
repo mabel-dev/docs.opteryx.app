@@ -33,3 +33,13 @@ UNIXTIME()
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT UNIXTIME(CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+```
+
+```
+1796740512
+```

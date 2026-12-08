@@ -29,3 +29,21 @@ SORT(arr)
 ## Returns
 
 **same as `arr`** — Returns a sorted array while preserving the input array type.
+
+## Examples
+
+```sql
+SELECT SORT([3, 9, 1, 4]);
+```
+
+```
+[1, 3, 4, 9]
+```
+
+```sql
+SELECT SORT(SPLIT('Venus,Earth,Mars', ','));
+```
+
+```
+['Earth', 'Mars', 'Venus']
+```

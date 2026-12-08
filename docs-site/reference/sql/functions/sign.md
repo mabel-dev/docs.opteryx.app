@@ -29,3 +29,13 @@ SIGN(num)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT SIGN(-12), SIGN(0), SIGN(4.5);
+```
+
+```
+-1 | 0 | 1
+```

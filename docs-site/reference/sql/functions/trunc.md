@@ -41,6 +41,40 @@ TRUNC(value, unit)
 **FLOAT** — Returns the computed result as `FLOAT`.
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
 
+## Examples
+
+```sql
+SELECT TRUNC(2.987), TRUNC(-2.987);
+```
+
+```
+2.0 | -2.0
+```
+
+```sql
+SELECT TRUNC(3.14159, 2);
+```
+
+```
+3.14
+```
+
+```sql
+SELECT TRUNC(CAST('2026-12-08 14:35:12' AS TIMESTAMP), 'month');
+```
+
+```
+2026-12-01 00:00:00+00:00
+```
+
+```sql
+SELECT TRUNC(CAST('2026-12-08' AS DATE), 'year');
+```
+
+```
+2026-01-01 00:00:00+00:00
+```
+
 ## Usage Notes
 
 Truncation is performed toward zero rather than toward negative infinity.

@@ -33,3 +33,29 @@ DATEDIFF(part, date, end)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT DATEDIFF('days', CAST('2026-01-01' AS DATE), CAST('2026-12-08' AS DATE));
+```
+
+```
+341
+```
+
+```sql
+SELECT DATEDIFF('years', CAST('2025-12-31' AS DATE), CAST('2026-01-01' AS DATE));
+```
+
+```
+1
+```
+
+```sql
+SELECT DATEDIFF('days', CAST('2026-12-08' AS DATE), CAST('2026-12-01' AS DATE));
+```
+
+```
+-7
+```

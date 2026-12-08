@@ -36,6 +36,34 @@ ROUND(num, precision)
 
 **FLOAT** — Returns the computed result as `FLOAT`.
 
+## Examples
+
+```sql
+SELECT ROUND(2.5), ROUND(3.5), ROUND(-2.5);
+```
+
+```
+3.0 | 4.0 | -3.0
+```
+
+```sql
+SELECT ROUND(3.14159, 2);
+```
+
+```
+3.14
+```
+
+```sql
+SELECT name, ROUND(LOG(diameter, 10), 2) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury | 3.69
+Venus | 4.08
+Earth | 4.11
+```
+
 ## Usage Notes
 
 Uses PyArrow's default half-to-even rule to break ties when a value falls exactly between two candidates.

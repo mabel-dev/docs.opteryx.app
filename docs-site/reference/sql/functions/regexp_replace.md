@@ -28,8 +28,39 @@ REGEXP_REPLACE(string, pattern, replacement)
 - **pattern** `varchar` [constant]
     Regular expression pattern to match in the input string. Must be a constant expression.
 - **replacement** `varchar` [constant]
-    Only the whole-match capture reference `'\1'` is supported. An arbitrary replacement template is refused. Must be a constant expression.
+    The text each match is replaced with. `\0` is the whole match and `\1` to `\9` are capture groups; any other backslash sequence is refused. Must be a constant expression.
 
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT REGEXP_REPLACE(name, '[aeiou]', '_') FROM $planets WHERE id <= 3;
+```
+
+```
+M_rc_ry
+V_n_s
+E_rth
+```
+
+```sql
+SELECT REGEXP_REPLACE(name, '^(.)(.*)$', '\2\1') FROM $planets WHERE id <= 3;
+```
+
+```
+ercuryM
+enusV
+arthE
+```
+
+```sql
+SELECT REGEXP_REPLACE(name, '(?i)^m', '<\0>') FROM $planets WHERE id IN (1, 2);
+```
+
+```
+<M>ercury
+Venus
+```

@@ -29,3 +29,13 @@ HASH(val)
 ## Returns
 
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT HASH('Opteryx');
+```
+
+```
+8a7233d2e4d88932
+```

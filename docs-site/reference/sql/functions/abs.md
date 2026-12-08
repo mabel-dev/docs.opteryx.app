@@ -29,3 +29,13 @@ ABS(num)
 ## Returns
 
 **same as `num`** — Returns a value with the same type as `num`.
+
+## Examples
+
+```sql
+SELECT ABS(-7), ABS(3.5);
+```
+
+```
+7 | 3.5
+```

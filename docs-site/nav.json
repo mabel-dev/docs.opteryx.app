@@ -669,6 +669,12 @@
                     "POSITION": "reference/sql/functions/position.md"
                   },
                   {
+                    "REGEXP_COUNT": "reference/sql/functions/regexp_count.md"
+                  },
+                  {
+                    "REGEXP_EXTRACT": "reference/sql/functions/regexp_extract.md"
+                  },
+                  {
                     "REGEXP_REPLACE": "reference/sql/functions/regexp_replace.md"
                   },
                   {

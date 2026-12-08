@@ -24,3 +24,13 @@ PI()
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT PI();
+```
+
+```
+3.141592653589793
+```

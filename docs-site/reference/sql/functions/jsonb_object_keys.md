@@ -29,3 +29,13 @@ JSONB_OBJECT_KEYS(json)
 ## Returns
 
 **ARRAY<VARIANT>** — Returns the computed result as `ARRAY<VARIANT>`.
+
+## Examples
+
+```sql
+SELECT JSONB_OBJECT_KEYS('{"name": "Earth", "moons": 1}');
+```
+
+```
+['name', 'moons']
+```

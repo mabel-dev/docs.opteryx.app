@@ -29,3 +29,15 @@ REVERSE(string)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT REVERSE(name) FROM $planets WHERE id <= 3;
+```
+
+```
+yrucreM
+suneV
+htraE
+```

@@ -29,3 +29,15 @@ SOUNDEX(string)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT name, SOUNDEX(name) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury | M626
+Venus | V520
+Earth | E630
+```

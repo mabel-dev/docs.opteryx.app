@@ -31,3 +31,13 @@ LOG(num, base)
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT LOG(100, 10), LOG(8, 2);
+```
+
+```
+2.0 | 3.0
+```

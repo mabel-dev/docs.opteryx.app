@@ -42,3 +42,29 @@ GENERATE_SERIES(start, stop, step)
 
 **ARRAY<INT64>** — Returns the computed result as `ARRAY<INT64>`.
 **ARRAY<TIMESTAMP[US]>** — Returns the computed result as `ARRAY<TIMESTAMP[US]>`.
+
+## Examples
+
+```sql
+SELECT GENERATE_SERIES(4);
+```
+
+```
+[1, 2, 3, 4]
+```
+
+```sql
+SELECT GENERATE_SERIES(0, 20, 5);
+```
+
+```
+[0, 5, 10, 15, 20]
+```
+
+```sql
+SELECT GENERATE_SERIES(5, 1);
+```
+
+```
+[]
+```

@@ -18,7 +18,7 @@ Working across the screenshot above:
 - **Reference panel** (right, toggled with the graduation-cap icon) — SQL basics and a searchable function list, handy while you're still learning the dialect.
 - Along the bottom, **Datasets** and **Recent queries** toggle the catalog and query-history panels. **Settings** — including the API tokens for programmatic access — live under your avatar in the top-right corner (see [Logging In](registration)).
 
-A handful of datasets under the `public` schema — including `astronomy.moons`, queried in the screenshot above — are readable by anyone signed in, with no upload required. See [Load and Query Data](reading-data) for the full list, and for what else `public` includes (geopolitical, security, and sales reference tables).
+A handful of datasets under the `public` schema — including `astronomy.moons`, queried in the screenshot above — are readable by anyone, without signing in or uploading anything. See [Load and Query Data](reading-data) for the full list, and for what else `public` includes (geopolitical, security, and sales reference tables).
 
 ## Next steps
 

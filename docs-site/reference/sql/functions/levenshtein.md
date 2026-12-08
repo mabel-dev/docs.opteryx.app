@@ -31,3 +31,21 @@ LEVENSHTEIN(string, str2)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT LEVENSHTEIN('Mars', 'Mercury');
+```
+
+```
+5
+```
+
+```sql
+SELECT name FROM $planets WHERE LEVENSHTEIN(name, 'Satrun') <= 2;
+```
+
+```
+Saturn
+```

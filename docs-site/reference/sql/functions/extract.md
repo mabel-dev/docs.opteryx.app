@@ -32,6 +32,24 @@ EXTRACT(part FROM date)
 
 **integer** — Returns the requested part as an `integer`; `epoch` returns whole Unix epoch seconds.
 
+## Examples
+
+```sql
+SELECT EXTRACT(YEAR FROM CAST('2026-12-08' AS DATE)), EXTRACT(QUARTER FROM CAST('2026-12-08' AS DATE));
+```
+
+```
+2026 | 4
+```
+
+```sql
+SELECT EXTRACT(EPOCH FROM CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+```
+
+```
+1796740512
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `EXTRACT(part FROM date)`. The supported parts are `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` and `epoch`; each returns an `integer`. `epoch` is whole Unix epoch seconds - `EXTRACT(EPOCH FROM ts)` is the same value as `TO_UNIXTIME(ts)`, and is planned as that call. Sub-day parts require a TIMESTAMP operand.

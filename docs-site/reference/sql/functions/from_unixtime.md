@@ -29,3 +29,21 @@ FROM_UNIXTIME(ts)
 ## Returns
 
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
+
+## Examples
+
+```sql
+SELECT FROM_UNIXTIME(0);
+```
+
+```
+1970-01-01 00:00:00+00:00
+```
+
+```sql
+SELECT FROM_UNIXTIME(1796740512);
+```
+
+```
+2026-12-08 14:35:12+00:00
+```

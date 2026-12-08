@@ -31,3 +31,21 @@ FORMAT_TIMESTAMP(pattern, date)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT FORMAT_TIMESTAMP('%Y-%m-%d', CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+```
+
+```
+2026-12-08
+```
+
+```sql
+SELECT FORMAT_TIMESTAMP('%A %d %B %Y, %H:%M', CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+```
+
+```
+Tuesday 08 December 2026, 14:35
+```

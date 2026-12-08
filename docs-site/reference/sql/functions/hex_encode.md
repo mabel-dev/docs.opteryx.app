@@ -29,3 +29,13 @@ HEX_ENCODE(blob)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT HEX_ENCODE('Opteryx');
+```
+
+```
+4F707465727978
+```

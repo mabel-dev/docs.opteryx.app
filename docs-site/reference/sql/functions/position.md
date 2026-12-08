@@ -32,6 +32,19 @@ POSITION(needle IN haystack)
 
 **INTEGER** — Returns the computed result as `INTEGER`.
 
+## Examples
+
+```sql
+SELECT name, POSITION('r' IN name) FROM $planets WHERE id <= 4;
+```
+
+```
+Mercury | 3
+Venus | 0
+Earth | 3
+Mars | 3
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `POSITION(needle IN haystack)`. Opteryx also accepts `POSITION(needle, haystack)`.

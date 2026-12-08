@@ -29,3 +29,13 @@ TO_CHAR(num)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT TO_CHAR(72);
+```
+
+```
+H
+```

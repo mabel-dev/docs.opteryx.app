@@ -21,12 +21,20 @@ Embeds both texts with the active embedding provider and returns their cosine si
 COSINE_SIMILARITY(arr, vec)
 ```
 
+```sql
+COSINE_SIMILARITY(index, query)
+```
+
 ## Arguments
 
 - **arr** `varchar`
     First text input.
 - **vec** `varchar`
     Second text input.
+- **index** `vector`
+    Input value of type `vector`.
+- **query** `varchar`
+    String input value.
 
 ## Returns
 

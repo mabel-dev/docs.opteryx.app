@@ -31,3 +31,15 @@ LEFT(string, length)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT LEFT(name, 3) FROM $planets WHERE id <= 3;
+```
+
+```
+Mer
+Ven
+Ear
+```

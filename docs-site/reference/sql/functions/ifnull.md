@@ -31,3 +31,24 @@ IFNULL(value, default)
 ## Returns
 
 **compatible input type** — Returns either the primary value or the fallback value using a type compatible with both arguments.
+
+## Examples
+
+```sql
+SELECT IFNULL(NULL, 'default'), IFNULL('value', 'default');
+```
+
+```
+default | value
+```
+
+```sql
+SELECT name, IFNULL(CASE WHEN number_of_moons > 1 THEN 'many' END, 'few') FROM $planets WHERE id <= 4;
+```
+
+```
+Mercury | few
+Venus | few
+Earth | few
+Mars | many
+```

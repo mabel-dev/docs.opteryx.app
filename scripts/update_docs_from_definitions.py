@@ -480,7 +480,7 @@ def _render_try_it_live(
         )
         lines.append(
             '      <div class="t-hint">'
-            + ('Leave blank to read the demo workspace, which needs no token. ' if token_optional else '')
+            + ('Leave blank to read the public workspace, which needs no token. ' if token_optional else '')
             + 'Held in this tab only — never stored or logged. '
             f'See the <a href="{auth_docs}">Authentication API</a> for how to get one.</div>'
         )
@@ -1115,6 +1115,10 @@ def build_functions_docs(functions_def: Dict[str, Any], syntax_def: Dict[str, An
             lines.append('_TBD_')
         lines.append('')
 
+        # Curated examples carried in the catalog (opteryx-core's
+        # reference/function_examples.py), each executed by its test suite.
+        lines.extend(_example_lines(info.get('examples', [])))
+
         # usage notes
         notes = []
         for ov in overloads:
@@ -1128,6 +1132,29 @@ def build_functions_docs(functions_def: Dict[str, Any], syntax_def: Dict[str, An
             lines.append('')
 
         write_md(path, lines)
+
+
+def _example_lines(examples: List[Dict[str, Any]]) -> List[str]:
+    """The `## Examples` section of an operator or function page.
+
+    Each example's result is what the ENGINE answered when the catalog was written -
+    opteryx-core re-runs every example in its test suite (tests/unit/
+    test_documentation.py) and fails if it has changed. It is never computed here; a
+    docs generator guessing at SQL semantics is how a page ends up confidently wrong.
+    """
+    if not examples:
+        return []
+    lines = ['## Examples\n']
+    for example in examples:
+        lines.append('```sql')
+        lines.append(example['sql'])
+        lines.append('```\n')
+        result = example.get('result') or []
+        if result:
+            lines.append('```')
+            lines.extend(result)
+            lines.append('```\n')
+    return lines
 
 
 def _type_link(type_name: str) -> str:
@@ -1314,21 +1341,7 @@ def build_operators_docs(
                     'follows the value being read. See Signatures below.\n'
                 )
 
-        if examples:
-            lines.append('## Examples\n')
-            for example in examples:
-                lines.append('```sql')
-                lines.append(example['sql'])
-                lines.append('```\n')
-                # The result is what the ENGINE answered when the catalog was written -
-                # opteryx-core re-runs every example and fails if it has changed. It is
-                # never computed here; a docs generator guessing at SQL semantics is how
-                # a page ends up confidently wrong.
-                result = example.get('result') or []
-                if result:
-                    lines.append('```')
-                    lines.extend(result)
-                    lines.append('```\n')
+        lines.extend(_example_lines(examples))
 
         if signatures:
             # The full type matrix the binder accepts. The Parameters section above
@@ -1663,6 +1676,24 @@ def build_aggregates_docs(aggregates_def: Dict[str, Any]):
 
             if documentation:
                 lines.append(f'  - Notes: {documentation}')
+
+            # Examples sit inside the aggregate's list item (indented two spaces,
+            # the item's content column), so each stays under its own bullet.
+            # Same source and contract as `_example_lines`: the engine's answer,
+            # re-run by opteryx-core's tests, never computed here.
+            for example in info.get('examples') or []:
+                lines.append('')
+                lines.append('  ```sql')
+                lines.append(f"  {example['sql']}")
+                lines.append('  ```')
+                result = example.get('result') or []
+                if result:
+                    lines.append('')
+                    lines.append('  ```')
+                    lines.extend(f'  {row}' for row in result)
+                    lines.append('  ```')
+            if info.get('examples'):
+                lines.append('')
         lines.append('')
 
     # Write to the reference docs directory.

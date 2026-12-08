@@ -29,3 +29,13 @@ BASE85_DECODE(blob)
 ## Returns
 
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT BASE85_DECODE('PjGZ)a(Q?');
+```
+
+```
+Opteryx
+```

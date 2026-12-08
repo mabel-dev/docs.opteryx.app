@@ -1,5 +1,5 @@
 ---
-title: Convert CSV to Parquet - the rugo Command and Python
+title: Convert CSV to Parquet - One Command, or Python
 description: Convert a CSV file to Parquet with one rugo command, or with Python when you need to set the delimiter, declare column types or handle a file with no header. Explains how column types are chosen.
 ---
 

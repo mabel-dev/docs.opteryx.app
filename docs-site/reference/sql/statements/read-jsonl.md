@@ -13,8 +13,8 @@ directly by path, without registering it as a table in a catalog first. Use it i
 
 ~~~sql
 FROM READ_JSONL(<path> [, ignore_errors => <boolean>]
-                        [, infer_schema => <boolean>]
                         [, infer_sample_size => <integer>]
+                        [, as_variant => '<column>']
                         [, credentials => '<workspace>.<secret>'])
 ~~~
 
@@ -24,10 +24,14 @@ FROM READ_JSONL(<path> [, ignore_errors => <boolean>]
   multiple files) to read.
 - **`ignore_errors => <boolean>`**, default `false` — If `false`, a malformed JSON
   record fails the query. If `true`, malformed records are skipped instead.
-- **`infer_schema => <boolean>`**, default `true` — Whether to infer each column's
-  type from the sampled values (see `infer_sample_size`).
 - **`infer_sample_size => <integer>`**, default `5` — Number of rows sampled to infer
   each column's type.
+- **`as_variant => '<column>'`** — read each record whole, as one `VARIANT` column with
+  the given name, instead of splitting its top-level keys into columns. Nothing is
+  inferred, so `infer_sample_size` cannot be used with it. A line that is not exactly one
+  JSON object is malformed (skipped with `ignore_errors => true`). A `VARIANT` holds values
+  nested at most 1024 levels deep: a deeper record fails the query, naming its line, or
+  with `ignore_errors => true` is skipped and counted in the query's messages.
 - **`credentials => '<workspace>.<secret>'`** — read a private `gs://` or `s3://`
   path with a stored [secret](create-secret). A string literal naming the secret, qualified
   with its workspace; never the credential itself. Every file read must fall under the
@@ -60,6 +64,12 @@ SELECT e.id, e.status
  WHERE e.status = 'ok';
 ~~~
 
+### Read Each Record as One VARIANT Column
+~~~sql
+SELECT data->'user'->>'name' AS name
+  FROM READ_JSONL('data/events.jsonl', as_variant => 'data');
+~~~
+
 ### Read a Private Bucket with a Stored Secret
 ~~~sql
 SELECT *
@@ -69,9 +79,10 @@ SELECT *
 
 ## Notes
 
-- Supported column types are `INTEGER`, `FLOAT`, `BOOLEAN`, `VARCHAR`, and `NULL`. A
-  column whose values don't fit one of these (for example a nested array or object)
-  is not currently supported.
+- Column types are `INTEGER`, `FLOAT`, `BOOLEAN`, `VARCHAR`, `NULL`, `VARIANT` and
+  `ARRAY`. A nested JSON object is read as `VARIANT`. An array whose elements are all
+  scalars of one kind (all numbers, all strings or all booleans) is read as `ARRAY`; any
+  other array (mixed kinds, or arrays of arrays) is read as its JSON text, a `VARCHAR`.
 - Column names and types are inferred from the file's own content at query-plan time;
   there is no `AS alias(col1, col2, ...)` form to rename columns — use `SELECT ... AS
   new_name` instead. A plain relation alias (`AS alias`, no column list) is supported.

@@ -24,14 +24,14 @@ Once data is loaded, there are three ways to query it:
 | Method | Auth | Best for |
 | --- | --- | --- |
 | [Jobs API](/docs/reference/api/jobs-api) | Required | Submitting arbitrary SQL over plain HTTP/JSON from any language. |
-| [OData API](/docs/guides/querying-via-odata) | Anonymous read on the `demo` workspace; a token for anything else | Quick, filterable reads without writing any client code - see below. |
+| [OData API](/docs/guides/querying-via-odata) | Anonymous read on the `public` workspace; a token for anything else | Quick, filterable reads without writing any client code - see below. |
 | [Arrow Flight SQL](/docs/guides/connecting-via-flight-sql) | Required | Larger result sets in Python - data streams as Arrow, no JSON round trip. |
 
 See [Running a Query via the API](/docs/guides/running-a-query-via-the-api) for the Jobs API request/response walkthrough, and [Access and Permissions](/docs/core-concepts/access-and-permissions) for how tokens and policies control what each method can see.
 
 ### Try It: Public Sample Datasets
 
-Datasets under the `public` workspace are readable by any signed-in account - useful for trying a query before you've loaded anything of your own:
+Datasets under the `public` workspace are curated open data, readable without signing in - over [OData](/docs/guides/querying-via-odata) with no token at all, and from Studio once you're signed in. Anything outside `public` needs a token. They're useful for trying a query before you've loaded anything of your own:
 
 | Dataset | Description |
 | --- | --- |
@@ -48,14 +48,11 @@ Datasets under the `public` workspace are readable by any signed-in account - us
 | `public.security.ghsa_advisories_affected` | Packages/ecosystems affected by GHSA advisories, ordered by `ecosystem`. |
 | `public.security.nvd_vulnerabilities` | National Vulnerability Database (NVD) records. |
 
-Without an account, the `demo` workspace is open to anyone over [OData](/docs/guides/querying-via-odata), with no token at all. It holds copies of some of the datasets above, kept current as they change, and the views built on them that back the [public fieldnotes](/docs/guides/fieldnotes):
+`public` also holds the views and rollups built on these datasets that back the [public fieldnotes](/docs/guides/fieldnotes). Their names start with `_`: a leading underscore hides a dataset from the catalog listing, but it can still be read by name (OData lists them with `?include_hidden=true`):
 
 | Dataset | Description |
 | --- | --- |
-| `demo.geopolitics.countries` | Reference table of countries. |
-| `demo.security.cisa_kev` | CISA Known Exploited Vulnerabilities catalog. |
-| `demo.security.nvd_vulnerabilities` | National Vulnerability Database (NVD) records. |
-| `demo.security.exploited_vulnerabilities` | A view joining known-exploited and vulnerability data. |
-| `demo.security.vulnerabilities_per_week` | A view summarizing vulnerability counts per week. |
-| `demo.security.cve_risk_signals` | One row per CVE: severity, EPSS, known exploitation and public exploits together. |
+| `public.security._exploited_vulnerabilities` | A view joining known-exploited and vulnerability data. |
+| `public.security._vulnerabilities_per_week` | A view summarizing vulnerability counts per week. |
+| `public.security._cve_risk_signals` | One row per CVE: severity, EPSS, known exploitation and public exploits together. |
 

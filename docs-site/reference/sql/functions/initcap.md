@@ -29,3 +29,13 @@ INITCAP(string)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT INITCAP('the quick brown fox');
+```
+
+```
+The Quick Brown Fox
+```

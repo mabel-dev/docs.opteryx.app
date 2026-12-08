@@ -24,3 +24,13 @@ E()
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT E();
+```
+
+```
+2.718281828459045
+```

@@ -31,3 +31,13 @@ IP_TRUNC(ip, prefix)
 ## Returns
 
 **IPV4** — Returns the computed result as `IPV4`.
+
+## Examples
+
+```sql
+SELECT IP_TRUNC(CAST('192.168.17.42' AS IPV4), 24);
+```
+
+```
+192.168.17.0
+```

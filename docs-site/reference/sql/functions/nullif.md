@@ -31,3 +31,24 @@ NULLIF(value, compare)
 ## Returns
 
 **same as `value`** — Returns a value with the same type as `value`.
+
+## Examples
+
+```sql
+SELECT NULLIF(5, 5), NULLIF(5, 6);
+```
+
+```
+NULL | 5
+```
+
+```sql
+SELECT name, NULLIF(number_of_moons, 0) FROM $planets WHERE id <= 4;
+```
+
+```
+Mercury | NULL
+Venus | NULL
+Earth | 1
+Mars | 2
+```

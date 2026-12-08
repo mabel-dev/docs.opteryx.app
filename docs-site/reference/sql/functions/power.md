@@ -31,3 +31,21 @@ POWER(num, exp)
 ## Returns
 
 **FLOAT** — Returns the computed result as `FLOAT`.
+
+## Examples
+
+```sql
+SELECT POWER(2, 10), POWER(9, 0.5);
+```
+
+```
+1024.0 | 3.0
+```
+
+```sql
+SELECT ROUND(PI() * POWER(diameter / 2, 2)) FROM $planets WHERE name = 'Earth';
+```
+
+```
+127796483.0
+```

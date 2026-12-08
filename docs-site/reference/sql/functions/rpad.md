@@ -33,3 +33,15 @@ RPAD(string, width, fill)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT RPAD(name, 8, '.') FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury.
+Venus...
+Earth...
+```

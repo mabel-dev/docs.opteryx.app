@@ -31,3 +31,13 @@ LTRIM(string, [characters])
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT '[' || LTRIM('   Earth   ') || ']';
+```
+
+```
+[Earth   ]
+```

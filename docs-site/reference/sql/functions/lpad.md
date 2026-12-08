@@ -33,3 +33,15 @@ LPAD(string, width, fill)
 ## Returns
 
 **same as `string`** — Returns a value with the same type as `string`.
+
+## Examples
+
+```sql
+SELECT LPAD(CAST(id AS VARCHAR), 3, '0') FROM $planets WHERE id <= 3;
+```
+
+```
+001
+002
+003
+```

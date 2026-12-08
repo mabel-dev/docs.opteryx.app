@@ -37,3 +37,13 @@ SPLIT(string, delimiter, limit)
 ## Returns
 
 **array<element type of `string`>** — Returns an array whose element type is the string type of `string` — the parts are substrings of the input, so the element type is fixed and known.
+
+## Examples
+
+```sql
+SELECT SPLIT('2026-12-08', '-');
+```
+
+```
+['2026', '12', '08']
+```

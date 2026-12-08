@@ -32,6 +32,26 @@ FLOOR(num, [scale...])
 
 **FLOAT** — Returns the computed result as `FLOAT`.
 
+## Examples
+
+```sql
+SELECT FLOOR(2.9), FLOOR(-2.1);
+```
+
+```
+2.0 | -3.0
+```
+
+```sql
+SELECT name, gravity, FLOOR(gravity) FROM $planets WHERE id <= 3;
+```
+
+```
+Mercury | 3.7 | 3.0
+Venus | 8.9 | 8.0
+Earth | 9.8 | 9.0
+```
+
 ## Usage Notes
 
 When `scale` is provided, positive values affect digits to the right of the decimal point and negative values affect tens, hundreds, and larger positions.

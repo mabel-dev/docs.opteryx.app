@@ -140,7 +140,7 @@ Connection parameters, regardless of client:
 - **Read-only.** No writes, no `DoPut` ingestion, no transactions in this release — the same scope as the OData service, just a different transport.
 - **Prepared statements, but no bind parameters.** Drivers that route queries through a prepared statement (ADBC's `cursor.execute`, and JDBC tools generally) work, but the SQL runs exactly as written: there's no `?` placeholder binding, so put values in the query text.
 - **Dataset names are the same as everywhere else** — dot-separated names like `opteryx.test.planets`, resolved through whatever policies your token grants. See [Access and Permissions](/docs/core-concepts/access-and-permissions).
-- **No anonymous access, unlike the OData service.** `odata.opteryx` lets the `demo` workspace through with no credentials at all; the Flight SQL endpoint doesn't — every call, including a metadata call like `GetTableTypes`, needs a valid bearer token.
+- **No anonymous access, unlike the OData service.** `odata.opteryx` lets the `public` workspace through with no credentials at all; the Flight SQL endpoint doesn't — every call, including a metadata call like `GetTableTypes`, needs a valid bearer token.
 
 ## Related
 

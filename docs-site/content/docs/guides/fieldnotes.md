@@ -5,7 +5,7 @@ description: A fieldnote is a published, live page of inputs, queries, charts an
 
 # Fieldnotes
 
-A **fieldnote** is a published, live page over data: inputs, queries, charts and prose, written as a JSON list of cells and run in the reader's browser against the data that reader can see. It is addressed by a link with parameters, such as [`fieldnotes.opteryx.app/demo/cve?id=CVE-2021-44228`](https://fieldnotes.opteryx.app/demo/cve?id=CVE-2021-44228), so any view can be shared.
+A **fieldnote** is a published, live page over data: inputs, queries, charts and prose, written as a JSON list of cells and run in the reader's browser against the data that reader can see. It is addressed by a link with parameters, such as [`fieldnotes.opteryx.app/public/cve?id=CVE-2021-44228`](https://fieldnotes.opteryx.app/public/cve?id=CVE-2021-44228), so any view can be shared.
 
 ## What a fieldnote isn't
 
@@ -22,18 +22,18 @@ A fieldnote belongs to a workspace, at `https://fieldnotes.opteryx.app/{workspac
 - **Search** for one with the catalog's search box, by its name or its title.
 - **See who reads a dataset**: a dataset's page lists, under *Dataset fieldnotes*, the fieldnotes whose queries read it. This is the fieldnote's lineage, recorded each time it is saved, and covers its query cells. The few custom-drawn panels shipped with the site can run their own queries, and those aren't listed.
 
-The `demo` workspace's fieldnotes are open to anyone, with no account. Try:
+The `public` workspace's fieldnotes are open to anyone, with no account. Try:
 
-- [CVE lookup](https://fieldnotes.opteryx.app/demo/cve?id=CVE-2017-0144): one CVE's NVD record, EPSS score, CISA KEV status, public exploits and weakness chain, joined live.
-- [CVE trends](https://fieldnotes.opteryx.app/demo/cve-trends) and [Vendor weaknesses](https://fieldnotes.opteryx.app/demo/vendors).
-- [Global News Pulse](https://fieldnotes.opteryx.app/demo/global-news), from GDELT's event feed.
-- [Build a fieldnote](https://fieldnotes.opteryx.app/demo/guide), a fieldnote that explains how fieldnotes work, each cell shown running beside its JSON.
+- [CVE lookup](https://fieldnotes.opteryx.app/public/cve?id=CVE-2017-0144): one CVE's NVD record, EPSS score, CISA KEV status, public exploits and weakness chain, joined live.
+- [CVE trends](https://fieldnotes.opteryx.app/public/cve-trends) and [Vendor weaknesses](https://fieldnotes.opteryx.app/public/vendors).
+- [Global News Pulse](https://fieldnotes.opteryx.app/public/global-news), from GDELT's event feed.
+- [Build a fieldnote](https://fieldnotes.opteryx.app/public/guide), a fieldnote that explains how fieldnotes work, each cell shown running beside its JSON.
 
 ## Who can open and edit one
 
 | | Who |
 | --- | --- |
-| **Open** | Anyone who can read the workspace, however narrowly. `demo` needs no sign-in. |
+| **Open** | Anyone who can read the workspace, however narrowly. `public` needs no sign-in. |
 | **See the data** | Each query runs with the reader's own token, so a reader sees exactly the rows their account can read. A cell over a table they can't read shows that error, and the rest of the page still runs. |
 | **Save or delete** | A caller whose grant covers the whole workspace with a role that can write. A writer scoped to one collection can't replace a page that every reader of the workspace opens. |
 

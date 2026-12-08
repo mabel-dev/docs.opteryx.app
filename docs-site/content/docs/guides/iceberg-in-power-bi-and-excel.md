@@ -1,9 +1,11 @@
 ---
-title: Iceberg in Power BI and Excel - Opteryx
-description: Put the tables in your own Apache Iceberg data lake in front of Power BI and Excel through Opteryx's OData feed - no driver, no extract, no copy of the data - with credentials, scheduled refresh and the limits worth knowing.
+title: Connect Power BI to Apache Iceberg (and Excel) - No Driver - Opteryx
+description: How to load Apache Iceberg tables into Power BI and Excel. Power BI can't read Iceberg files itself; Opteryx serves your Iceberg catalog as an OData feed Power BI already speaks - no driver, no extract, no copy - with credentials, scheduled refresh and limits.
 ---
 
 # Iceberg in Power BI and Excel
+
+**Short answer:** Power BI can't read an Apache Iceberg table by pointing at its files. An Iceberg table is a catalog entry plus metadata, manifest and data files, and something has to resolve those into rows on Power BI's behalf. The usual routes are a SQL engine Power BI reaches through ODBC, a copy of the data into a warehouse or semantic model Power BI already reads, or a feed in a protocol Power BI has built in. This guide is the last of those: Opteryx reads the tables in your Iceberg catalog where they are, and serves them as OData, which Power BI and Excel connect to from **Get data** with nothing to install.
 
 This guide is for [opteryx.app](https://opteryx.app), the hosted service. It takes an Apache Iceberg data lake that you already run, and gets its tables into Power BI and Excel without moving them.
 

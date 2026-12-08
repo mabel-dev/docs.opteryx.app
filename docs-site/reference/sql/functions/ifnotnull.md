@@ -31,3 +31,13 @@ IFNOTNULL(value, result)
 ## Returns
 
 **compatible input type** — Returns the result value using a type compatible with the supplied arguments when the first argument is not null.
+
+## Examples
+
+```sql
+SELECT IFNOTNULL('x', 'present'), IFNOTNULL(NULL, 'present');
+```
+
+```
+present | NULL
+```

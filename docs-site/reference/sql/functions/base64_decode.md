@@ -29,3 +29,21 @@ BASE64_DECODE(blob)
 ## Returns
 
 **VARBINARY** — Returns the computed result as `VARBINARY`.
+
+## Examples
+
+```sql
+SELECT BASE64_DECODE('T3B0ZXJ5eA==');
+```
+
+```
+Opteryx
+```
+
+```sql
+SELECT BASE64_DECODE(BASE64_ENCODE('round trip'));
+```
+
+```
+round trip
+```

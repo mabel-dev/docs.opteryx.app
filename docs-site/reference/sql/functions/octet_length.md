@@ -29,3 +29,13 @@ OCTET_LENGTH(string)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT OCTET_LENGTH('Zürich');
+```
+
+```
+7
+```

@@ -1,6 +1,6 @@
 ---
 title: TIMEDIFF — Opteryx Function
-description: Difference between two times.
+description: Gives the whole hours from time1 to time2 (time2 minus time1) as an INTEGER: positive when time2 is later, negative when it is earlier. A part hour is dropped toward zero, so swapping the arguments only flips the sign - 8 hours 15 minutes is 8 one way and -8 the other. Takes DATE or TIMESTAMP values, not TIME. For other units use DATEDIFF.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Difference between two times.
 
 # TIMEDIFF
 
-Difference between two times.
+Gives the whole hours from time1 to time2 (time2 minus time1) as an INTEGER: positive when time2 is later, negative when it is earlier. A part hour is dropped toward zero, so swapping the arguments only flips the sign - 8 hours 15 minutes is 8 one way and -8 the other. Takes DATE or TIMESTAMP values, not TIME. For other units use DATEDIFF.
 
 **Category:** Date & Time Functions
 
@@ -24,10 +24,36 @@ TIMEDIFF(time1, time2)
 ## Arguments
 
 - **time1** `temporal`
-    First date or timestamp value.
+    The start: a DATE or TIMESTAMP.
 - **time2** `temporal`
-    Second date or timestamp value.
+    The end: a DATE or TIMESTAMP.
 
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT TIMEDIFF(CAST('2026-12-08 09:00:00' AS TIMESTAMP), CAST('2026-12-09 09:00:00' AS TIMESTAMP));
+```
+
+```
+24
+```
+
+```sql
+SELECT TIMEDIFF(CAST('2026-12-08 09:15:00' AS TIMESTAMP), CAST('2026-12-08 17:30:00' AS TIMESTAMP));
+```
+
+```
+8
+```
+
+```sql
+SELECT TIMEDIFF(CAST('2026-12-08 17:30:00' AS TIMESTAMP), CAST('2026-12-08 09:15:00' AS TIMESTAMP));
+```
+
+```
+-8
+```

@@ -1,6 +1,6 @@
 ---
 title: MATCH — Opteryx Function
-description: True when COSINE_SIMILARITY(column, query) >= the `match_threshold` session variable (default 0.5). Matching is only as semantic as the active embedding capability: the built-in embedder is a lexical hashed projection, so by default MATCH behaves as a case-insensitive exact match rather than a meaning-based one. Install a semantic embedding capability, and/or tune `match_threshold`, to change that. Empty or stopword-only text embeds to a zero vector, giving an undefined (NaN) similarity, which never matches.
+description: True when the cosine similarity of the column's stored embeddings and the query's >= the `match_threshold` session variable (default 0.5). The column must have an embedding index (CREATE EMBEDDING INDEX); its vectors are read, and only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no vector (NULL or empty text) never matches.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: True when COSINE_SIMILARITY(column, query) >= the `match_threshold`
 
 # MATCH
 
-True when COSINE_SIMILARITY(column, query) >= the `match_threshold` session variable (default 0.5). Matching is only as semantic as the active embedding capability: the built-in embedder is a lexical hashed projection, so by default MATCH behaves as a case-insensitive exact match rather than a meaning-based one. Install a semantic embedding capability, and/or tune `match_threshold`, to change that. Empty or stopword-only text embeds to a zero vector, giving an undefined (NaN) similarity, which never matches.
+True when the cosine similarity of the column's stored embeddings and the query's >= the `match_threshold` session variable (default 0.5). The column must have an embedding index (CREATE EMBEDDING INDEX); its vectors are read, and only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no vector (NULL or empty text) never matches.
 
 **Category:** String Functions
 
@@ -23,8 +23,8 @@ MATCH(str) AGAINST(pattern)
 
 ## Arguments
 
-- **string** `varchar`
-    String input value.
+- **index** `vector`
+    Input value of type `vector`.
 - **query** `varchar`
     String input value.
 

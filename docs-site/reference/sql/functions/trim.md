@@ -32,6 +32,24 @@ TRIM([BOTH|LEADING|TRAILING] chars FROM str)
 
 **same as `string`** — Returns a value with the same type as `string`.
 
+## Examples
+
+```sql
+SELECT '[' || TRIM('   Earth   ') || ']';
+```
+
+```
+[Earth]
+```
+
+```sql
+SELECT TRIM('x' FROM 'xxEarthxx');
+```
+
+```
+Earth
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `TRIM([BOTH|LEADING|TRAILING] chars FROM str)`. Opteryx also accepts `TRIM(str[, chars])` as well as `LTRIM` and `RTRIM`. `chars` is a SET of characters, matched in any order and repeated: `TRIM(BOTH 'ab' FROM 'baXab')` is `X`. It must be constant, and over an `NVARCHAR` operand it is matched by codepoint, so a multibyte character is never split. Omit it (`TRIM(str)`) to strip ASCII whitespace; the direction-only spelling `TRIM(BOTH FROM str)` is not accepted.

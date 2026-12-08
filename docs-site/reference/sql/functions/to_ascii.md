@@ -29,3 +29,13 @@ TO_ASCII(string)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT TO_ASCII('A');
+```
+
+```
+65
+```
