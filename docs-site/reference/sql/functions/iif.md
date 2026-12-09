@@ -37,12 +37,14 @@ IIF(condition, true_value, false_value)
 ## Examples
 
 ```sql
-SELECT name, IIF(number_of_moons > 0, 'has moons', 'no moons') FROM $planets WHERE id <= 4;
+SELECT name, IIF(number_of_moons > 0, 'has moons', 'no moons')
+FROM $planets
+WHERE id <= 4;
 ```
 
 ```
 Mercury | no moons
-Venus | no moons
-Earth | has moons
-Mars | has moons
+Venus   | no moons
+Earth   | has moons
+Mars    | has moons
 ```

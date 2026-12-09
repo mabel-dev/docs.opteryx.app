@@ -1152,9 +1152,27 @@ def _example_lines(examples: List[Dict[str, Any]]) -> List[str]:
         result = example.get('result') or []
         if result:
             lines.append('```')
-            lines.extend(result)
+            lines.extend(_aligned_rows(result))
             lines.append('```\n')
     return lines
+
+
+def _aligned_rows(rows: list[str]) -> list[str]:
+    """Pad an example's answer so its ` | ` column dividers line up.
+
+    The engine's rows arrive as strings with columns joined by ` | ` (opteryx-core's
+    `format_example_rows`). Only the layout changes here - every value is printed
+    exactly as the engine gave it. A row that splits into a different number of
+    columns (a value that itself contains ` | `) leaves the rows as they came.
+    """
+    cells = [row.split(' | ') for row in rows]
+    if len({len(row) for row in cells}) != 1 or len(cells[0]) < 2:
+        return list(rows)
+    widths = [max(len(row[i]) for row in cells) for i in range(len(cells[0]) - 1)]
+    return [
+        ' | '.join([cell.ljust(width) for cell, width in zip(row, widths)] + [row[-1]])
+        for row in cells
+    ]
 
 
 def _type_link(type_name: str) -> str:
@@ -1684,13 +1702,13 @@ def build_aggregates_docs(aggregates_def: Dict[str, Any]):
             for example in info.get('examples') or []:
                 lines.append('')
                 lines.append('  ```sql')
-                lines.append(f"  {example['sql']}")
+                lines.extend(f"  {line}" for line in example['sql'].splitlines())
                 lines.append('  ```')
                 result = example.get('result') or []
                 if result:
                     lines.append('')
                     lines.append('  ```')
-                    lines.extend(f'  {row}' for row in result)
+                    lines.extend(f'  {row}' for row in _aligned_rows(result))
                     lines.append('  ```')
             if info.get('examples'):
                 lines.append('')

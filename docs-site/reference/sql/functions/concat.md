@@ -39,7 +39,9 @@ CONCAT(str1, str2, [strs...])
 ## Examples
 
 ```sql
-SELECT CONCAT(name, ' has ', CAST(number_of_moons AS VARCHAR), ' moons') FROM $planets WHERE id <= 3;
+SELECT CONCAT(name, ' has ', CAST(number_of_moons AS VARCHAR), ' moons')
+FROM $planets
+WHERE id <= 3;
 ```
 
 ```

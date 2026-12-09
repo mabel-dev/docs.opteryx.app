@@ -42,12 +42,14 @@ SELECT name, diameter * 2 FROM $planets LIMIT 3;
 
 ```
 Mercury | 9758
-Venus | 24208
-Earth | 25512
+Venus   | 24208
+Earth   | 25512
 ```
 
 ```sql
-SELECT id, CAST('2026-01-31' AS TIMESTAMP) + INTERVAL '1' MONTH * id FROM $planets LIMIT 3;
+SELECT id, CAST('2026-01-31' AS TIMESTAMP) + INTERVAL '1' MONTH * id
+FROM $planets
+LIMIT 3;
 ```
 
 ```

@@ -48,8 +48,8 @@ SELECT name, gravity, FLOOR(gravity) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | 3.7 | 3.0
-Venus | 8.9 | 8.0
-Earth | 9.8 | 9.0
+Venus   | 8.9 | 8.0
+Earth   | 9.8 | 9.0
 ```
 
 ## Usage Notes

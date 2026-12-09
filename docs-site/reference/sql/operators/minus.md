@@ -43,8 +43,8 @@ SELECT name, aphelion - perihelion FROM $planets LIMIT 3;
 
 ```
 Mercury | 23.800003051757812
-Venus | 1.4000015258789062
-Earth | 5.0
+Venus   | 1.4000015258789062
+Earth   | 5.0
 ```
 
 ```sql

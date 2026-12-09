@@ -47,7 +47,9 @@ SELECT CONCAT_WS('-', '2026', '12', '08');
 ```
 
 ```sql
-SELECT CONCAT_WS(', ', name, CAST(number_of_moons AS VARCHAR)) FROM $planets WHERE id <= 3;
+SELECT CONCAT_WS(', ', name, CAST(number_of_moons AS VARCHAR))
+FROM $planets
+WHERE id <= 3;
 ```
 
 ```
@@ -65,7 +67,15 @@ a-c
 ```
 
 ```sql
-SELECT name, CONCAT_WS(' / ', name, CASE WHEN number_of_moons > 0 THEN 'has moons' END) FROM $planets WHERE id IN (2, 3);
+SELECT
+    name,
+    CONCAT_WS(
+        ' / ',
+        name,
+        CASE WHEN number_of_moons > 0 THEN 'has moons' END
+    )
+FROM $planets
+WHERE id IN (2, 3);
 ```
 
 ```

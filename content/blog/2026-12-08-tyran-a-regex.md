@@ -16,16 +16,16 @@ tags:
 
 ## TL;DR
 
-* Opteryx used to answer regular expressions three different ways. Each one took only the pattern shapes it was fast at. `REGEXP_REPLACE` accepted only whole-string `^…(group)…$` extraction, and `RLIKE` refused patterns whose state table got too big.
-* **Tyran** is now the one regex engine for Opteryx, Rugo and Draken. RE2 parses the pattern. Tyran runs it. RE2's matchers never execute.
+* [Opteryx](https://github.com/mabel-dev/opteryx-core) used to answer regular expressions three different ways. Each one took only the pattern shapes it was fast at. `REGEXP_REPLACE` accepted only whole-string `^…(group)…$` extraction, and `RLIKE` refused patterns whose state table got too big.
+* **[Tyran](https://github.com/mabel-dev/tyran)** is now the one regex engine for Opteryx, Rugo and Draken. RE2 parses the pattern. Tyran runs it. RE2's matchers never execute.
 * For each pattern, the compiler picks one execution tier at plan time: literal, class-run, step program, state table, or a general matcher. A valid pattern is never refused for being slow. It runs on the general tier, and EXPLAIN says so.
 * On 100 million ClickBench rows, patterns that used to fall to the slow path got **5 to 14× faster**. `REGEXP_REPLACE` now takes any pattern, and `REGEXP_EXTRACT` and `REGEXP_COUNT` are new.
 * We pointed `LIKE` at tyran too, and kept it only where it won. General globs are about **1.6 to 2× faster**. A plain `'%x%'` stays on the substring search, which tyran loses to by 2.4×.
-* Fuzzing tyran against RE2 found 8 tyran bugs, now fixed, and one bug in RE2 itself.
+* Fuzzing tyran against RE2 found 8 tyran bugs, now fixed, and [one bug in RE2](https://github.com/google/re2/issues/715) itself.
 
 ## Three regex engines, each with gaps
 
-Before tyran, a regular expression in Opteryx went down one of three paths:
+Before Tyran, a regular expression in Opteryx went down one of three paths:
 
 * **`RLIKE`** compiled to an eager byte DFA and walked it with a fast table loop. That's very fast ([here's how we made it so](/blog/2026-10-27-dfa-rlike)) until the state table gets too big. Above a budget the pattern was refused.
 * **`REGEXP_REPLACE`** was really one function: whole-string capture extraction (`REGEXP_REPLACE(s, '^…(grp)…$', '\1')`). It powers ClickBench Q28 and is very fast ([the story of that one](/blog/2026-04-24-regex-replace)). Anything else was refused.

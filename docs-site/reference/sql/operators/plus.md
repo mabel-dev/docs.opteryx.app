@@ -42,8 +42,8 @@ SELECT name, number_of_moons + 1 FROM $planets LIMIT 3;
 
 ```
 Mercury | 1
-Venus | 1
-Earth | 2
+Venus   | 1
+Earth   | 2
 ```
 
 ```sql

@@ -48,7 +48,7 @@ SELECT name, NULLIF(number_of_moons, 0) FROM $planets WHERE id <= 4;
 
 ```
 Mercury | NULL
-Venus | NULL
-Earth | 1
-Mars | 2
+Venus   | NULL
+Earth   | 1
+Mars    | 2
 ```

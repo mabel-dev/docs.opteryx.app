@@ -43,12 +43,16 @@ default | value
 ```
 
 ```sql
-SELECT name, IFNULL(CASE WHEN number_of_moons > 1 THEN 'many' END, 'few') FROM $planets WHERE id <= 4;
+SELECT
+    name,
+    IFNULL(CASE WHEN number_of_moons > 1 THEN 'many' END, 'few')
+FROM $planets
+WHERE id <= 4;
 ```
 
 ```
 Mercury | few
-Venus | few
-Earth | few
-Mars | many
+Venus   | few
+Earth   | few
+Mars    | many
 ```

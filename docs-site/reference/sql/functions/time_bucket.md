@@ -37,7 +37,11 @@ TIME_BUCKET(magnitude, units, date)
 ## Examples
 
 ```sql
-SELECT TIME_BUCKET(15, 'minute', CAST('2026-12-08 14:35:12' AS TIMESTAMP));
+SELECT TIME_BUCKET(
+    15,
+    'minute',
+    CAST('2026-12-08 14:35:12' AS TIMESTAMP)
+);
 ```
 
 ```

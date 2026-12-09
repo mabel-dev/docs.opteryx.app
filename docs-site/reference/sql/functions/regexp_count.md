@@ -51,12 +51,15 @@ SELECT REGEXP_COUNT('aaaa', 'aa');
 ```
 
 ```sql
-SELECT name, REGEXP_COUNT(name, '[aeiou]') FROM $planets WHERE id <= 4 ORDER BY id;
+SELECT name, REGEXP_COUNT(name, '[aeiou]')
+FROM $planets
+WHERE id <= 4
+ORDER BY id;
 ```
 
 ```
 Mercury | 2
-Venus | 2
-Earth | 1
-Mars | 1
+Venus   | 2
+Earth   | 1
+Mars    | 1
 ```

@@ -43,14 +43,18 @@ third
 ```
 
 ```sql
-SELECT name, COALESCE(CASE WHEN number_of_moons > 0 THEN number_of_moons END, -1) FROM $planets WHERE id <= 4;
+SELECT
+    name,
+    COALESCE(CASE WHEN number_of_moons > 0 THEN number_of_moons END, -1)
+FROM $planets
+WHERE id <= 4;
 ```
 
 ```
 Mercury | -1
-Venus | -1
-Earth | 1
-Mars | 2
+Venus   | -1
+Earth   | 1
+Mars    | 2
 ```
 
 ```sql

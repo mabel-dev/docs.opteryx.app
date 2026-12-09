@@ -3583,6 +3583,22 @@ kbd {
 .prose .code-block {
     margin: 0 0 22px;
 }
+/* A bare fence straight after a code block is that block's output - the answer
+   under an example's SQL. Join the two into one frame, the answer below a rule,
+   so it reads as belonging to the query above it rather than as a new example. */
+.docs-article .code-block:has(+ pre),
+.prose .code-block:has(+ pre) {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.docs-article .code-block + pre,
+.prose .code-block + pre {
+    border-top: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    background: var(--surface);
+}
 .code-block-lang {
     font-family: var(--font-display);
     display: inline-flex;

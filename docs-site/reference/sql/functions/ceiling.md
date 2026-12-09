@@ -48,8 +48,8 @@ SELECT name, gravity, CEILING(gravity) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | 3.7 | 4.0
-Venus | 8.9 | 9.0
-Earth | 9.8 | 10.0
+Venus   | 8.9 | 9.0
+Earth   | 9.8 | 10.0
 ```
 
 ## Usage Notes

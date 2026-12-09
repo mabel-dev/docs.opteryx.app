@@ -51,7 +51,12 @@ SELECT HUMANIZE(999);
 ```
 
 ```sql
-SELECT HUMANIZE(1536, 'bytes'), HUMANIZE(1234567, 'compact'), HUMANIZE(3725, 'clock'), HUMANIZE(0.256, 'percent'), HUMANIZE(0.25, 'odds');
+SELECT
+    HUMANIZE(1536, 'bytes'),
+    HUMANIZE(1234567, 'compact'),
+    HUMANIZE(3725, 'clock'),
+    HUMANIZE(0.256, 'percent'),
+    HUMANIZE(0.25, 'odds');
 ```
 
 ```

@@ -47,7 +47,9 @@ E_rth
 ```
 
 ```sql
-SELECT REGEXP_REPLACE(name, '^(.)(.*)$', '\2\1') FROM $planets WHERE id <= 3;
+SELECT REGEXP_REPLACE(name, '^(.)(.*)$', '\2\1')
+FROM $planets
+WHERE id <= 3;
 ```
 
 ```
@@ -57,7 +59,9 @@ arthE
 ```
 
 ```sql
-SELECT REGEXP_REPLACE(name, '(?i)^m', '<\0>') FROM $planets WHERE id IN (1, 2);
+SELECT REGEXP_REPLACE(name, '(?i)^m', '<\0>')
+FROM $planets
+WHERE id IN (1, 2);
 ```
 
 ```

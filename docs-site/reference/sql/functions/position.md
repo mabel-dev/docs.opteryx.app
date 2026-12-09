@@ -40,9 +40,9 @@ SELECT name, POSITION('r' IN name) FROM $planets WHERE id <= 4;
 
 ```
 Mercury | 3
-Venus | 0
-Earth | 3
-Mars | 3
+Venus   | 0
+Earth   | 3
+Mars    | 3
 ```
 
 ## Usage Notes

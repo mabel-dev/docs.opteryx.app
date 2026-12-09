@@ -46,6 +46,6 @@ SELECT name, LEFT(MD5(name), 8) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | 34dae487
-Venus | 0bdc508a
-Earth | 5cdd21c9
+Venus   | 0bdc508a
+Earth   | 5cdd21c9
 ```

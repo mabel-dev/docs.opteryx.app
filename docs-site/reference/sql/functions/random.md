@@ -45,7 +45,8 @@ true
 ```
 
 ```sql
-SELECT COUNT(*), COUNT(DISTINCT n) FROM (SELECT RANDOM() AS n FROM $planets);
+SELECT COUNT(*), COUNT(DISTINCT n)
+FROM (SELECT RANDOM() AS n FROM $planets);
 ```
 
 ```

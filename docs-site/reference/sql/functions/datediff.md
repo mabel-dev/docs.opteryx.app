@@ -37,7 +37,11 @@ DATEDIFF(part, date, end)
 ## Examples
 
 ```sql
-SELECT DATEDIFF('days', CAST('2026-01-01' AS DATE), CAST('2026-12-08' AS DATE));
+SELECT DATEDIFF(
+    'days',
+    CAST('2026-01-01' AS DATE),
+    CAST('2026-12-08' AS DATE)
+);
 ```
 
 ```
@@ -45,7 +49,11 @@ SELECT DATEDIFF('days', CAST('2026-01-01' AS DATE), CAST('2026-12-08' AS DATE));
 ```
 
 ```sql
-SELECT DATEDIFF('years', CAST('2025-12-31' AS DATE), CAST('2026-01-01' AS DATE));
+SELECT DATEDIFF(
+    'years',
+    CAST('2025-12-31' AS DATE),
+    CAST('2026-01-01' AS DATE)
+);
 ```
 
 ```
@@ -53,7 +61,11 @@ SELECT DATEDIFF('years', CAST('2025-12-31' AS DATE), CAST('2026-01-01' AS DATE))
 ```
 
 ```sql
-SELECT DATEDIFF('days', CAST('2026-12-08' AS DATE), CAST('2026-12-01' AS DATE));
+SELECT DATEDIFF(
+    'days',
+    CAST('2026-12-08' AS DATE),
+    CAST('2026-12-01' AS DATE)
+);
 ```
 
 ```

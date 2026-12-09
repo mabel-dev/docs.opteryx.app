@@ -43,7 +43,9 @@ SELECT POWER(2, 10), POWER(9, 0.5);
 ```
 
 ```sql
-SELECT ROUND(PI() * POWER(diameter / 2, 2)) FROM $planets WHERE name = 'Earth';
+SELECT ROUND(PI() * POWER(diameter / 2, 2))
+FROM $planets
+WHERE name = 'Earth';
 ```
 
 ```

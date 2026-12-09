@@ -37,7 +37,9 @@ Returns true when exactly one boolean operand evaluates to true.
 ## Examples
 
 ```sql
-SELECT name FROM $planets WHERE (gravity > 5) XOR (number_of_moons > 10);
+SELECT name
+FROM $planets
+WHERE (gravity > 5) XOR (number_of_moons > 10);
 ```
 
 ```

@@ -44,8 +44,8 @@ SELECT name, LENGTH(name) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | 7
-Venus | 5
-Earth | 5
+Venus   | 5
+Earth   | 5
 ```
 
 ```sql

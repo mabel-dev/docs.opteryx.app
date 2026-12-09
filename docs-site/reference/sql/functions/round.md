@@ -60,8 +60,8 @@ SELECT name, ROUND(LOG(diameter, 10), 2) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | 3.69
-Venus | 4.08
-Earth | 4.11
+Venus   | 4.08
+Earth   | 4.11
 ```
 
 ## Usage Notes

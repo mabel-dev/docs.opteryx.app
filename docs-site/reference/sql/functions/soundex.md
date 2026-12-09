@@ -38,6 +38,6 @@ SELECT name, SOUNDEX(name) FROM $planets WHERE id <= 3;
 
 ```
 Mercury | M626
-Venus | V520
-Earth | E630
+Venus   | V520
+Earth   | E630
 ```
