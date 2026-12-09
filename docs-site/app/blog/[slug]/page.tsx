@@ -302,7 +302,7 @@ export default async function Page({ params }: Props) {
               <code>pip install opteryx-core</code> and query from Python.
             </p>
             <div className="actions">
-              <a href="https://opteryx.app" className="cta-primary">
+              <a href="https://opteryx.app/studio/?q=C3b1cXUOUXD2D_UL0dDSVHAL8vdVUCnIScxLLSm2BgA" className="cta-primary">
                 Run your first query &rarr;
               </a>
               <Link href="/docs/getting-started/first-query" className="cta-secondary">
