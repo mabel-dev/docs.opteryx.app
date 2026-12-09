@@ -109,6 +109,18 @@ function readBlogPosts(blogDir: string): PostMeta[] {
   return posts;
 }
 
+// Minutes to read the post's prose at 230 words a minute. Code blocks, HTML
+// tags and link targets are left out: readers skim code rather than read it.
+function readingMinutes(markdown: string): number {
+  const prose = markdown
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\]\([^)]*\)/g, "] ")
+    .replace(/[#>*_`|\-\[\]]/g, " ");
+  const words = prose.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 230));
+}
+
 type PostMeta = {
   slug: string;
   title: string;
@@ -175,6 +187,7 @@ export default async function Page({ params }: Props) {
   const postDate = frontmatter.date as string | undefined;
   const author = getAuthor(frontmatter.author as string | undefined);
   const authorRole = (frontmatter.role as string | undefined) || "Maintainer";
+  const minutes = readingMinutes(source);
   const html = await renderMarkdownToHtml(source, {
     addHeadingIds: true,
     transformCallouts: true,
@@ -209,12 +222,33 @@ export default async function Page({ params }: Props) {
               <div className="value">{postDate}</div>
             </div>
           )}
+          <div className="meta-block">
+            <div className="label">Reading time</div>
+            <div className="value">{minutes} min read</div>
+          </div>
         </aside>
 
         {/* Post body */}
         <article className="post-body">
           <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
           <CodeCopy />
+          <aside className="post-cta" aria-label="Try Opteryx">
+            <div className="lbl">Try it · free, no card</div>
+            <h2>You&rsquo;re seconds away from your first query.</h2>
+            <p>
+              Sign in to opteryx.app with Google, Microsoft or GitHub and Studio
+              opens with a query ready to run. Prefer your own machine?{" "}
+              <code>pip install opteryx-core</code> and query from Python.
+            </p>
+            <div className="actions">
+              <a href="https://opteryx.app" className="cta-primary">
+                Run your first query &rarr;
+              </a>
+              <Link href="/docs/getting-started/first-query" className="cta-secondary">
+                Open the quickstart
+              </Link>
+            </div>
+          </aside>
           <div className="post-footer">
             <p className="post-disclaimer">
               {`This post was accurate at the time of publication${

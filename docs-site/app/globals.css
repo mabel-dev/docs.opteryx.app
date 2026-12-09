@@ -3711,6 +3711,86 @@ kbd {
     border-left: 1px solid var(--border);
 }
 
+/* ============== Post CTA (end of every post) ======================= */
+/* Literal navy, like the landing page's Start here block: stays navy in both themes. */
+.post-cta {
+    margin-top: 56px;
+    padding: 36px 40px;
+    background: #1f2e61;
+    border-radius: var(--r-s);
+    color: #e7eaf2;
+}
+.post-cta .lbl {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5eead4;
+    margin-bottom: 10px;
+}
+.post-cta h2 {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.2;
+    color: #fff;
+    border: none;
+    padding: 0;
+}
+.post-cta p {
+    margin: 0 0 22px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #c9cfdd;
+}
+.post-cta code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.post-cta .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.post-cta .cta-primary,
+.post-cta .cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 11px 18px;
+    border-radius: var(--r-xs);
+    text-decoration: none;
+}
+.post-cta .cta-primary {
+    background: #fff;
+    color: #1f2e61;
+}
+.post-cta .cta-primary:hover {
+    background: #5eead4;
+    text-decoration: none;
+}
+.post-cta .cta-secondary {
+    color: #e7eaf2;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.post-cta .cta-secondary:hover {
+    border-color: #5eead4;
+    color: #5eead4;
+    text-decoration: none;
+}
+@media (max-width: 760px) {
+    .post-cta {
+        padding: 28px 22px;
+    }
+}
+
 /* ============== Post footer ======================================= */
 .post-footer {
     margin-top: 56px;
