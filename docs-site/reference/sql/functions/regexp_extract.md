@@ -37,3 +37,29 @@ REGEXP_EXTRACT(string, pattern, group)
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT REGEXP_EXTRACT('order-4521-B', '[0-9]+');
+```
+
+```
+4521
+```
+
+```sql
+SELECT REGEXP_EXTRACT('user@example.com', '@(.+)$');
+```
+
+```
+example.com
+```
+
+```sql
+SELECT REGEXP_EXTRACT('no digits', '[0-9]+');
+```
+
+```
+NULL
+```

@@ -31,3 +31,32 @@ REGEXP_COUNT(string, pattern)
 ## Returns
 
 **INTEGER** — Returns the computed result as `INTEGER`.
+
+## Examples
+
+```sql
+SELECT REGEXP_COUNT('banana', 'an');
+```
+
+```
+2
+```
+
+```sql
+SELECT REGEXP_COUNT('aaaa', 'aa');
+```
+
+```
+2
+```
+
+```sql
+SELECT name, REGEXP_COUNT(name, '[aeiou]') FROM $planets WHERE id <= 4 ORDER BY id;
+```
+
+```
+Mercury | 2
+Venus | 2
+Earth | 1
+Mars | 1
+```

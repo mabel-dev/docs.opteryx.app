@@ -183,7 +183,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **CORR** — Computes the Pearson correlation coefficient between two numeric columns.
   - SQL forms: `CORR(x, y)`
   - Support: global, grouped, strict_grouped
-  - Notes: Pearson correlation over (x, y) pairs where both values are non-null. Returns DOUBLE in [-1, 1]; NULL when undefined (no pairs, or zero variance in either input). DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Pearson correlation over (x, y) pairs where both values are non-null. Returns DOUBLE in [-1, 1]; NULL when undefined (no pairs, or zero variance in either input). DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(CORR(diameter, density), 3) FROM $planets;
@@ -230,7 +230,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **STDDEV** — Computes the population standard deviation of the input values.
   - SQL forms: `STDDEV(expr)`, `STDDEV(DISTINCT expr)`
   - Support: global, grouped, strict_grouped
-  - Notes: Population standard deviation (N denominator, not N-1/sample). Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Population standard deviation (N denominator, not N-1/sample). Ignores nulls. DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(STDDEV(CAST(gravity AS FLOAT)), 3) FROM $planets;
@@ -243,7 +243,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **STDDEV_POP** — Computes the population standard deviation of the input values.
   - SQL forms: `STDDEV_POP(expr)`, `STDDEV_POP(DISTINCT expr)`
   - Support: global, grouped, strict_grouped
-  - Notes: Population standard deviation (N denominator). Identical to STDDEV — an alternate SQL spelling of the same function. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Population standard deviation (N denominator). Identical to STDDEV — an alternate SQL spelling of the same function. Ignores nulls. DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(STDDEV_POP(CAST(gravity AS FLOAT)), 3) FROM $planets;
@@ -256,7 +256,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **STDDEV_SAMP** — Computes the sample standard deviation of the input values.
   - SQL forms: `STDDEV_SAMP(expr)`, `STDDEV_SAMP(DISTINCT expr)`
   - Support: global, grouped, strict_grouped
-  - Notes: Sample standard deviation (N-1 denominator, Bessel's correction). Ignores nulls. NULL for a group with fewer than 2 non-null values (N-1 == 0 is undefined). DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Sample standard deviation (N-1 denominator, Bessel's correction). Ignores nulls. NULL for a group with fewer than 2 non-null values (N-1 == 0 is undefined). DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(STDDEV_SAMP(CAST(gravity AS FLOAT)), 3) FROM $planets;
@@ -299,7 +299,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **VAR_POP** — Computes the population variance of the input values.
   - SQL forms: `VAR_POP(expr)`, `VAR_POP(DISTINCT expr)`
   - Support: global, grouped, strict_grouped
-  - Notes: Population variance (N denominator) — STDDEV_POP without the final square root. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Population variance (N denominator) — STDDEV_POP without the final square root. Ignores nulls. DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(VAR_POP(number_of_moons), 2) FROM $planets;
@@ -312,7 +312,7 @@ Aggregates combine multiple rows into single summary values and are typically us
 - **VAR_SAMP** — Computes the sample variance of the input values.
   - SQL forms: `VAR_SAMP(expr)`, `VAR_SAMP(DISTINCT expr)`
   - Support: global, grouped, strict_grouped
-  - Notes: Sample variance (N-1 denominator, Bessel's correction) — STDDEV_SAMP without the final square root. Ignores nulls. NULL for a group with fewer than 2 non-null values. DECIMAL inputs must be CAST to DOUBLE first.
+  - Notes: Sample variance (N-1 denominator, Bessel's correction) — STDDEV_SAMP without the final square root. Ignores nulls. NULL for a group with fewer than 2 non-null values. DECIMAL inputs must be CAST to FLOAT64 first.
 
   ```sql
   SELECT ROUND(VAR_SAMP(number_of_moons), 2) FROM $planets;

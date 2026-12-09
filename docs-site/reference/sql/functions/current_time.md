@@ -25,6 +25,16 @@ CURRENT_TIME
 
 **TIME[US]** — Returns the computed result as `TIME[US]`.
 
+## Examples
+
+```sql
+SELECT CAST(CURRENT_TIME AS VARCHAR) LIKE '__:__:__%';
+```
+
+```
+true
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `CURRENT_TIME`. Opteryx also accepts `CURRENT_TIME()`.

@@ -24,3 +24,13 @@ DATABASE()
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT DATABASE() IS NOT NULL;
+```
+
+```
+true
+```

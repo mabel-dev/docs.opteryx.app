@@ -34,6 +34,16 @@ NORMAL()
 
 **FLOAT** — Returns the computed result as `FLOAT`.
 
+## Examples
+
+```sql
+SELECT ABS(AVG(n)) < 0.5 FROM (SELECT NORMAL() AS n FROM GENERATE_SERIES(1, 10000));
+```
+
+```
+true
+```
+
 ## Usage Notes
 
 This function is volatile. The integer argument controls how many values are generated, not a seed.

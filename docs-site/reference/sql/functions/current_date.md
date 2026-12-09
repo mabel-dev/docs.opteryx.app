@@ -25,6 +25,16 @@ CURRENT_DATE
 
 **DATE** — Returns the computed result as `DATE`.
 
+## Examples
+
+```sql
+SELECT CURRENT_DATE = CAST(CURRENT_TIMESTAMP AS DATE);
+```
+
+```
+true
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `CURRENT_DATE`. Opteryx also accepts `CURRENT_DATE()`.

@@ -511,7 +511,7 @@
                     {
                         "label": "arg0",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -1476,7 +1476,14 @@
                 "notes": "Canonical SQL-92 form is `CURRENT_DATE`. Opteryx also accepts `CURRENT_DATE()`."
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT CURRENT_DATE = CAST(CURRENT_TIMESTAMP AS DATE);",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "CURRENT_TIME": {
         "catalog_name": "CURRENT_TIME",
@@ -1526,7 +1533,14 @@
                 "notes": "Canonical SQL-92 form is `CURRENT_TIME`. Opteryx also accepts `CURRENT_TIME()`."
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT CAST(CURRENT_TIME AS VARCHAR) LIKE '__:__:__%';",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "CURRENT_TIMESTAMP": {
         "catalog_name": "CURRENT_TIMESTAMP",
@@ -1578,7 +1592,20 @@
                 "notes": "Canonical SQL-92 form is `CURRENT_TIMESTAMP`. Opteryx also accepts `CURRENT_TIMESTAMP()`."
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT NOW() = CURRENT_TIMESTAMP;",
+                "result": [
+                    "true"
+                ]
+            },
+            {
+                "sql": "SELECT CURRENT_TIMESTAMP > CAST('2020-01-01' AS TIMESTAMP);",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "DATABASE": {
         "catalog_name": "DATABASE",
@@ -1627,7 +1654,14 @@
                 "parameters": []
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT DATABASE() IS NOT NULL;",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "DATEDIFF": {
         "catalog_name": "DATEDIFF",
@@ -2945,7 +2979,7 @@
                     {
                         "label": "value",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -2962,7 +2996,7 @@
                     {
                         "label": "result",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -3036,7 +3070,7 @@
                     {
                         "label": "value",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -3053,7 +3087,7 @@
                     {
                         "label": "default",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -3151,7 +3185,7 @@
                     {
                         "label": "true_value",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -3168,7 +3202,7 @@
                     {
                         "label": "false_value",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -4415,7 +4449,14 @@
                 "notes": "This function is volatile. The integer argument controls how many values are generated, not a seed."
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT ABS(AVG(n)) < 0.5 FROM (SELECT NORMAL() AS n FROM GENERATE_SERIES(1, 10000));",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "NULLIF": {
         "catalog_name": "NULLIF",
@@ -4465,7 +4506,7 @@
                     {
                         "label": "value",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -4482,7 +4523,7 @@
                     {
                         "label": "compare",
                         "type": "any",
-                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                        "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to FLOAT64 first.",
                         "optional": false,
                         "variadic": false,
                         "constant_only": false,
@@ -4984,7 +5025,20 @@
                 "notes": "This function is volatile. The integer argument controls how many values are generated, not a seed."
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT RANDOM() >= 0 AND RANDOM() < 1;",
+                "result": [
+                    "true"
+                ]
+            },
+            {
+                "sql": "SELECT COUNT(*), COUNT(DISTINCT n) FROM (SELECT RANDOM() AS n FROM $planets);",
+                "result": [
+                    "9 | 9"
+                ]
+            }
+        ]
     },
     "RANDOM_STRING": {
         "catalog_name": "RANDOM_STRING",
@@ -5137,7 +5191,29 @@
                 ]
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT REGEXP_COUNT('banana', 'an');",
+                "result": [
+                    "2"
+                ]
+            },
+            {
+                "sql": "SELECT REGEXP_COUNT('aaaa', 'aa');",
+                "result": [
+                    "2"
+                ]
+            },
+            {
+                "sql": "SELECT name, REGEXP_COUNT(name, '[aeiou]') FROM $planets WHERE id <= 4 ORDER BY id;",
+                "result": [
+                    "Mercury | 2",
+                    "Venus | 2",
+                    "Earth | 1",
+                    "Mars | 1"
+                ]
+            }
+        ]
     },
     "REGEXP_EXTRACT": {
         "catalog_name": "REGEXP_EXTRACT",
@@ -5293,7 +5369,26 @@
                 ]
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT REGEXP_EXTRACT('order-4521-B', '[0-9]+');",
+                "result": [
+                    "4521"
+                ]
+            },
+            {
+                "sql": "SELECT REGEXP_EXTRACT('user@example.com', '@(.+)$');",
+                "result": [
+                    "example.com"
+                ]
+            },
+            {
+                "sql": "SELECT REGEXP_EXTRACT('no digits', '[0-9]+');",
+                "result": [
+                    "NULL"
+                ]
+            }
+        ]
     },
     "REGEXP_REPLACE": {
         "catalog_name": "REGEXP_REPLACE",
@@ -7992,7 +8087,14 @@
                 "parameters": []
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT USER() IS NOT NULL;",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     },
     "UTC_TIMESTAMP": {
         "catalog_name": "UTC_TIMESTAMP",
@@ -8035,6 +8137,13 @@
                 "parameters": []
             }
         ],
-        "examples": []
+        "examples": [
+            {
+                "sql": "SELECT DATEDIFF('hours', UTC_TIMESTAMP(), NOW()) BETWEEN -14 AND 14;",
+                "result": [
+                    "true"
+                ]
+            }
+        ]
     }
 }

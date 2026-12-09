@@ -25,6 +25,24 @@ CURRENT_TIMESTAMP
 
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
 
+## Examples
+
+```sql
+SELECT NOW() = CURRENT_TIMESTAMP;
+```
+
+```
+true
+```
+
+```sql
+SELECT CURRENT_TIMESTAMP > CAST('2020-01-01' AS TIMESTAMP);
+```
+
+```
+true
+```
+
 ## Usage Notes
 
 Canonical SQL-92 form is `CURRENT_TIMESTAMP`. Opteryx also accepts `CURRENT_TIMESTAMP()`.

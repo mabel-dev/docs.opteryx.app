@@ -24,3 +24,13 @@ USER()
 ## Returns
 
 **VARCHAR** — Returns the computed result as `VARCHAR`.
+
+## Examples
+
+```sql
+SELECT USER() IS NOT NULL;
+```
+
+```
+true
+```

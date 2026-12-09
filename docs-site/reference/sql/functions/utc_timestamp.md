@@ -24,3 +24,13 @@ UTC_TIMESTAMP()
 ## Returns
 
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
+
+## Examples
+
+```sql
+SELECT DATEDIFF('hours', UTC_TIMESTAMP(), NOW()) BETWEEN -14 AND 14;
+```
+
+```
+true
+```

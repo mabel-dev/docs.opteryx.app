@@ -34,6 +34,24 @@ RANDOM()
 
 **FLOAT** — Returns the computed result as `FLOAT`.
 
+## Examples
+
+```sql
+SELECT RANDOM() >= 0 AND RANDOM() < 1;
+```
+
+```
+true
+```
+
+```sql
+SELECT COUNT(*), COUNT(DISTINCT n) FROM (SELECT RANDOM() AS n FROM $planets);
+```
+
+```
+9 | 9
+```
+
 ## Usage Notes
 
 This function is volatile. The integer argument controls how many values are generated, not a seed.
