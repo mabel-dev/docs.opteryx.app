@@ -232,23 +232,6 @@ export default async function Page({ params }: Props) {
         <article className="post-body">
           <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
           <CodeCopy />
-          <aside className="post-cta" aria-label="Try Opteryx">
-            <div className="lbl">Try it · free, no card</div>
-            <h2>You&rsquo;re seconds away from your first query.</h2>
-            <p>
-              Sign in to opteryx.app with Google, Microsoft or GitHub and Studio
-              opens with a query ready to run. Prefer your own machine?{" "}
-              <code>pip install opteryx-core</code> and query from Python.
-            </p>
-            <div className="actions">
-              <a href="https://opteryx.app" className="cta-primary">
-                Run your first query &rarr;
-              </a>
-              <Link href="/docs/getting-started/first-query" className="cta-secondary">
-                Open the quickstart
-              </Link>
-            </div>
-          </aside>
           <div className="post-footer">
             <p className="post-disclaimer">
               {`This post was accurate at the time of publication${
@@ -310,6 +293,23 @@ export default async function Page({ params }: Props) {
               </div>
             )}
           </div>
+          <aside className="post-cta" aria-label="Try Opteryx">
+            <div className="lbl">Try it · free, no card</div>
+            <h2>You&rsquo;re seconds away from your first query.</h2>
+            <p>
+              Sign in to opteryx.app with Google, Microsoft or GitHub and Studio
+              opens with a query ready to run. Prefer your own machine?{" "}
+              <code>pip install opteryx-core</code> and query from Python.
+            </p>
+            <div className="actions">
+              <a href="https://opteryx.app" className="cta-primary">
+                Run your first query &rarr;
+              </a>
+              <Link href="/docs/getting-started/first-query" className="cta-secondary">
+                Open the quickstart
+              </Link>
+            </div>
+          </aside>
         </article>
 
         {/* Right TOC — client component */}
