@@ -233,6 +233,38 @@ GROUP BY region;
 
 A view over a graph is planned again on every read, like any view. If the graph is later redefined with `CREATE OR REPLACE`, the view uses the new definition.
 
+**Identify a vertex or edge.** `ELEMENT_ID(v)` returns a value that identifies the vertex or edge a variable matched. It works for edges with no properties, such as `BORDERS`, which have nothing else to return:
+~~~sql
+SELECT *
+FROM GRAPH_TABLE (public.geopolitics.borders
+       MATCH (a:Country)-[e:BORDERS]->(b:Country)
+       WHERE a.name = 'France'
+       COLUMNS (ELEMENT_ID(e) AS border, ELEMENT_ID(b) AS neighbour_id, b.name AS neighbour))
+ORDER BY neighbour
+LIMIT 3;
+~~~
+
+| border | neighbour_id | neighbour |
+|---|---|---|
+| 7:borders:3:FRA:AND | 9:countries:AND | Andorra |
+| 7:borders:3:FRA:BEL | 9:countries:BEL | Belgium |
+| 7:borders:3:FRA:DEU | 9:countries:DEU | Germany |
+
+An id is the same wherever that vertex or edge is matched, and no two vertices or edges in one graph share one. That makes it the thing to count, compare or join on when you need to know whether two matches are the same element. These are the countries two border crossings from Germany:
+~~~sql
+SELECT COUNT(*) AS walks, COUNT(DISTINCT id) AS countries
+FROM GRAPH_TABLE (public.geopolitics.borders
+       MATCH (a:Country)-[:BORDERS]->(via:Country)-[:BORDERS]->(b:Country)
+       WHERE a.name = 'Germany'
+       COLUMNS (ELEMENT_ID(b) AS id));
+~~~
+
+| walks | countries |
+|---|---|
+| 42 | 21 |
+
+The id is built from the element table's name and its `KEY` columns. Compare ids, but don't take them apart: the format may change. A vertex that `OPTIONAL MATCH` (in GQL) didn't find has a `NULL` id.
+
 See [GRAPH_TABLE](/docs/reference/sql/statements/graph-table) for the full syntax.
 
 ## Paths of More Than One Hop
@@ -437,7 +469,7 @@ Graph querying is new, and the supported subset is growing. Anything outside it 
 
 - **Patterns:** edges must be written in full with a direction (`-[:L]->` or `<-[:L]-`). The abbreviated forms `->` and `-`, undirected edges, label expressions (`:A|B`), property maps (`{name: 'x'}`), path variables (`p = ...`) and `SHORTEST` / `ANY` path modes are not supported.
 - **Labels:** labels and element names ignore case, so `(p:person)` matches `Person`. Each element table has exactly one label, and a label belongs to one table. To give rows from one table different labels, define a view per label and use each view as its own element table.
-- **Results:** return properties (`m.name`), not whole vertices or edges (`m`).
+- **Results:** return properties (`m.name`) or ids (`ELEMENT_ID(m)`), not whole vertices or edges (`m`). The variable of a quantified edge (`-[e:L]->{1,3}`) can't be used outside its brackets, so it has no id.
 - **`GRAPH_TABLE`:** `COLUMNS (...)` must be the last clause. Write the PGQ `IS Label` form as `:Label`. `SHOW CREATE VIEW` shows a view's `GRAPH_TABLE` in its internal form, `GRAPH_TABLE('graph', 'MATCH ...')`, which runs the same.
 - **Included graphs:** a graph that includes others can't itself be included, and dropping an included graph is not prevented.
 - **Definitions:** no expressions as properties, no `DEFAULT LABEL`, and no `ALTER PROPERTY GRAPH`. To change a graph, use `CREATE OR REPLACE`.
