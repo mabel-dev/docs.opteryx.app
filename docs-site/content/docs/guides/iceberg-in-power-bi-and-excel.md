@@ -1,23 +1,39 @@
 ---
-title: Connect Power BI to Apache Iceberg (and Excel) - No Driver - Opteryx
-description: How to load Apache Iceberg tables into Power BI and Excel. Power BI can't read Iceberg files itself; Opteryx serves your Iceberg catalog as an OData feed Power BI already speaks - no driver, no extract, no copy - with credentials, scheduled refresh and limits.
+title: How to Connect Power BI to Apache Iceberg (and Excel) - No Driver, No Copy - Opteryx
+description: Power BI can't read Apache Iceberg tables on its own. Connect Power BI and Excel to your Iceberg catalog in four steps through the built-in OData feed connector - no driver, no gateway, no data copied. Free to start.
 ---
 
-# Iceberg in Power BI and Excel
+# Connect Power BI and Excel to Apache Iceberg
 
-**Short answer:** Power BI can't read an Apache Iceberg table by pointing at its files. An Iceberg table is a catalog entry plus metadata, manifest and data files, and something has to resolve those into rows on Power BI's behalf. The usual routes are a SQL engine Power BI reaches through ODBC, a copy of the data into a warehouse or semantic model Power BI already reads, or a feed in a protocol Power BI has built in. This guide is the last of those: Opteryx reads the tables in your Iceberg catalog where they are, and serves them as OData, which Power BI and Excel connect to from **Get data** with nothing to install.
+**Power BI can't read Apache Iceberg, but [Opteryx](https://opteryx.app) can serve it to Power BI.** Opteryx reads your Iceberg tables where they already live and serves them as an **OData feed**, which Power BI and Excel already support under **Get data**.
 
-This guide is for [opteryx.app](https://opteryx.app), the hosted service. It takes an Apache Iceberg data lake that you already run, and gets its tables into Power BI and Excel without moving them.
+- **No driver** to install on any desktop, and **no gateway** for scheduled refresh.
+- **No copy.** Your Iceberg catalog keeps owning the tables, and every refresh queries the current snapshot.
+- **Four steps**, all below: refresh the table list, create a credential, connect Power BI, connect Excel.
+- **Free to start.** An opteryx.app account includes 1 GB of data queried a day at no charge, with no billing set up (see the [Cost Model](/docs/core-concepts/cost-model)).
 
-Three pieces make that work:
+**[Create a free opteryx.app account](https://opteryx.app)**, then [bind your Iceberg catalog](/docs/guides/connecting-an-iceberg-catalog) and come back here.
+
+## Ways to Get Iceberg Into Power BI
+
+There are four common routes. Pick the one that fits what you already run.
+
+| Route | What you need | Best when |
+| --- | --- | --- |
+| **OData feed from Opteryx** (this guide) | An Iceberg REST catalog and an opteryx.app workspace | You want Iceberg tables in Power BI or Excel without running an engine, installing a driver or copying data |
+| A SQL engine over ODBC or its own connector | A running engine that reads Iceberg (Trino, Dremio, Spark, Snowflake and others) plus its driver on each machine | You already operate one of these engines and want DirectQuery |
+| Copy into a warehouse or semantic model | A pipeline that exports Iceberg into something Power BI reads | You need the data reshaped anyway and can accept a second copy that lags the source |
+| Microsoft Fabric OneLake shortcuts | A Fabric capacity | Your organisation is already standardised on Fabric |
+
+## How It Works
+
+Three pieces, and nothing is copied between them:
 
 1. **Your Iceberg REST catalog** stays where it is and keeps owning the tables.
 2. **An Opteryx workspace bound to that catalog** queries the tables in place.
 3. **The Opteryx OData feed** exposes that workspace's tables to Power BI and Excel, which both speak OData v4 natively.
 
-Nothing is copied at any step. Every refresh in Power BI or Excel is a live query against the snapshot your catalog reports at that moment.
-
-## What You'll Be Able to Do
+Every refresh in Power BI or Excel is a live query against the snapshot your catalog reports at that moment. Filters and column selections you make in Power Query are pushed down into the Iceberg scan, so a refresh reads only the data files it needs.
 
 By the end of this page you'll be able to:
 
@@ -30,6 +46,7 @@ By the end of this page you'll be able to:
 
 ## Before You Start
 
+- **An [opteryx.app](https://opteryx.app) account.** It's free to create.
 - **A workspace bound to your Iceberg catalog.** If you haven't done this, follow [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog) first. It covers the catalog requirements, credentials and grants. Run one `SELECT` in Studio against a table before going further. If that fails, Power BI will fail in the same way, with a less helpful message.
 - **Power BI Desktop, or Excel with Power Query.** The steps below are for Power BI Desktop and Excel for Microsoft 365 on Windows. Other OData v4 clients work too, as described in [Querying via OData](/docs/guides/querying-via-odata).
 
@@ -139,6 +156,42 @@ Rotating the credential your Iceberg catalog uses has nothing to do with this. T
 | Refreshes are slow | The query reads more than it needs. Remove unused columns, filter in Power Query, and use `$apply` for summary visuals. |
 
 The full list of status codes is in [Querying via OData - Errors](/docs/guides/querying-via-odata#errors).
+
+## FAQ
+
+### Can Power BI read Apache Iceberg tables directly?
+
+No. Power BI has no Iceberg connector, and an Iceberg table isn't a file Power BI can open: it's a catalog entry plus metadata, manifest and data files. You need something that reads Iceberg and serves rows in a form Power BI understands. This guide uses an OData feed.
+
+### Do I need to install a driver or an on-premises data gateway?
+
+No. The OData feed connector is built into Power BI Desktop, the Power BI service and Excel, and `odata.opteryx.app` is a public HTTPS endpoint, so scheduled refresh works without a gateway.
+
+### Is my data copied or moved?
+
+No. Opteryx reads the tables through your Iceberg catalog, at the snapshot the catalog reports, on every refresh. The only copy is the one Power BI keeps in its own model after an Import refresh.
+
+### Does it support DirectQuery?
+
+No. Power BI's OData connector supports Import mode only. Keep the data current with scheduled refresh.
+
+### Which Iceberg catalogs work?
+
+Any catalog that implements the Iceberg REST catalog specification, including Apache Polaris and Google BigLake. See [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).
+
+### Does it work in Excel?
+
+Yes, in Excel for Microsoft 365 through Power Query's **From OData Feed**. See [Step 4](#step-4-connect-from-excel).
+
+### What does it cost?
+
+Each refresh is billed by the data it reads. Without billing set up you get 1 GB of data queried a day free and can't be charged; with billing set up the free allowance is 5 GB a day. Filtering and removing columns in Power Query keeps refreshes small. See the [Cost Model](/docs/core-concepts/cost-model).
+
+## Next Steps
+
+1. **[Create a free opteryx.app account](https://opteryx.app).**
+2. **[Connect your Iceberg catalog](/docs/guides/connecting-an-iceberg-catalog)** to a workspace.
+3. Come back to [Step 1](#step-1-make-the-tables-visible) and load your first table into Power BI.
 
 ## Related
 
