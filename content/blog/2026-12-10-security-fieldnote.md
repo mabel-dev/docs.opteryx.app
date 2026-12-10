@@ -38,11 +38,11 @@ Each table answers a question. "Which services contain this package?" is one que
 
 ## One sentence first
 
+> **About the screenshots:** every image in this post shows the note running over an invented estate: the services, buckets, accounts and events are made up. The CVEs, EPSS scores, KEV entries and support dates are real.
+
 Our [fieldnotes](https://fieldnotes.opteryx.app) follow one design rule: the page answers its question before it shows any data. The headline is a sentence written from the data, and the page's state (steady, watch or investigate) sits beside it. Under it is a list of what needs attention, worst first, each line linking to the section that explains it.
 
 ![The top of the security fieldnote over an invented estate. The state badge reads Investigate, and the headline says 2 ways in from the internet reach our data through flaws attackers already exploit. Below it, a Needs attention list of 10 items: 5 marked Investigate, covering exploited ways in, 2 exploited vulnerabilities starting with CVE-2021-44228 on auth-gateway, a firewall open to SSH, 30 attempts with dead credentials and a loosened security control; and 5 marked Watch, covering privileged grants, a spike in probes, a critical vulnerability with a fix, 2 workloads on Python 3.10 and an exploited dependency.](/blog/2026-12-10-security-fieldnote-headline.png)
-
-*Illustrative data: an invented estate, not ours.*
 
 The headline picks the worst thing that is true, in a fixed order: an open way in, then an exploited vulnerability that's running, then a critical misconfiguration, then an unsupported runtime, then a vulnerability likely to be exploited. If none of those hold, it says so: *"Nothing exploited is running, nothing fails a critical check, and every runtime is supported."* That sentence is worth as much as an alarm. It's how you know you can stop looking.
 
@@ -59,8 +59,6 @@ A **way in** is a service that accepts traffic from anyone, or a VM with an exte
 3. **The reach.** What is that identity trusted with: secrets, buckets, and other workloads that run as the same account?
 
 ![An attack-path diagram in five columns: From, Way in, Exploitable flaw, Runs as, and Reaches. Internet connects to five ways in. auth-gateway and order-router are outlined in orange and rated Open, each with 1 KEV flaw: CVE-2021-44228 in log4j-core and CVE-2023-44487 in golang.org/x/net. Their identities connect, by orange lines, to four auth secrets, two order secrets and three order buckets. catalog-api, admin-console and upload-api are rated Likely, with grey lines through critical or high-EPSS flaws to their own secrets and buckets.](/blog/2026-12-10-security-fieldnote-attack-paths.png)
-
-*Illustrative data: an invented estate, not ours.*
 
 Each way in gets a rating:
 
@@ -81,11 +79,9 @@ In the example, `auth-gateway` still bundles log4j 2.14.1, which is vulnerable t
 
 Last week's gate looks at an image before it ships. This section looks at what's actually running now. It takes the latest image of each workload still in the census, its packages, and Grype's findings on it, and joins each CVE to `public.security.cisa_kev` and `public.security.epss`.
 
-![Four tiles. Exploited (KEV), running: 2, in 2 workloads. EPSS 10% or more: 5, likely exploited within 30 days. Critical, fix available: 1, a rebuild away. Workloads affected: 8, exploited, likely or critical.](/blog/2026-12-10-security-fieldnote-exploited-tiles.png)
+Four tiles head the section: in the example, **2** exploited flaws are running, **5** have an EPSS score of 10% or more, **1** critical flaw has a fix waiting, and **8** workloads carry at least one of them. Under the tiles, a table puts them in order.
 
-![A table titled Fix these first, ten rows with Show all 20 below. First CVE-2021-44228 in log4j-core 2.14.1 on auth-gateway, critical, in KEV, EPSS 99.9%, KEV due Dec 30, fixed in 2.15.0. Then CVE-2023-44487 in golang.org/x/net 0.7.0 on order-router, high, in KEV, EPSS 99.9%, fixed in 0.17.0. Then CVE-2024-6387 in openssh-client on batch-jobs, high, not in KEV, EPSS 99.5%. Then CVE-2025-1094 in libpq5 on catalog-api, EPSS 85.4%. Below them, critical zlib and Go findings with low EPSS.](/blog/2026-12-10-security-fieldnote-fix-first.png)
-
-*Illustrative data: an invented estate, not ours. The CVE facts are real.*
+![A table titled Fix these first, ten rows with Show all 20 below. Columns are vulnerability, workload, package, version, severity, exploited, EPSS, KEV due and fixed in. First CVE-2021-44228 in log4j-core 2.14.1 on auth-gateway, critical, in KEV, EPSS 99.9%, KEV due Dec 30, fixed in 2.15.0. Then CVE-2023-44487 in golang.org/x/net 0.7.0 on order-router, high, in KEV, EPSS 99.9%, fixed in 0.17.0. Then CVE-2024-6387 in openssh-client on batch-jobs, high, not in KEV, EPSS 99.5%. Then CVE-2025-1094 in libpq5 on catalog-api, EPSS 85.4%. Below them, critical zlib and Go findings with low EPSS.](/blog/2026-12-10-security-fieldnote-fix-first.png)
 
 The order is the point. Severity alone puts a critical zlib bug with a 19% EPSS ahead of HTTP/2 Rapid Reset, which is rated high and which attackers have been using since 2023. We sort exploited first, then by how likely exploitation is, and only then by severity. The *KEV due* column is the date CISA gives US federal agencies to fix each one. It's a reasonable deadline for us too.
 
@@ -97,8 +93,6 @@ A runtime that's out of support stops getting security fixes, so every new vulne
 
 ![A table titled 2 workloads run a runtime that no longer gets fixes; the longest unsupported is Python 3.10, since Oct 1. batch-jobs and order-router run Python 3.10.14, no longer fixed since Oct 1. Eight workloads below run Debian 12.8, marked Community LTS only, with fixes ending Jun 30, 2028.](/blog/2026-12-10-security-fieldnote-runtimes.png)
 
-*Illustrative data: an invented estate, not ours. The support dates are real.*
-
 There are four states: no longer fixed, **community LTS only**, ending within 120 days, and supported. The table leaves out supported runtimes, so what's left is the work to do. Debian 12 is the useful middle case. Debian's own security support ended in July 2026, and only the volunteer LTS team is fixing it until 2028. That isn't an emergency, but it's worth planning an upgrade for.
 
 The same section tracks how long each running image has gone without a rebuild. An image that isn't rebuilt doesn't get its base image's patches either.
@@ -108,8 +102,6 @@ The same section tracks how long each running image has gone without a rebuild. 
 The census holds each resource's configuration as the cloud reports it. The note runs ten checks against it, each in one branch of a single view. The checks cover public bucket access, object ACLs, SSH or RDP open to `0.0.0.0/0`, VMs running as the default compute account with full scope, external IPs, Secure Boot, user-managed service account keys, Cloud Run services on the default identity, open Cloud SQL networks and KMS key rotation.
 
 ![A bar per check, sorted by most failing, each split into pass and fail. Buckets use uniform access: 5 fail, 87.8% pass. Buckets block public access: 3 fail. Service accounts have no user-managed keys: 2 fail. VMs have no external IP: 2 fail. Firewall keeps SSH, RDP and all-ports off the internet: 1 fail, marked critical. KMS keys rotate on a schedule: 1 fail.](/blog/2026-12-10-security-fieldnote-config.png)
-
-*Illustrative data: an invented estate, not ours.*
 
 Every failing resource keeps its evidence: the setting as the census read it, such as `publicAccessPrevention: inherited` or `source ["0.0.0.0/0"] allows tcp:22`. When you follow up you're checking a fact, not re-running a scanner. The section ends with what ZAP's passive scan finds on our live sites, which is mostly missing headers and loose cookies. Those are configuration too.
 
@@ -122,8 +114,6 @@ The audit trail is mostly noise, and the note splits it in two.
 **Rare events are listed one by one.** These are privileged or wildcard grants, loosened security controls, exported service account keys, and credentials that should be dead being tried again. Any one of them is worth a person's attention.
 
 ![A grid with one row per kind of event and one cell per day from Nov 11 to Dec 10, darker for more. Probes for files we don't have: 3,489 events, 1,011 on the busiest day. Failed sign-ins: 55, scattered. Dead credentials tried: 30, all in the last six days. Privileged or wildcard grants: 3. Security controls loosened: 1. The title reads Probes for files we don't have jumped on Dec 10: 1,011, 11.8 times the daily mean before it.](/blog/2026-12-10-security-fieldnote-detections.png)
-
-*Illustrative data: an invented estate, not ours.*
 
 The daily counts come from a [materialized view](/docs/reference/sql/statements/create-materialized-view) that refreshes when any of its five source tables changes. The page reads 120 days of daily totals rather than scanning the request log every time someone opens it.
 
