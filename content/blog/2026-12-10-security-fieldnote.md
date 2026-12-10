@@ -1,6 +1,6 @@
 ---
 title: Our Security Posture Is a Query Now
-description: We already recorded what we deploy, how our cloud is configured and who touched what. We turned those tables into one live fieldnote that answers a single question first, is there anything an attacker could use against us today, and then shows its working, from attack paths to runtimes that have run out of support.
+description: We already recorded what we deploy, how our cloud is configured and who touched what. We turned those tables into one live fieldnote that answers a single question first, is there anything an attacker could use against us today, and then shows its working, from attack paths to runtimes that have run out of support. None of it needed anything special: it's views, public data and a fieldnote, and you can build the same over your own estate.
 date: 2026-12-10
 author: Justin Joyce
 role: Opteryx Engineering
@@ -21,6 +21,7 @@ tags:
 * It covers six things: **ways in from the internet**, **exploited flaws in what's running**, **runtimes past their support date**, **unsafe cloud settings**, **suspicious activity**, and **our own code**.
 * The logic is ten SQL views. The exploit data comes from tables we already publish for anyone: CISA's KEV catalog and FIRST's EPSS scores, in [`public.security`](https://opteryx.app/datasets/security/).
 * Our own note is private. The screenshots below come from the same note pointed at **an invented estate**, so we can show what it does without publishing where we're weak. Every service, bucket and account name in them is made up. The CVEs are real, and so is what the note says about each one.
+* **You can build this too.** Everything here is what any Opteryx account gets: SQL views, materialized views, OData and fieldnotes, plus public KEV, EPSS and NVD tables. Bring your own SBOMs, cloud inventory and logs. [Start free](https://opteryx.app/login.html) and build your own security dashboard.
 
 ## Many records, no answer
 
@@ -132,14 +133,37 @@ The last section reads the fleet scan: what Bandit, Semgrep and Grype find on ea
 
 There's one trap here. A scan that finds nothing uploads nothing, so a repository with no findings looks exactly like one that was never scanned. The note counts a repository as current only if it has a scan from the last seven days. A repository whose findings were all fixed drops off a week later. That's better than a stale count that never goes away.
 
-## How it's built
+## Build your own
 
-There's no security product here. It's ten views in an `opteryx.security` collection, all in one SQL file, and a fieldnote that reads them over [OData](/docs/guides/querying-via-odata).
+None of this is an Opteryx-internal tool. It's ten SQL views and a fieldnote, built from what every Opteryx account has. If you keep security data anywhere, you can build the same page over it.
 
-* **The rules are in SQL, where you can read them.** Every rating, threshold and support date is in a view. Each chart's SQL icon opens the query behind it in Studio, so you can check how a conclusion was reached instead of trusting it.
-* **Exploit data is public data.** KEV and EPSS come from `public.security`, the same tables the Firebreak gate uses. Anyone can read them without an account.
-* **Views run with the reader's own grants.** Someone without access to the audit trail sees the detections section fail to load. They never see another account's activity.
-* **The attack-path diagram** is the only custom code: about 350 lines of JavaScript drawing SVG from a long-form table of edges, one row per hop.
+**What you bring.** Our versions of these happen to be Opteryx tables already, but anything Opteryx can read will do: Parquet, JSONL or CSV in a bucket, Iceberg, PostgreSQL.
+
+| To answer | You need | Ours comes from |
+| --- | --- | --- |
+| What's running, and what's in it | An SBOM and vulnerability scan per deployed image | Grype, at deploy time |
+| What's exposed, and what it can reach | An inventory of cloud resources and what each one uses | A daily Cloud Asset Inventory export |
+| Has anyone tried anything | Sign-in, grant and request logs | Our own services' audit logs |
+| Is our code getting safer | Scanner findings per repository | Bandit, Semgrep and Grype in CI |
+
+**What the platform gives you.**
+
+* **The exploit data.** CISA KEV, FIRST EPSS, NVD and Exploit-DB are in [`public.security`](https://opteryx.app/datasets/security/), kept current, and free to join against. You don't run a feed or keep a copy.
+* **SQL for the rules.** Each rating, threshold and support date is a view you can read and change. A [materialized view](/docs/reference/sql/statements/create-materialized-view) keeps the heavy rollups fast and refreshes itself when its sources change.
+* **Grants that follow the data.** Views run with the reader's own grants. Someone who can't read the audit trail sees that section fail to load. They never see the activity.
+* **A fieldnote over the views.** The headline sentence, the needs-attention list, the tiles, tables and charts are all built-in cell types, read over [OData](/docs/guides/querying-via-odata). Each chart links to its SQL in Studio, so anyone can check how a conclusion was reached.
+
+The attack-path diagram is the one piece of custom code in ours, about 350 lines of JavaScript. The same paths read well as a table with the built-in cells.
+
+**Where to start.** Start with one question, not six. "Are we running anything attackers already exploit?" needs only your scan results and one join to `public.security.cisa_kev`:
+
+```sql
+SELECT f.image, f.package, f.version, k.cve_id, k.due_date
+  FROM my_workspace.security.image_findings AS f
+  JOIN public.security.cisa_kev AS k ON k.cve_id = f.cve_id;
+```
+
+Make that a view, put a fieldnote over it that says how many rows it returns, and you have the first section of this page. Add a section each time someone asks a question the page can't answer.
 
 ## What went wrong
 
@@ -167,6 +191,8 @@ There's no security product here. It's ten views in an `opteryx.security` collec
 * **Out-of-support has stages.** "Community LTS only" needs planning, not a fire drill, so give it its own state.
 * **Check fake data like real data.** Real CVE ids carry real facts.
 
-We built Opteryx to query data where it lives. Our own security data turned out to live in about six places, and answering the one question that mattered took ten views.
+We built Opteryx to query data where it lives. Our own security data turned out to live in about six places, and answering the one question that mattered took ten views and one page.
+
+Your security data lives in about six places too. **[Start free](https://opteryx.app/login.html)**, point Opteryx at it, and build the dashboard that answers your question.
 
 — Justin
