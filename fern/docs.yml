@@ -1,0 +1,16 @@
+instances:
+  - url: lunar-crescent-951052.docs.buildwithfern.com
+
+title: Opteryx API
+
+navigation:
+  - api: Auth Service
+    api-name: authenticate
+  - api: Control Service
+    api-name: control
+  - api: Jobs Service
+    api-name: jobs
+  - api: OData Service
+    api-name: odata
+  - api: Upload Service
+    api-name: upload

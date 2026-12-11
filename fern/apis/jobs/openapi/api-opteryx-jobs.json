@@ -1,0 +1,2680 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Opteryx Jobs Service",
+    "version": "0.1.0"
+  },
+  "x-flow": {
+    "title": "Job flow",
+    "intro": "Jobs run asynchronously: submitting a query returns immediately with an `execution_id`, and the query keeps running in the background until you poll it to completion.",
+    "actors": [
+      "Client",
+      "Jobs API"
+    ],
+    "steps": [
+      {
+        "request": "POST /api/v1/jobs"
+      },
+      {
+        "response": "201",
+        "returns": "`execution_id`, `status`, `status_url`"
+      },
+      {
+        "group": "Loop — poll until finished",
+        "steps": [
+          {
+            "request": "GET /api/v1/jobs/{execution_id}/status"
+          },
+          {
+            "response": "200",
+            "returns": "`status`, `results_url`"
+          }
+        ],
+        "note": "Repeat on an interval until `status` is no longer in progress"
+      },
+      {
+        "request": "GET /api/v1/jobs/{execution_id}/results"
+      },
+      {
+        "response": "200",
+        "returns": "`data[]`, `total_rows`, `next_page`"
+      }
+    ],
+    "notes": [
+      "**Poll `status`, not `results`.** `GET .../status` is cheap and returns `results_url` once the job is done; `GET .../results` is what actually pages through the data, `num_rows`/`offset` at a time, following `next_page` for more.",
+      "**To download the results, use OData.** Once the job has finished, [`GET /api/v4/job/{execution_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` returns them as CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), with `$filter`, `$select` and `$orderby` to trim them first. `results` stays the way to pull a page inline into your app."
+    ]
+  },
+  "paths": {
+    "/api/v1/jobs": {
+      "post": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Create and execute SQL job",
+        "description": "Submit a SQL job for execution. `:name` placeholders in sql_text are resolved from the parameters field, falling back to the caller's saved variables for anything not passed explicitly - see parameters below and the Variables API.",
+        "operationId": "create_job_api_v1_jobs_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{identifier}/save": {
+      "post": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Save job results to a dataset",
+        "description": "Copy the results of a completed job into a new dataset, so they outlive the job's retention window. The dataset must not already exist.",
+        "operationId": "save_job_results_api_v1_jobs__identifier__save_post",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveJobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{identifier}/status": {
+      "get": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Get job status",
+        "description": "Retrieve the execution status of a previously submitted job.",
+        "operationId": "get_job_status_api_v1_jobs__identifier__status_get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{identifier}/results": {
+      "get": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Get job results",
+        "description": "Retrieve the results of a previously submitted job. While the job is still running the response is 202 with its status. Pass `wait` (seconds, up to 20) to have the request held until the job's status changes, so a client can poll this one endpoint instead of /status followed by /results. Pass `seen` (the status the client last saw) so a change that happened before the request arrived is answered at once rather than missed.",
+        "operationId": "get_job_results_route_api_v1_jobs__identifier__results_get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "num_rows",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 5000,
+              "title": "Num Rows"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "verbose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Verbose"
+            }
+          },
+          {
+            "name": "wait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "default": 0,
+              "title": "Wait"
+            }
+          },
+          {
+            "name": "seen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seen"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResultsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{identifier}/download": {
+      "get": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Download job results",
+        "description": "Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.\n\nTo download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` instead. It takes the same `execution_id`, returns CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), and can `$filter`, `$select` and `$orderby` the rows first.",
+        "operationId": "download_job_api_v1_jobs__identifier__download_get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          },
+          {
+            "name": "file_format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "csv",
+                "json",
+                "parquet"
+              ],
+              "type": "string",
+              "default": "csv",
+              "title": "File Format"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10000,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/recent": {
+      "get": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "Retrieve recent user queries",
+        "description": "Get recent user queries.",
+        "operationId": "get_recent_user_queries_api_v1_jobs_recent_get",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filter"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryJob"
+                  },
+                  "title": "Response Get Recent User Queries Api V1 Jobs Recent Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/fired": {
+      "get": {
+        "tags": [
+          "Jobs Management"
+        ],
+        "summary": "List trigger-fired runs for one step",
+        "description": "Run history for standing work. Lists the jobs a trigger has fired for one target object, or for one source dataset, most recent first. Ask by either `target` (the view or task the run works on) or `dataset` (the dataset carrying the trigger, optionally narrowed to one `trigger` name) - exactly one of the two. Visible to anyone who may READ the object, which is the same grant that shows the trigger in `information_schema.triggers`; a fired run's own `submitted_by` is the trigger's runs-as identity, so ownership is not the question here. `status` is the JOB's status - whether THIS RUN succeeded - which is a different thing from the trigger's `last_fired_status` (whether the fire happened) and from the target view's `LastRefreshStatus` (whether the latest work succeeded). A fire that was refused - suspended, egress-blocked, owner-missing - or deduplicated into another job never became a job and so never appears here: an empty list is not evidence that nothing happened. History reaches back at most `retention_days`, after which the documents are purged. `limit` is optional: omitted, the listing runs to the 1000-row ceiling, which within the retention window is usually the whole history.",
+        "operationId": "list_fired_runs_api_v1_jobs_fired_get",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset"
+            }
+          },
+          {
+            "name": "trigger",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trigger"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Fired Runs Api V1 Jobs Fired Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/variables": {
+      "get": {
+        "tags": [
+          "Variables"
+        ],
+        "summary": "List saved variables",
+        "description": "List the caller's saved query-parameter variables.",
+        "operationId": "get_variables_api_v1_variables_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariableListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/variables/{name}": {
+      "put": {
+        "tags": [
+          "Variables"
+        ],
+        "summary": "Create or update a saved variable",
+        "description": "Create (or replace) a named query-parameter variable for the caller.",
+        "operationId": "put_variable_api_v1_variables__name__put",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariableUpsertRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariableListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Variables"
+        ],
+        "summary": "Delete a saved variable",
+        "description": "Delete a named query-parameter variable for the caller.",
+        "operationId": "delete_variable_endpoint_api_v1_variables__name__delete",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/check": {
+      "post": {
+        "tags": [
+          "Query Check"
+        ],
+        "summary": "Check a SQL statement without running it",
+        "description": "Resolve and type-check one statement against the catalog, as the caller, and report what was found: a positioned error to underline, the result shape, and the relations and columns in scope for completion. Reads no data and changes nothing, so it is safe to call as a statement is typed. A statement that is wrong is a 200 with `ok: false` - the error is the answer, not a failure of the request.",
+        "operationId": "check_statement_api_v1_check_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryCheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/estimate": {
+      "post": {
+        "tags": [
+          "Query Check"
+        ],
+        "summary": "Estimate how much data a SQL statement would process",
+        "description": "Plan one statement as the caller, without running it, and report the bytes processed it would be billed for - the same plan-time figure the run bills - with a rough duration and, for a payer with a daily allowance, how much of today's allowance it would use. Heavier than `/check`: planning reads manifests and statistics, so call it once a statement checks out and typing has paused, not on every keystroke. A statement that is wrong is a 200 with `ok: false`.",
+        "operationId": "estimate_statement_api_v1_estimate_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryEstimateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "tags": [
+          "Usage"
+        ],
+        "summary": "Today's usage against the daily allowance",
+        "description": "The caller's billing account (or, without one, the caller), its effective plan, and - when that plan has a daily allowance - today's and this month's bytes processed, as counted for enforcement.",
+        "operationId": "get_usage_api_v1_usage_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CheckedColumn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "nullable": {
+            "type": "boolean",
+            "title": "Nullable",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "CheckedColumn",
+        "description": "One column, as the check resolved it.\n\n`type` is the canonical SQL spelling — the same text a stored schema persists and\n`SHOW COLUMNS` prints, so an editor showing it beside a completion is showing\nsomething the reader can also type."
+      },
+      "CheckedIdentity": {
+        "properties": {
+          "identity": {
+            "type": "string",
+            "title": "Identity"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "'relation' or 'column'"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "For a column, the relation qualifying it; None if computed here"
+          },
+          "data_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Type",
+            "description": "The column's SQL type; None for relations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identity",
+          "type",
+          "definition"
+        ],
+        "title": "CheckedIdentity",
+        "description": "One name the statement makes available, and what it stands for.\n\nThis is the completion vocabulary: after `FROM sales.orders AS o`, `o` is a name\nthe reader can type; after `COUNT(*) AS n`, so is `n`."
+      },
+      "CheckedRelation": {
+        "properties": {
+          "alias": {
+            "type": "string",
+            "title": "Alias"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alias"
+        ],
+        "title": "CheckedRelation",
+        "description": "A relation in scope, under the name the statement refers to it by.\n\n`alias` is what qualifies a column here (`p` in `FROM $planets AS p`); `relation`\nis what it actually is. `columns` is the FULL column list, not just the ones the\nstatement referenced — completion needs the ones it did not."
+      },
+      "CheckedRelationship": {
+        "properties": {
+          "constraint": {
+            "type": "string",
+            "title": "Constraint",
+            "description": "The handle `DROP CONSTRAINT` removes it by"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Always `maps` today - the only kind that is a join",
+            "default": "maps"
+          },
+          "from": {
+            "$ref": "#/components/schemas/RelationshipEnd",
+            "description": "The referencing column"
+          },
+          "to": {
+            "$ref": "#/components/schemas/RelationshipEnd",
+            "description": "The referenced column"
+          },
+          "cardinality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cardinality",
+            "description": "`many_to_one`, `one_to_one` or `many_to_many`, as DECLARED"
+          },
+          "cardinality_observed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cardinality Observed",
+            "description": "What verification last measured, which may contradict the declaration. A `many_to_one` that is really many-to-many is a fan-out that inflates every number computed through the join. None where it has not been measured"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin",
+            "description": "`asserted` - a person declared it - or `inferred`, a machine's proposal"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "`active` or `unverified`. `broken` rows are never sent"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At",
+            "description": "When the values were last checked against each other, UTC ISO-8601. None means never checked, which is a state rather than a default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "constraint",
+          "from",
+          "to"
+        ],
+        "title": "CheckedRelationship",
+        "description": "A declared correspondence between two columns, for the editor to offer as\na join predicate the reader edits before running.\n\nFlat, not nested under an entry in `relations`: a relationship is an object\nabout TWO datasets, so hanging it off one of them forces a choice about\nwhich, or duplicates it under both. The consumer's question - what connects\nthese two aliases - is a lookup over pairs.\n\nOriented as stored, referencing -> referenced, and each relationship appears\nonce. Orientation is information (it is what `m.planet_id = p.id` is read\noff) rather than something the reader has to normalise away.\n\nNOT ENFORCED, ever. Nothing validated this when it was declared and nothing\nvalidates it now; a row on either side with no match on the other is\nperfectly legal. This says someone wrote the correspondence down, never that\nthe data honours it."
+      },
+      "DailyAllowance": {
+        "properties": {
+          "bytes_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Processed",
+            "description": "Bytes processed per UTC day (1 GB = 10^9 bytes); null if not capped"
+          }
+        },
+        "type": "object",
+        "title": "DailyAllowance"
+      },
+      "ErrorPosition": {
+        "properties": {
+          "start_line": {
+            "type": "integer",
+            "title": "Start Line"
+          },
+          "start_column": {
+            "type": "integer",
+            "title": "Start Column"
+          },
+          "end_line": {
+            "type": "integer",
+            "title": "End Line"
+          },
+          "end_column": {
+            "type": "integer",
+            "title": "End Column"
+          },
+          "start_offset": {
+            "type": "integer",
+            "title": "Start Offset"
+          },
+          "end_offset": {
+            "type": "integer",
+            "title": "End Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_line",
+          "start_column",
+          "end_line",
+          "end_column",
+          "start_offset",
+          "end_offset"
+        ],
+        "title": "ErrorPosition",
+        "description": "Where in the submitted SQL a failure is, for the editor to underline.\n\nA half-open range, in both conventions the editor might want, so the client does\nno arithmetic: 1-based `line`/`column` (what Monaco's IRange takes) and 0-based\n`offset` (what a plain string slice takes). They describe the same span.\n\nCoordinates index the SQL exactly as the caller submitted it — comments, line\nbreaks and all — not any normalised form of it."
+      },
+      "EstimateAllowance": {
+        "properties": {
+          "bytes_allowance": {
+            "type": "integer",
+            "title": "Bytes Allowance",
+            "description": "Bytes processed allowed per UTC day"
+          },
+          "bytes_used": {
+            "type": "integer",
+            "title": "Bytes Used",
+            "description": "Bytes already settled against today's allowance"
+          },
+          "bytes_remaining": {
+            "type": "integer",
+            "title": "Bytes Remaining",
+            "description": "Allowance left before this statement, never negative"
+          },
+          "fits": {
+            "type": "boolean",
+            "title": "Fits",
+            "description": "Whether running this statement stays within what is left"
+          },
+          "resets_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Resets At",
+            "description": "When today's allowance resets (00:00 UTC)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bytes_allowance",
+          "bytes_used",
+          "bytes_remaining",
+          "fits",
+          "resets_at"
+        ],
+        "title": "EstimateAllowance",
+        "description": "Where this statement leaves a capped (free-plan) payer's data allowance today."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JobCancelResponse": {
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "title": "Execution Id"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "title": "Cancelled"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Current state of the job"
+          }
+        },
+        "type": "object",
+        "required": [
+          "execution_id",
+          "cancelled",
+          "status"
+        ],
+        "title": "JobCancelResponse"
+      },
+      "JobCreateRequest": {
+        "properties": {
+          "sql_text": {
+            "type": "string",
+            "title": "Sql Text",
+            "description": "SQL statement to execute. Required unless `throttled` is set - a throttled fire never built one to run. With `language: \"gql\"` this is a GQL query instead (see `language`).",
+            "default": ""
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "gql"
+            ],
+            "title": "Language",
+            "description": "What `sql_text` is written in. `gql` is a GQL (ISO/IEC 39075) graph query over a property graph, named with `USE <workspace>.<collection>.<graph>`, e.g. `USE acme.hr.org MATCH (p:Person)-[:MANAGES]->(r:Person) RETURN p.name, r.name`. It is translated at submission into the SQL that reads the graph's tables, and that SQL is what runs, is permission-checked and is billed. Reading the graph needs READ on the graph; reading its data needs READ on each table the query touches.",
+            "default": "sql"
+          },
+          "client_info": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Info",
+            "description": "Client information, e.g. application name/version"
+          },
+          "throttled": {
+            "type": "boolean",
+            "title": "Throttled",
+            "description": "Records that a trigger reached this fire but was deliberately suppressed by its own minimum-interval floor, rather than submitting SQL for execution. No statement is parsed or run, no worker is dispatched, and nobody is billed: a job document is written directly with a terminal `THROTTLED` status, so the fire still has a row in the same run history a real firing would. `client_info.trigger` carries the provenance (workspace, target, trigger name) in place of the statement jobs would otherwise have derived it from. Only the platform's own trigger-firing identity may set this, on the same terms as unattended trigger provenance generally.",
+            "default": false
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parameters",
+            "description": "Values for any `:name` placeholders in sql_text, as key-value pairs. Values passed here always take priority. Any placeholder the query references that isn't included here is automatically resolved from the caller's saved variables (see the Variables API) - this is what lets a shared query stay generic (e.g. `WHERE department = :department`) while each caller's own saved value fills in without them passing it explicitly. A placeholder that's neither passed nor saved is left unresolved, and the job fails at execution with a parameter-not-defined error. Each value is typed: `{\"type\": \"<canonical type>\", \"value\": ...}`, e.g. `{\"type\": \"DATE\", \"value\": \"2026-01-01\"}` or `{\"type\": \"INT64\", \"value\": 42}`. The engine binds it as `CAST(value AS type)`, so `type` is a canonical type name (VARCHAR, INT64, FLOAT64, DECIMAL(p,s), BOOL, DATE, TIMESTAMP, ...) and `value` is a string, number, boolean or null. A bare value is refused."
+          }
+        },
+        "type": "object",
+        "title": "JobCreateRequest",
+        "example": {
+          "client_info": {
+            "app": "docs-try-it",
+            "version": "1.0"
+          },
+          "sql_text": "SELECT customer_id, SUM(amount) AS total FROM sales GROUP BY customer_id ORDER BY total DESC LIMIT 10"
+        }
+      },
+      "JobCreateResponse": {
+        "properties": {
+          "execution_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Current state of the job"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {}
+            ],
+            "title": "Created At"
+          },
+          "status_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "created_at"
+        ],
+        "title": "JobCreateResponse"
+      },
+      "JobResultsResponse": {
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "title": "Execution Id"
+          },
+          "error_position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "sql_text": {
+            "type": "string",
+            "title": "Sql Text"
+          },
+          "submitted_by": {
+            "type": "string",
+            "title": "Submitted By"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "describer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Describer"
+          },
+          "bytes_processed": {
+            "type": "integer",
+            "title": "Bytes Processed",
+            "default": 0
+          },
+          "read_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Bytes"
+          },
+          "time_taken_s": {
+            "type": "number",
+            "title": "Time Taken S",
+            "default": 0
+          },
+          "time_planning_s": {
+            "type": "number",
+            "title": "Time Planning S",
+            "default": 0
+          },
+          "time_executing_s": {
+            "type": "number",
+            "title": "Time Executing S",
+            "default": 0
+          },
+          "engine_timings": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Engine Timings"
+          },
+          "worker_timings": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Worker Timings"
+          },
+          "io_scan_diagnostics": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Io Scan Diagnostics"
+          },
+          "sensor_data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sensor Data"
+          },
+          "edges": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Edges"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "messages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows",
+            "default": 0
+          },
+          "total_size_estimate": {
+            "type": "integer",
+            "title": "Total Size Estimate",
+            "default": 0
+          },
+          "has_trace": {
+            "type": "boolean",
+            "title": "Has Trace",
+            "default": false
+          },
+          "trace": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace"
+          },
+          "data": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Page"
+          }
+        },
+        "type": "object",
+        "title": "JobResultsResponse"
+      },
+      "JobStatusResponse": {
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "title": "Execution Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Current state of the job"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "results_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Results Url"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          },
+          "error_position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "execution_id",
+          "status"
+        ],
+        "title": "JobStatusResponse"
+      },
+      "MonthAmounts": {
+        "properties": {
+          "bytes_processed": {
+            "type": "integer",
+            "title": "Bytes Processed",
+            "default": 0
+          },
+          "cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Minor",
+            "description": "Data-processed charge this month in pence (billed accounts only)"
+          }
+        },
+        "type": "object",
+        "title": "MonthAmounts"
+      },
+      "QueryCheckError": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "The engine's error class, e.g. `ColumnNotFoundError`"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorPosition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "message"
+        ],
+        "title": "QueryCheckError",
+        "description": "What the check found wrong, in the shape the editor draws.\n\n`position` is absent for a failure with nowhere in the statement to point — a\npermission refusal is about the relation, not about a place in the text — and for\none the engine recorded no span for. It is never synthesised: a made-up range\nmarks the wrong text, which is worse than marking none."
+      },
+      "QueryCheckRequest": {
+        "properties": {
+          "sql_text": {
+            "type": "string",
+            "title": "Sql Text",
+            "description": "One SQL statement to check. Not a batch."
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parameters",
+            "description": "Values for the statement's `:name` placeholders. Anything not passed is resolved from the caller's saved variables, exactly as job submission resolves them - see the Variables API. Each value is typed: `{\"type\": \"<canonical type>\", \"value\": ...}`, e.g. `{\"type\": \"DATE\", \"value\": \"2026-01-01\"}` or `{\"type\": \"INT64\", \"value\": 42}`. The engine binds it as `CAST(value AS type)`, so `type` is a canonical type name (VARCHAR, INT64, FLOAT64, DECIMAL(p,s), BOOL, DATE, TIMESTAMP, ...) and `value` is a string, number, boolean or null. A bare value is refused."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sql_text"
+        ],
+        "title": "QueryCheckRequest"
+      },
+      "QueryCheckResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "Nothing was found wrong. `error` is set exactly when false"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryCheckError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedColumn"
+            },
+            "type": "array",
+            "title": "Columns",
+            "description": "The result shape. Empty for a statement returning no rows, and for one that did not check out"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedRelation"
+            },
+            "type": "array",
+            "title": "Relations",
+            "description": "Every relation read, at full width. Present as far as the binder got, even on failure"
+          },
+          "identities": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedIdentity"
+            },
+            "type": "array",
+            "title": "Identities",
+            "description": "Every name the statement makes available. Also survives a failed bind, partially"
+          },
+          "relationships": {
+            "items": {
+              "$ref": "#/components/schemas/CheckedRelationship"
+            },
+            "type": "array",
+            "title": "Relationships",
+            "description": "Declared relationships with at least one end among the relations resolved, for offering a join predicate. Both ends of every entry are readable by the caller. Includes edges whose far end is NOT in the statement yet - that is how the editor knows about a table one keystroke before it binds"
+          },
+          "query_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Type",
+            "description": "`Query`, `Insert`, `Drop`, ..."
+          },
+          "tables": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tables",
+            "description": "Every relation named, sorted"
+          },
+          "writes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Writes",
+            "description": "The subset of `tables` whose contents the statement writes, sorted"
+          },
+          "parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Parameters",
+            "description": "The `:name` placeholders needed, no leading colon"
+          },
+          "is_read": {
+            "type": "boolean",
+            "title": "Is Read",
+            "default": false
+          },
+          "is_mutation": {
+            "type": "boolean",
+            "title": "Is Mutation",
+            "default": false
+          },
+          "is_ddl": {
+            "type": "boolean",
+            "title": "Is Ddl",
+            "default": false
+          },
+          "permission_required": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permission Required",
+            "description": "`reader`, `writer`, `owner`, or `denied`"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "QueryCheckResponse",
+        "description": "What a check found. A statement being wrong is a 200 with `ok: false`.\n\nFields mirror `opteryx.planner.query_check.QueryCheck` one-for-one; see\n`tests/test_query_check.py`, which fails if the engine grows a field this drops."
+      },
+      "QueryColumn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "QueryColumn"
+      },
+      "QueryEstimateResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "description": "The statement planned. `error` is set exactly when false"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryCheckError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "estimated": {
+            "type": "boolean",
+            "title": "Estimated",
+            "description": "Whether a figure was produced. False for a statement that did not plan, and for DDL, which is not planned here"
+          },
+          "query_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Type",
+            "description": "`Query`, `Insert`, `Drop`, ..."
+          },
+          "billing_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Bytes",
+            "description": "Bytes processed this statement will be billed for if run now - the same plan-time figure the run bills, not an approximation of it. Can change if a relation it reads is committed to before it runs"
+          },
+          "read_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Bytes",
+            "description": "Bytes the plan reads, before the per-dataset minimum. Diagnostic only: `billing_bytes` is the figure charged and checked against the allowance"
+          },
+          "estimated_time_bin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Time Bin",
+            "description": "Rough duration: `<1s`, `1-5s`, `5-15s` or `>15s`. Read as 'at least this slow'"
+          },
+          "time_planning_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Planning Ms",
+            "description": "How long planning took here"
+          },
+          "relations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relations",
+            "description": "Relations the figure covers"
+          },
+          "cached": {
+            "type": "boolean",
+            "title": "Cached",
+            "description": "Served from a recent identical estimate",
+            "default": false
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimateAllowance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for a free-plan payer with a daily data allowance, and omitted if usage could not be read - an estimate is still useful without it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "estimated"
+        ],
+        "title": "QueryEstimateResponse",
+        "description": "The bytes running a statement now would process. A wrong statement is a 200 with `ok: false`."
+      },
+      "QueryJob": {
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "title": "Execution Id"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "purge_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purge At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Read At"
+          },
+          "sql_text": {
+            "type": "string",
+            "title": "Sql Text"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Text"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "submitted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted By"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "describer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Describer"
+          },
+          "telemetry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryStatistics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/QueryColumn"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "total_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Rows"
+          },
+          "total_size_estimate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Size Estimate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "execution_id",
+          "sql_text",
+          "status"
+        ],
+        "title": "QueryJob",
+        "description": "Pydantic model for a user-facing Firestore job document.\n\nOnly the specified subset of attributes are represented here - Firestore\ndocuments include additional fields that are intentionally ignored.\n\nFields marked as \"optional\" are only present when the query is complete.\nThe model accepts Firestore Timestamp-like objects (with ``to_datetime``)\nand will coerce them to Python ``datetime`` objects."
+      },
+      "QueryStatistics": {
+        "properties": {
+          "bytes_processed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bytes Processed"
+          },
+          "messages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Messages"
+          },
+          "time_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Total"
+          }
+        },
+        "type": "object",
+        "title": "QueryStatistics"
+      },
+      "RelationshipEnd": {
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "title": "Workspace"
+          },
+          "collection": {
+            "type": "string",
+            "title": "Collection"
+          },
+          "dataset": {
+            "type": "string",
+            "title": "Dataset"
+          },
+          "column": {
+            "type": "string",
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workspace",
+          "collection",
+          "dataset",
+          "column"
+        ],
+        "title": "RelationshipEnd",
+        "description": "One end of a relationship, as split parts.\n\nNever a dotted string: a dataset name may contain dots, so a consumer handed\n`\"public.astronomy.moons\"` has to decide where the boundaries are, and the\nconsumers that already do it disagree with each other. Split once, here."
+      },
+      "SaveJobRequest": {
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "title": "Dataset",
+            "description": "Name of the dataset to create"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace",
+            "description": "Workspace to create the dataset in. Defaults to `personal`, which is where a caller always has rights to their own collection."
+          },
+          "collection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collection",
+            "description": "Collection within the workspace. Defaults to the caller's own username, giving `personal.{username}.{dataset}` - the one target that needs no granted policy."
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset"
+        ],
+        "title": "SaveJobRequest",
+        "description": "Where to save a completed job's results.\n\nThe source job is NOT here: it is the `{identifier}` path segment, so it is\nauthorised by the same code that guards `/results` and `/download` rather\nthan arriving as a body field that a caller can point anywhere.",
+        "example": {
+          "dataset": "q3_refunds"
+        }
+      },
+      "SaveJobResponse": {
+        "properties": {
+          "execution_id": {
+            "type": "string",
+            "title": "Execution Id",
+            "description": "Id of the SAVE job, not of the source job"
+          },
+          "source_execution_id": {
+            "type": "string",
+            "title": "Source Execution Id",
+            "description": "The job whose results are being saved"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target",
+            "description": "Fully-qualified `workspace.collection.dataset`"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Current state of the save job"
+          },
+          "status_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "execution_id",
+          "source_execution_id",
+          "target",
+          "status"
+        ],
+        "title": "SaveJobResponse"
+      },
+      "Spend": {
+        "properties": {
+          "spent_minor": {
+            "type": "integer",
+            "title": "Spent Minor",
+            "description": "Spend this month in pence, as the spending cap counts it"
+          },
+          "processed_minor": {
+            "type": "integer",
+            "title": "Processed Minor",
+            "description": "Data processed, priced from the live counters"
+          },
+          "storage_minor": {
+            "type": "integer",
+            "title": "Storage Minor",
+            "description": "Data stored, from the last hourly check"
+          },
+          "hourly_minor": {
+            "type": "integer",
+            "title": "Hourly Minor",
+            "description": "The last hourly check's month-to-date total"
+          },
+          "cap_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Minor",
+            "description": "The monthly spending cap, if set"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "When the hourly check last ran"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spent_minor",
+          "processed_minor",
+          "storage_minor",
+          "hourly_minor"
+        ],
+        "title": "Spend"
+      },
+      "UsageDay": {
+        "properties": {
+          "bytes_processed": {
+            "type": "integer",
+            "title": "Bytes Processed",
+            "default": 0
+          },
+          "day": {
+            "type": "string",
+            "title": "Day",
+            "description": "UTC day, YYYYMMDD"
+          },
+          "cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Minor",
+            "description": "Data-processed charge in pence (billed accounts only)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day"
+        ],
+        "title": "UsageDay"
+      },
+      "UsageResponse": {
+        "properties": {
+          "billing_account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billing Account"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan",
+            "description": "The effective plan: free, prepaid, payg or house"
+          },
+          "metered": {
+            "type": "boolean",
+            "title": "Metered",
+            "description": "Whether this account has a daily allowance that blocks when used"
+          },
+          "billed": {
+            "type": "boolean",
+            "title": "Billed",
+            "description": "Whether usage past the allowance is charged (payg, prepaid)",
+            "default": false
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "allowance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyAllowance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "month": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MonthAmounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spend": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spend"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/UsageDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "resets_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resets At",
+            "description": "When today's allowance resets (00:00 UTC)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "billing_account",
+          "plan",
+          "metered"
+        ],
+        "title": "UsageResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VariableInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "value"
+        ],
+        "title": "VariableInfo",
+        "description": "A single saved query-parameter variable, as returned to the caller."
+      },
+      "VariableListResponse": {
+        "properties": {
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableInfo"
+            },
+            "type": "array",
+            "title": "Variables"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variables"
+        ],
+        "title": "VariableListResponse"
+      },
+      "VariableUpsertRequest": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "A canonical type name, e.g. VARCHAR, INT64, FLOAT64, BOOL, DATE"
+          },
+          "value": {
+            "title": "Value",
+            "description": "The variable's value; it must CAST to `type` exactly as a typed parameter would"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "title": "VariableUpsertRequest"
+      }
+    }
+  }
+}

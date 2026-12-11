@@ -4,7 +4,7 @@ PORT ?= 3000
 
 .PHONY: serve serve-prod build install validate deploy-firebase deploy-cloudrun \
         sql-definitions sql-docs check-sql-definitions check-window-aggregates \
-        recordings recordings-refresh
+        recordings recordings-refresh fern-sync check-fern
 
 serve:
 	@echo "Starting docs-site dev server on http://localhost:$(PORT)"
@@ -106,3 +106,11 @@ check-sql: check-sql-definitions check-statement-coverage check-window-aggregate
 
 sql-docs: sql-definitions ## Sync definitions, then rebuild the reference pages
 	@python3 scripts/update_docs_from_definitions.py
+
+# Fern reads the API specs from fern/apis/*/openapi/. Those files are COPIES of
+# definitions/api-opteryx-*.json (generated from each service) — never hand-edit them.
+fern-sync: ## Copy the service specs from definitions/ into fern/
+	@for n in authenticate control jobs odata upload; do cp definitions/api-opteryx-$$n.json fern/apis/$$n/openapi/; done
+
+check-fern: ## Fail if fern/ specs differ from definitions/
+	@for n in authenticate control jobs odata upload; do cmp -s definitions/api-opteryx-$$n.json fern/apis/$$n/openapi/api-opteryx-$$n.json || { echo "fern spec stale: $$n (run make fern-sync)"; exit 1; }; done
