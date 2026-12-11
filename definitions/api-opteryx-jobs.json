@@ -45,6 +45,11 @@
       "**To download the results, use OData.** Once the job has finished, [`GET /api/v4/job/{execution_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` returns them as CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), with `$filter`, `$select` and `$orderby` to trim them first. `results` stays the way to pull a page inline into your app."
     ]
   },
+  "servers": [
+    {
+      "url": "https://jobs.opteryx.app"
+    }
+  ],
   "paths": {
     "/api/v1/jobs": {
       "post": {
@@ -54,24 +59,6 @@
         "summary": "Create and execute SQL job",
         "description": "Submit a SQL job for execution. `:name` placeholders in sql_text are resolved from the parameters field, falling back to the caller's saved variables for anything not passed explicitly - see parameters below and the Variables API.",
         "operationId": "create_job_api_v1_jobs_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -103,7 +90,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/{identifier}/save": {
@@ -122,22 +114,6 @@
             "schema": {
               "type": "string",
               "title": "Identifier"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -172,7 +148,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/{identifier}/status": {
@@ -191,22 +172,6 @@
             "schema": {
               "type": "string",
               "title": "Identifier"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -231,7 +196,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/{identifier}/results": {
@@ -307,22 +277,6 @@
               ],
               "title": "Seen"
             }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -346,7 +300,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/{identifier}/download": {
@@ -354,9 +313,10 @@
         "tags": [
           "Jobs Management"
         ],
-        "summary": "Download job results",
-        "description": "Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.\n\nTo download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` instead. It takes the same `execution_id`, returns CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), and can `$filter`, `$select` and `$orderby` the rows first.",
+        "summary": "Download job results (deprecated)",
+        "description": "**Deprecated.** This endpoint still works but will be removed; new integrations should not use it.\n\nDownload the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.\n\nTo download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` instead. It takes the same `execution_id`, returns CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), and can `$filter`, `$select` and `$orderby` the rows first.",
         "operationId": "download_job_api_v1_jobs__identifier__download_get",
+        "deprecated": true,
         "parameters": [
           {
             "name": "identifier",
@@ -401,22 +361,6 @@
               "default": 0,
               "title": "Offset"
             }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -438,7 +382,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/recent": {
@@ -464,22 +413,6 @@
                 }
               ],
               "title": "Filter"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -508,7 +441,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/jobs/fired": {
@@ -583,22 +521,6 @@
               ],
               "title": "Limit"
             }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -624,7 +546,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/variables": {
@@ -635,24 +562,6 @@
         "summary": "List saved variables",
         "description": "List the caller's saved query-parameter variables.",
         "operationId": "get_variables_api_v1_variables_get",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -674,7 +583,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/variables/{name}": {
@@ -693,22 +607,6 @@
             "schema": {
               "type": "string",
               "title": "Name"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
             }
           }
         ],
@@ -743,7 +641,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -761,22 +664,6 @@
               "type": "string",
               "title": "Name"
             }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
           }
         ],
         "responses": {
@@ -793,7 +680,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/check": {
@@ -804,24 +696,6 @@
         "summary": "Check a SQL statement without running it",
         "description": "Resolve and type-check one statement against the catalog, as the caller, and report what was found: a positioned error to underline, the result shape, and the relations and columns in scope for completion. Reads no data and changes nothing, so it is safe to call as a statement is typed. A statement that is wrong is a 200 with `ok: false` - the error is the answer, not a failure of the request.",
         "operationId": "check_statement_api_v1_check_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -853,7 +727,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/estimate": {
@@ -864,24 +743,6 @@
         "summary": "Estimate how much data a SQL statement would process",
         "description": "Plan one statement as the caller, without running it, and report the bytes processed it would be billed for - the same plan-time figure the run bills - with a rough duration and, for a payer with a daily allowance, how much of today's allowance it would use. Heavier than `/check`: planning reads manifests and statistics, so call it once a statement checks out and typing has paused, not on every keystroke. A statement that is wrong is a 200 with `ok: false`.",
         "operationId": "estimate_statement_api_v1_estimate_post",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -913,7 +774,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/usage": {
@@ -924,24 +790,6 @@
         "summary": "Today's usage against the daily allowance",
         "description": "The caller's billing account (or, without one, the caller), its effective plan, and - when that plan has a daily allowance - today's and this month's bytes processed, as counted for enforcement.",
         "operationId": "get_usage_api_v1_usage_get",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -963,7 +811,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
       }
     }
   },
@@ -2674,6 +2527,13 @@
           "value"
         ],
         "title": "VariableUpsertRequest"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
