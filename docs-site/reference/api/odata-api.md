@@ -28,8 +28,20 @@ OData service discovery, metadata, and dataset query endpoints for compatible cl
       <td class="ep-doc"><a href="#odata-v4-service-wide-edmx-metadata">View</a></td>
     </tr>
     <tr>
+      <td><span class="ep-name">Translate SQL into an OData query</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>api/<wbr>v4/<wbr>$translate</code></td>
+      <td class="ep-doc"><a href="#translate-sql-into-an-odata-query">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Read a job&#x27;s results</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}</code></td>
+      <td class="ep-doc"><a href="#read-a-jobs-results">View</a></td>
+    </tr>
+    <tr>
       <td><span class="ep-name">Query dataset rows</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}</code></td>
       <td class="ep-doc"><a href="#query-dataset-rows">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Count dataset rows</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}/<wbr>$count</code></td>
+      <td class="ep-doc"><a href="#count-dataset-rows">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">Per-dataset OData EDMX metadata</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}/<wbr>$metadata</code></td>
@@ -139,6 +151,174 @@ Returns the complete OData v4 EDMX metadata document describing all EntityTypes 
   </div>
 </details>
 
+## Translate SQL into an OData query
+
+**Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>api/<wbr>v4/<wbr>$translate</code>
+
+**Tags:** OData v4
+
+Given one SELECT, returns the dataset and OData query options (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$apply`, `$compute`) that return exactly the same rows -- or, when there are none, a `code` and a one-sentence `reason`. The SQL is parsed and bound as the caller, never run; the translation is then rebuilt as the row route would and both plans are compared, so `ok: true` means the same query, not a similar one. A query that does not translate can still be read over OData by saving it as a view (`fallback: "view"`).
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Request Body
+
+- **Content-Type:** `application/json`
+  Schema: `TranslateRequest`
+  - **sql** `string` [required]
+    One SELECT statement.
+
+### Responses
+
+- **200** — `{ok: true, entity, params, path}` or `{ok: false, code, reason, fallback}` (`application/json` `object`)
+- **401** — Missing or invalid authentication; this route has no anonymous use
+- **422** — The body is not `{"sql": "..."}`
+
+### Try it live
+
+<details class="api-tryit" data-method="POST" data-base="https://odata.opteryx.app" data-path="/api/v4/$translate" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--post">post</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/$translate</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Request body <span class="t-opt">application/json · TranslateRequest</span></div>
+      <textarea class="t-body" spellcheck="false">{
+  "sql": ""
+}</textarea>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Read a job's results
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}</code>
+
+**Tags:** OData v4
+
+Read the results of a job you submitted, with the same query options and formats as a dataset's row route. Only the job's submitter can read its results. A job that is still running or that failed returns 409, and results past their retention return 410.
+
+### Path Parameters
+
+- **job_id** `string` [path; required]
+
+### Query Parameters
+
+- **$filter** `string | null` [query; optional]
+  Row filter, as on the dataset row route.
+- **$select** `string | null` [query; optional]
+  Columns to return, comma-separated.
+- **$orderby** `string | null` [query; optional]
+  Sort order, as on the dataset row route.
+- **$top** `integer | null` [query; optional]
+  Maximum rows to return.
+- **$skip** `integer | null` [query; optional]
+  Rows to skip.
+- **$count** `string | null` [query; optional]
+  'true' to include the total row count.
+- **$compute** `string | null` [query; optional]
+  Computed columns, as on the dataset row route.
+- **$apply** `string | null` [query; optional]
+  Aggregation, as on the dataset row route.
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Responses
+
+- **200** — Result rows (`application/json` `object`)
+- **400** — Malformed query option
+- **401** — Missing or invalid authentication
+- **404** — No such job, or not one you submitted
+- **406** — Accept header admits none of the formats this route returns
+- **409** — The job has not finished, or it finished without results
+- **410** — The job's results are past their retention and have been deleted
+- **503** — The job's record could not be read
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/job/{job_id}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">job_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="job_id" placeholder="string">
+      </div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Query parameters</div>
+      <div class="t-params">
+        <div class="t-pname">$filter<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$filter" placeholder="string | null">
+        <div class="t-pname">$select<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$select" placeholder="string | null">
+        <div class="t-pname">$orderby<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$orderby" placeholder="string | null">
+        <div class="t-pname">$top<span>integer | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$top" placeholder="integer | null">
+        <div class="t-pname">$skip<span>integer | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$skip" placeholder="integer | null">
+        <div class="t-pname">$count<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$count" placeholder="string | null">
+        <div class="t-pname">$compute<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$compute" placeholder="string | null">
+        <div class="t-pname">$apply<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$apply" placeholder="string | null">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
 ## Query dataset rows
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}</code>
@@ -160,7 +340,7 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 - **$top** `integer | null` [query; optional]
   Limit result rows (0-25000, default 100). Value 0 with $count=true returns count only. Returns @odata.nextLink if result is truncated.
 - **$skip** `integer | null` [query; optional]
-  Skip N rows for pagination (server-driven). Requires $orderby: without a deterministic row order, paging duplicates some rows and drops others. Example: &$orderby=id asc&$skip=100 to fetch rows 101+. Combine with $top for paging.
+  Skip N rows for pagination (server-driven). Requires $orderby, or $search (which ranks the rows): without a deterministic row order, paging duplicates some rows and drops others. Example: &$orderby=id asc&$skip=100 to fetch rows 101+. Combine with $top for paging.
 - **$orderby** `string | null` [query; optional]
   Sort by column(s): 'col1 asc, col2 desc'. Default ascending. Example: &$orderby=created_date desc
 - **$count** `string | null` [query; optional]
@@ -168,7 +348,9 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 - **$select** `string | null` [query; optional]
   Select specific columns: 'col1,col2,col3' or '*' for all (default all). Reduces payload size.
 - **$search** `string | null` [query; optional]
-  Full-text search (not implemented; returns 501)
+  Search the dataset's declared search column: words and "quoted phrases", matched by similarity to the whole text and, without $orderby, ranked most similar first. AND/OR/NOT and parentheses are refused (400), as is a dataset with no search column.
+- **match_threshold** `string | null` [query; optional]
+  With $search only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches.
 - **$compute** `string | null` [query; optional]
   Computed columns, as comma-separated `<expression> as <name>` clauses, e.g. `price mul quantity as TotalValue`. Expressions use the same operators and functions as `$filter`, and the new name can be used in `$select`, `$orderby` and `$filter` on the same request. Can't be combined with `$apply`.
 - **$apply** `string | null` [query; optional]
@@ -185,8 +367,8 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 - **401** — Missing or invalid authentication (no bearer token or basic auth)
 - **403** — Forbidden: authenticated but no permission for dataset
 - **404** — Dataset not found, or the @{label} version selector names a tag/snapshot/previous version that does not exist
-- **406** — Accept header does not admit application/json, the only format this route returns
-- **501** — Unsupported query feature: $search or $expand not implemented
+- **406** — Accept header admits none of the formats this route returns (JSON, CSV, JSON Lines, Parquet)
+- **501** — Unsupported query feature: $expand not implemented
 - **422** — Validation Error (`application/json` `HTTPValidationError`)
 
 ### Try it live
@@ -231,10 +413,102 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
         <input type="text" class="t-query" data-name="$select" placeholder="string | null">
         <div class="t-pname">$search<span>string | null · optional</span></div>
         <input type="text" class="t-query" data-name="$search" placeholder="string | null">
+        <div class="t-pname">match_threshold<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="match_threshold" placeholder="string | null">
         <div class="t-pname">$compute<span>string | null · optional</span></div>
         <input type="text" class="t-query" data-name="$compute" placeholder="string | null">
         <div class="t-pname">$apply<span>string | null · optional</span></div>
         <input type="text" class="t-query" data-name="$apply" placeholder="string | null">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Count dataset rows
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}/<wbr>$count</code>
+
+**Tags:** OData v4
+
+The number of rows in a dataset, as a bare integer in `text/plain` (OData v4 §11.2.10). Honours `$filter` and `$search`, and the dataset segment may carry a `@{label}` version selector as on the row route. No other query option applies to a count; sending one is a 400.
+
+### Path Parameters
+
+- **workstream** `string` [path; required]
+- **collection** `string` [path; required]
+- **dataset** `string` [path; required]
+
+### Query Parameters
+
+- **$filter** `string | null` [query; optional]
+  Row filter, as on the row route.
+- **$search** `string | null` [query; optional]
+  Search the dataset's declared search column, as on the row route.
+- **match_threshold** `string | null` [query; optional]
+  With $search only: minimum similarity (0 to 1).
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Responses
+
+- **200** — The count, as plain text (`application/json` `object`)
+- **400** — Malformed `$filter`/`$search`, a query option that does not apply to a count, or a malformed @{label} selector
+- **401** — Missing or invalid authentication
+- **403** — Forbidden: authenticated but no permission for dataset
+- **404** — Dataset not found
+- **406** — Accept header does not admit text/plain
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}/$count" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/{workstream}/{collection}/{dataset}/$count</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workstream<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workstream" placeholder="string">
+        <div class="t-pname">collection<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="collection" placeholder="string">
+        <div class="t-pname">dataset<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="dataset" placeholder="string">
+      </div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Query parameters</div>
+      <div class="t-params">
+        <div class="t-pname">$filter<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$filter" placeholder="string | null">
+        <div class="t-pname">$search<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="$search" placeholder="string | null">
+        <div class="t-pname">match_threshold<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="match_threshold" placeholder="string | null">
       </div>
     </div>
     <div class="t-actions">
@@ -264,14 +538,13 @@ Returns the OData `$metadata` (EDMX) document for one dataset: column types and 
 
 | Annotation | What it carries |
 | --- | --- |
-| `Custom.Statistics.*` | Per-column `Min`/`Max` (`MinPrefix`/`MaxPrefix` for text), `DistinctValueCount`, `NullCount`, `Distribution`, and `CIDR` for IPv4 columns |
+| `Custom.Statistics.*` | Per-column `Min`/`Max` (`MinPrefix`/`MaxPrefix` for text), `MinLength`/`MaxLength` (text and binary, in bytes), `ContentType`, `ListDelimiter` and their shares (text), `DistinctValueCount`, `NullCount`, `Distribution`, and `CIDR` for IPv4 columns |
 | `Custom.OriginalType`, `Custom.SourceType` | The column's type in its source |
 | `Custom.Role`, `Custom.Policy` | Your access to the dataset |
 | `Custom.Description`, `Custom.LLMDescribed` | Dataset and column descriptions |
 | `Custom.Snapshot.*` | `Id`, `TotalRecords`, `TotalDataSize`, `CommitMessage`, `Author`, and `ProducedBy` - what made the commit, as `kind:name` |
 | `Custom.SortOrder.*` | Physical sort `Column` and `Direction` |
 | `Custom.Tags`, `Custom.Tags.Count` | Snapshot tags: `Name`, `SnapshotId`, `CreatedBy` |
-| `Custom.VectorIndexes` | Vector indexes: `Name`, `Column`, `Method`, `Build` |
 | `Custom.Fork` | The dataset this one was forked from: `Upstream`, `RevisionsBehind`, `RevisionsAhead`, `BaseSnapshot`, `LastSyncMs`, `ForkedBy`. The revision counts are upper bounds (zero is exact). Absent if it isn't a fork |
 | `Custom.Sources`, `Custom.Sources.Complete` | The datasets the current content was built from: `Dataset`, `Visible` |
 | `Custom.ReadSources.*` | What this snapshot's commit read: `Dataset`, `SnapshotId`, `ResolvedBy`, `Visible`, plus `Reported` and `Truncated` flags |
