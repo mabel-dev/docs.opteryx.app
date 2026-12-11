@@ -66,10 +66,16 @@
             "Tasks and triggers": "guides/tasks-and-triggers.md"
           },
           {
+            "Exploring a dataset": "guides/exploring-a-dataset.md"
+          },
+          {
             "Fieldnotes": "guides/fieldnotes.md"
           },
           {
             "Querying graphs": "guides/querying-graphs.md"
+          },
+          {
+            "Traversing a graph": "guides/traversing-a-graph.md"
           },
           {
             "Branching your data": "guides/branching-your-data.md"

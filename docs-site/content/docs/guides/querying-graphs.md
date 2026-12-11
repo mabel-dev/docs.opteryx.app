@@ -131,7 +131,7 @@ FROM public.geopolitics.borders;
 
 A graph that includes other graphs also has one `include` row per included graph, with that graph's name in `table_name`. Read the included graph's own name for its element tables.
 
-The Studio uses these rows to draw the graph as a diagram in the dataset browser. The SQL editor uses them to suggest labels and properties while you write a `GRAPH_TABLE` pattern.
+The Studio uses these rows to draw the graph as a diagram in the dataset browser. The SQL editor uses them to suggest labels and properties while you write a `GRAPH_TABLE` pattern. [Traverse](/docs/guides/traversing-a-graph) uses them to let you walk the graph by clicking, one relationship at a time.
 
 ## Querying with GRAPH_TABLE
 
@@ -476,6 +476,7 @@ Graph querying is new, and the supported subset is growing. Anything outside it 
 
 ## See Also
 
+- [Traversing a graph](/docs/guides/traversing-a-graph): walk a graph in Studio without writing a query
 - [CREATE PROPERTY GRAPH](/docs/reference/sql/statements/create-property-graph)
 - [DROP PROPERTY GRAPH](/docs/reference/sql/statements/drop-property-graph)
 - [GRAPH_TABLE](/docs/reference/sql/statements/graph-table)
