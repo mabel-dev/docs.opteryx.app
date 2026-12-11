@@ -15,3 +15,19 @@ navigation:
     api-name: odata
   - api: Upload Service
     api-name: upload
+logo:
+  light: assets/image-3612d47f.png
+  right-text: Opteryx
+  height: 42
+  href: https://opteryx.app
+favicon: assets/d1-64x64-94b71359.png
+typography:
+  codeFont:
+    name: jetbrains mono 400
+    path: fonts/jetbrains-mono-400-f1a7a036.woff2
+  bodyFont:
+    name: ibm plex sans 200
+    path: fonts/ibm-plex-sans-200-769209c2.woff2
+  headingsFont:
+    name: space grotesk 400
+    path: fonts/space-grotesk-400-c6620e3d.woff2
