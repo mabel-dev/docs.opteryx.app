@@ -38,23 +38,11 @@
       {
         "response": "200",
         "returns": "`data[]`, `total_rows`, `next_page`"
-      },
-      {
-        "group": "Or, to export instead",
-        "steps": [
-          {
-            "request": "GET /api/v1/jobs/{execution_id}/download?file_format=csv|json|parquet"
-          },
-          {
-            "response": "200",
-            "returns": "file"
-          }
-        ]
       }
     ],
     "notes": [
       "**Poll `status`, not `results`.** `GET .../status` is cheap and returns `results_url` once the job is done; `GET .../results` is what actually pages through the data, `num_rows`/`offset` at a time, following `next_page` for more.",
-      "**`results` and `download` are independent, not exclusive.** Pull a page inline with `results` to inspect it in your app, or stream the whole set with `download` as CSV, newline-delimited JSON, or Parquet — call either, neither, or both once the job has finished."
+      "**To download the results, use OData.** Once the job has finished, [`GET /api/v4/job/{execution_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` returns them as CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), with `$filter`, `$select` and `$orderby` to trim them first. `results` stays the way to pull a page inline into your app."
     ]
   },
   "paths": {
@@ -367,7 +355,7 @@
           "Jobs Management"
         ],
         "summary": "Download job results",
-        "description": "Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet.",
+        "description": "Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.\n\nTo download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` instead. It takes the same `execution_id`, returns CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), and can `$filter`, `$select` and `$orderby` the rows first.",
         "operationId": "download_job_api_v1_jobs__identifier__download_get",
         "parameters": [
           {

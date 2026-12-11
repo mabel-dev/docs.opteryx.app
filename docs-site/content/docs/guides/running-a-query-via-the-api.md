@@ -147,7 +147,7 @@ def to_rows(data):
     return [dict(zip(columns, values)) for values in zip(*(c["values"] for c in data))]
 ```
 
-Page through a larger result with `num_rows` and `offset` (watch the 100–10000 bound on `num_rows`), or use the download endpoint to get the full result as a single CSV or JSON-lines file — see [Jobs API](/docs/reference/api/jobs-api) for both.
+Page through a larger result with `num_rows` and `offset` (watch the 100–10000 bound on `num_rows`), or download the result from the OData API: [`GET https://odata.opteryx.app/api/v4/job/{execution_id}`](/docs/reference/api/odata-api#read-a-jobs-results) returns it as CSV, JSON lines or Parquet with `$format=csv`, `jsonl` or `parquet`, and can filter and sort it first.
 
 ## Related
 

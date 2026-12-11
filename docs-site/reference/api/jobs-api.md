@@ -49,21 +49,11 @@ Jobs run asynchronously: submitting a query returns immediately with an `executi
       <span class="api-flow__num">4</span>
       <span class="api-flow__label">200 &middot; <code>data[]</code>, <code>total_rows</code>, <code>next_page</code></span>
     </li>
-    <li class="api-flow__group" data-label="Or, to export instead">
-      <ol class="api-flow__steps">
-        <li class="api-flow__step api-flow__step--req">
-          <span class="api-flow__label"><code>GET /api/v1/jobs/{execution_id}/download?file_format=csv|json|parquet</code></span>
-        </li>
-        <li class="api-flow__step api-flow__step--res">
-          <span class="api-flow__label">200 &middot; file</span>
-        </li>
-      </ol>
-    </li>
   </ol>
 </div>
 
 - **Poll `status`, not `results`.** `GET .../status` is cheap and returns `results_url` once the job is done; `GET .../results` is what actually pages through the data, `num_rows`/`offset` at a time, following `next_page` for more.
-- **`results` and `download` are independent, not exclusive.** Pull a page inline with `results` to inspect it in your app, or stream the whole set with `download` as CSV, newline-delimited JSON, or Parquet — call either, neither, or both once the job has finished.
+- **To download the results, use OData.** Once the job has finished, [`GET /api/v4/job/{execution_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` returns them as CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), with `$filter`, `$select` and `$orderby` to trim them first. `results` stays the way to pull a page inline into your app.
 
 ## Endpoints
 
@@ -465,7 +455,9 @@ Get recent user queries.
 
 **Tags:** Jobs Management
 
-Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet.
+Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.
+
+To download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/reference/api/odata-api#read-a-jobs-results) on `odata.opteryx.app` instead. It takes the same `execution_id`, returns CSV, JSON lines or Parquet (`$format=csv`, `jsonl` or `parquet`), and can `$filter`, `$select` and `$orderby` the rows first.
 
 ### Path Parameters
 
