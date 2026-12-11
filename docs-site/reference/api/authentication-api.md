@@ -236,6 +236,8 @@ Returns:
   - **expires_in_days** `integer | null` [optional]
     Lifetime of the credential in days. Pass null for a credential that never expires.
     Default: `90`
+  - **description** `string | null` [optional]
+    What the credential is for, shown wherever credentials are listed. Display only; it plays no part in authentication.
   - **scopes** `array<string>` [optional]
     Scopes to grant the credential. Empty grants the caller's default scopes.
   - **permissions** `array<array<string>>` [optional]
@@ -272,6 +274,7 @@ Returns:
       <textarea class="t-body" spellcheck="false">{
   "type": "interactive",
   "expires_in_days": 90,
+  "description": "",
   "scopes": [],
   "permissions": []
 }</textarea>
@@ -944,11 +947,6 @@ inherit them. Revoke the grants first if that matters.
 
 Creates access tokens for client credentials or refresh-token exchanges used by customer integrations.
 
-### Query Parameters
-
-- **set_cookie** `boolean` [query; optional]
-  Default: `false`
-
 ### Request Body
 
 - **Content-Type:** `application/x-www-form-urlencoded`
@@ -976,13 +974,6 @@ Creates access tokens for client credentials or refresh-token exchanges used by 
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Query parameters</div>
-      <div class="t-params">
-        <div class="t-pname">set_cookie<span>boolean · optional</span></div>
-        <input type="text" class="t-query" data-name="set_cookie" value="false" placeholder="boolean">
-      </div>
-    </div>
     <div class="t-field">
       <div class="t-label">Form body <span class="t-opt">application/x-www-form-urlencoded · Body_token_endpoint_token_post</span></div>
       <div class="t-params">

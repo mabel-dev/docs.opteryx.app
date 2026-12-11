@@ -1316,8 +1316,18 @@
           "sql_text": {
             "type": "string",
             "title": "Sql Text",
-            "description": "SQL statement to execute. Required unless `throttled` is set - a throttled fire never built one to run.",
+            "description": "SQL statement to execute. Required unless `throttled` is set - a throttled fire never built one to run. With `language: \"gql\"` this is a GQL query instead (see `language`).",
             "default": ""
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "sql",
+              "gql"
+            ],
+            "title": "Language",
+            "description": "What `sql_text` is written in. `gql` is a GQL (ISO/IEC 39075) graph query over a property graph, named with `USE <workspace>.<collection>.<graph>`, e.g. `USE acme.hr.org MATCH (p:Person)-[:MANAGES]->(r:Person) RETURN p.name, r.name`. It is translated at submission into the SQL that reads the graph's tables, and that SQL is what runs, is permission-checked and is billed. Reading the graph needs READ on the graph; reading its data needs READ on each table the query touches.",
+            "default": "sql"
           },
           "client_info": {
             "anyOf": [
@@ -1466,10 +1476,32 @@
             "type": "string",
             "title": "Description"
           },
+          "describer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Describer"
+          },
           "bytes_processed": {
             "type": "integer",
             "title": "Bytes Processed",
             "default": 0
+          },
+          "read_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Bytes"
           },
           "time_taken_s": {
             "type": "number",
@@ -1653,6 +1685,29 @@
           "status"
         ],
         "title": "JobStatusResponse"
+      },
+      "MonthAmounts": {
+        "properties": {
+          "bytes_processed": {
+            "type": "integer",
+            "title": "Bytes Processed",
+            "default": 0
+          },
+          "cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Minor",
+            "description": "Data-processed charge this month in pence (billed accounts only)"
+          }
+        },
+        "type": "object",
+        "title": "MonthAmounts"
       },
       "QueryCheckError": {
         "properties": {
@@ -1895,6 +1950,18 @@
             "title": "Billing Bytes",
             "description": "Bytes processed this statement will be billed for if run now - the same plan-time figure the run bills, not an approximation of it. Can change if a relation it reads is committed to before it runs"
           },
+          "read_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read Bytes",
+            "description": "Bytes the plan reads, before the per-dataset minimum. Diagnostic only: `billing_bytes` is the figure charged and checked against the allowance"
+          },
           "estimated_time_bin": {
             "anyOf": [
               {
@@ -2028,6 +2095,28 @@
             "type": "string",
             "title": "Sql Text"
           },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Text"
+          },
           "status": {
             "type": "string",
             "title": "Status"
@@ -2053,6 +2142,17 @@
               }
             ],
             "title": "Description"
+          },
+          "describer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Describer"
           },
           "telemetry": {
             "anyOf": [
@@ -2266,16 +2366,62 @@
         ],
         "title": "SaveJobResponse"
       },
-      "UsageAmounts": {
+      "Spend": {
         "properties": {
-          "bytes_processed": {
+          "spent_minor": {
             "type": "integer",
-            "title": "Bytes Processed",
-            "default": 0
+            "title": "Spent Minor",
+            "description": "Spend this month in pence, as the spending cap counts it"
+          },
+          "processed_minor": {
+            "type": "integer",
+            "title": "Processed Minor",
+            "description": "Data processed, priced from the live counters"
+          },
+          "storage_minor": {
+            "type": "integer",
+            "title": "Storage Minor",
+            "description": "Data stored, from the last hourly check"
+          },
+          "hourly_minor": {
+            "type": "integer",
+            "title": "Hourly Minor",
+            "description": "The last hourly check's month-to-date total"
+          },
+          "cap_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Minor",
+            "description": "The monthly spending cap, if set"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At",
+            "description": "When the hourly check last ran"
           }
         },
         "type": "object",
-        "title": "UsageAmounts"
+        "required": [
+          "spent_minor",
+          "processed_minor",
+          "storage_minor",
+          "hourly_minor"
+        ],
+        "title": "Spend"
       },
       "UsageDay": {
         "properties": {
@@ -2288,6 +2434,18 @@
             "type": "string",
             "title": "Day",
             "description": "UTC day, YYYYMMDD"
+          },
+          "cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Minor",
+            "description": "Data-processed charge in pence (billed accounts only)"
           }
         },
         "type": "object",
@@ -2319,6 +2477,23 @@
             "title": "Metered",
             "description": "Whether this account has a daily allowance that blocks when used"
           },
+          "billed": {
+            "type": "boolean",
+            "title": "Billed",
+            "description": "Whether usage past the allowance is charged (payg, prepaid)",
+            "default": false
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
           "allowance": {
             "anyOf": [
               {
@@ -2342,7 +2517,17 @@
           "month": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/UsageAmounts"
+                "$ref": "#/components/schemas/MonthAmounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spend": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Spend"
               },
               {
                 "type": "null"

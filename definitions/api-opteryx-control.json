@@ -2717,12 +2717,90 @@
       }
     },
     "/v1/accounts/{account_id}/domains/{domain}": {
+      "patch": {
+        "tags": [
+          "Domains"
+        ],
+        "summary": "Update Domain Policy",
+        "description": "Change a verified claim's policy (domain-locking.md §3.1, §10).\n\nOnly a claim that enforces - `verified`, or `at_risk`, which keeps its lock\nthrough the grace period - can be configured: policy on a claim that\nenforces nothing is a setting that silently does nothing, and it would come\ninto force unreviewed the day the claim verified. Anything else is a 409.\n\nEvery field that actually changes is audited once, as one\n`domain.policy_changed` event carrying `before` and `after` for exactly\nthose fields. A PATCH that changes nothing writes nothing and audits\nnothing.\n\nNothing reads this policy yet. It is stored and validated now so the\nenforcement that reads it (DOM-6 onwards) lands against data that already\nholds its invariants.",
+        "operationId": "update_domain_policy_v1_accounts__account_id__domains__domain__patch",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Account Id"
+            }
+          },
+          {
+            "name": "domain",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Domain"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainPolicyUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Update Domain Policy V1 Accounts  Account Id  Domains  Domain  Patch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Domains"
         ],
         "summary": "Release Domain",
-        "description": "Release a claimed domain.\n\nNote this can widen who may sign up - a domain that was routing new\n`@customer.com` users into this account stops doing so - which is why it\nis billing_admin-only and audited.",
+        "description": "Release a claimed domain.\n\nNote this can widen who may sign up - a domain that was routing new\n`@customer.com` users into this account stops doing so - which is why it\nis billing_admin-only and audited.\n\nThe path is parsed but NOT checked against the public-provider blocklist:\na domain added to the list after it was claimed must still be releasable\n(domain-locking.md §8.3).",
         "operationId": "release_domain_v1_accounts__account_id__domains__domain__delete",
         "parameters": [
           {
@@ -3551,126 +3629,6 @@
           }
         }
       }
-    },
-    "/v1/workspaces/{workspace}/fieldnotes/{name}/favourite": {
-      "put": {
-        "tags": [
-          "Fieldnotes"
-        ],
-        "summary": "Star Fieldnote",
-        "description": "Star a fieldnote, for the caller. Idempotent.\n\nThe read is the odata service document's (`starred` on each entry of\n`Custom.Fieldnotes`); this and DELETE are the only write path.",
-        "operationId": "star_fieldnote_v1_workspaces__workspace__fieldnotes__name__favourite_put",
-        "parameters": [
-          {
-            "name": "workspace",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Workspace"
-            }
-          },
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Fieldnotes"
-        ],
-        "summary": "Unstar Fieldnote",
-        "description": "Unstar a fieldnote, for the caller. Idempotent.",
-        "operationId": "unstar_fieldnote_v1_workspaces__workspace__fieldnotes__name__favourite_delete",
-        "parameters": [
-          {
-            "name": "workspace",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Workspace"
-            }
-          },
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Name"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -3912,6 +3870,86 @@
           "domain"
         ],
         "title": "DomainClaimRequest"
+      },
+      "DomainPolicyUpdate": {
+        "properties": {
+          "auto_join": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Join"
+          },
+          "default_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Role"
+          },
+          "allow_subdomains": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Subdomains"
+          },
+          "default_workspaces": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Workspaces"
+          },
+          "guest_allowlist": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guest Allowlist"
+          },
+          "contact_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Hint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DomainPolicyUpdate",
+        "description": "`PATCH .../domains/{domain}`: every field optional, only those sent change.\n\nUnknown fields are refused rather than ignored, so a misspelt field name is\na 422 and not a silent no-op on a security setting. Strict types for the\nsame reason: `\"auto_join\": \"false\"` must not be read as true."
       },
       "FieldnoteBody": {
         "properties": {

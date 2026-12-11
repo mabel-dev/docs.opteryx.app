@@ -272,8 +272,12 @@ Submit a SQL job for execution. `:name` placeholders in sql_text are resolved fr
 - **Content-Type:** `application/json`
   Schema: `JobCreateRequest`
   - **sql_text** `string` [optional]
-    SQL statement to execute. Required unless `throttled` is set - a throttled fire never built one to run.
+    SQL statement to execute. Required unless `throttled` is set - a throttled fire never built one to run. With `language: "gql"` this is a GQL query instead (see `language`).
     Default: ``
+  - **language** `string` [optional]
+    What `sql_text` is written in. `gql` is a GQL (ISO/IEC 39075) graph query over a property graph, named with `USE <workspace>.<collection>.<graph>`, e.g. `USE acme.hr.org MATCH (p:Person)-[:MANAGES]->(r:Person) RETURN p.name, r.name`. It is translated at submission into the SQL that reads the graph's tables, and that SQL is what runs, is permission-checked and is billed. Reading the graph needs READ on the graph; reading its data needs READ on each table the query touches.
+    Allowed values: `sql`, `gql`
+    Default: `sql`
   - **client_info** `object | null` [optional]
     Client information, e.g. application name/version
   - **throttled** `boolean` [optional]
@@ -305,6 +309,7 @@ Submit a SQL job for execution. `:name` placeholders in sql_text are resolved fr
       <div class="t-label">Request body <span class="t-opt">application/json · JobCreateRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
   "sql_text": "",
+  "language": "sql",
   "client_info": {},
   "throttled": false,
   "parameters": {}

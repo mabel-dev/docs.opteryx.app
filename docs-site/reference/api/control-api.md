@@ -48,6 +48,10 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
       <td class="ep-doc"><a href="#claim-domain">View</a></td>
     </tr>
     <tr>
+      <td><span class="ep-name">Update Domain Policy</span><span class="ep-verb ep-verb--patch">patch</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
+      <td class="ep-doc"><a href="#update-domain-policy">View</a></td>
+    </tr>
+    <tr>
       <td><span class="ep-name">Release Domain</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
       <td class="ep-doc"><a href="#release-domain">View</a></td>
     </tr>
@@ -222,14 +226,6 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
     <tr>
       <td><span class="ep-name">Delete Fieldnote</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code></td>
       <td class="ep-doc"><a href="#delete-fieldnote">View</a></td>
-    </tr>
-    <tr>
-      <td><span class="ep-name">Star Fieldnote</span><span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>favourite</code></td>
-      <td class="ep-doc"><a href="#star-fieldnote">View</a></td>
-    </tr>
-    <tr>
-      <td><span class="ep-name">Unstar Fieldnote</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>favourite</code></td>
-      <td class="ep-doc"><a href="#unstar-fieldnote">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">List Fieldnotes (old /notebooks path)</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks</code></td>
@@ -705,6 +701,104 @@ an unverified claim elsewhere is not an obstacle, since it proves nothing.
   </div>
 </details>
 
+## Update Domain Policy
+
+**Request:** <span class="ep-verb ep-verb--patch">patch</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code>
+
+**Tags:** Domains
+
+Change a verified claim's policy (domain-locking.md §3.1, §10).
+
+Only a claim that enforces - `verified`, or `at_risk`, which keeps its lock
+through the grace period - can be configured: policy on a claim that
+enforces nothing is a setting that silently does nothing, and it would come
+into force unreviewed the day the claim verified. Anything else is a 409.
+
+Every field that actually changes is audited once, as one
+`domain.policy_changed` event carrying `before` and `after` for exactly
+those fields. A PATCH that changes nothing writes nothing and audits
+nothing.
+
+Nothing reads this policy yet. It is stored and validated now so the
+enforcement that reads it (DOM-6 onwards) lands against data that already
+holds its invariants.
+
+### Path Parameters
+
+- **account_id** `string` [path; required]
+- **domain** `string` [path; required]
+
+### Header Parameters
+
+- **authorization** `string | null` [header; optional]
+
+### Request Body
+
+- **Content-Type:** `application/json`
+  Schema: `DomainPolicyUpdate`
+  - **auto_join** `boolean | null` [optional]
+  - **default_role** `string | null` [optional]
+  - **allow_subdomains** `boolean | null` [optional]
+  - **default_workspaces** `array<string> | null` [optional]
+  - **guest_allowlist** `array<string> | null` [optional]
+  - **contact_hint** `string | null` [optional]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="PATCH" data-base="https://control.opteryx.app" data-path="/v1/accounts/{account_id}/domains/{domain}" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--patch">patch</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/accounts/{account_id}/domains/{domain}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">account_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="account_id" placeholder="string">
+        <div class="t-pname">domain<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="domain" placeholder="string">
+      </div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Request body <span class="t-opt">application/json · DomainPolicyUpdate</span></div>
+      <textarea class="t-body" spellcheck="false">{
+  "auto_join": false,
+  "default_role": "",
+  "allow_subdomains": false,
+  "default_workspaces": [],
+  "guest_allowlist": [],
+  "contact_hint": ""
+}</textarea>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
 ## Release Domain
 
 **Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code>
@@ -716,6 +810,10 @@ Release a claimed domain.
 Note this can widen who may sign up - a domain that was routing new
 `@customer.com` users into this account stops doing so - which is why it
 is billing_admin-only and audited.
+
+The path is parsed but NOT checked against the public-provider blocklist:
+a domain added to the list after it was claimed must still be releasable
+(domain-locking.md §8.3).
 
 ### Path Parameters
 
@@ -3756,133 +3854,6 @@ Delete a fieldnote. Idempotent.
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--delete">delete</span>
     <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}</span>
-    <span class="t-open"></span>
-  </summary>
-  <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
-    <div class="t-field">
-      <div class="t-label">Path parameters</div>
-      <div class="t-params">
-        <div class="t-pname">workspace<span>string · required</span></div>
-        <input type="text" class="t-path" data-name="workspace" placeholder="string">
-        <div class="t-pname">name<span>string · required</span></div>
-        <input type="text" class="t-path" data-name="name" placeholder="string">
-      </div>
-    </div>
-    <div class="t-actions">
-      <button type="button" class="t-btn t-send">Send request</button>
-      <button type="button" class="t-btn t-curl">Copy as cURL</button>
-      <button type="button" class="t-btn t-python">Copy as Python</button>
-    </div>
-  </div>
-  <div class="t-resp">
-    <div class="t-resp__bar">
-      <span class="t-pill"></span>
-      <span class="t-meta"></span>
-      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
-    </div>
-    <pre class="t-pre"></pre>
-    <div class="t-note"></div>
-  </div>
-</details>
-
-## Star Fieldnote
-
-**Request:** <span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>favourite</code>
-
-**Tags:** Fieldnotes
-
-Star a fieldnote, for the caller. Idempotent.
-
-The read is the odata service document's (`starred` on each entry of
-`Custom.Fieldnotes`); this and DELETE are the only write path.
-
-### Path Parameters
-
-- **workspace** `string` [path; required]
-- **name** `string` [path; required]
-
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
-### Responses
-
-- **204** — Successful Response
-- **422** — Validation Error (`application/json` `HTTPValidationError`)
-
-### Try it live
-
-<details class="api-tryit" data-method="PUT" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}/favourite" data-auth-docs="/docs/reference/api/authentication-api" data-destructive="1">
-  <summary class="api-tryit__bar">
-    <span class="t-verb t-verb--put">put</span>
-    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}/favourite</span>
-    <span class="t-open"></span>
-  </summary>
-  <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
-    <div class="t-field">
-      <div class="t-label">Path parameters</div>
-      <div class="t-params">
-        <div class="t-pname">workspace<span>string · required</span></div>
-        <input type="text" class="t-path" data-name="workspace" placeholder="string">
-        <div class="t-pname">name<span>string · required</span></div>
-        <input type="text" class="t-path" data-name="name" placeholder="string">
-      </div>
-    </div>
-    <div class="t-actions">
-      <button type="button" class="t-btn t-send">Send request</button>
-      <button type="button" class="t-btn t-curl">Copy as cURL</button>
-      <button type="button" class="t-btn t-python">Copy as Python</button>
-    </div>
-  </div>
-  <div class="t-resp">
-    <div class="t-resp__bar">
-      <span class="t-pill"></span>
-      <span class="t-meta"></span>
-      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
-    </div>
-    <pre class="t-pre"></pre>
-    <div class="t-note"></div>
-  </div>
-</details>
-
-## Unstar Fieldnote
-
-**Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>favourite</code>
-
-**Tags:** Fieldnotes
-
-Unstar a fieldnote, for the caller. Idempotent.
-
-### Path Parameters
-
-- **workspace** `string` [path; required]
-- **name** `string` [path; required]
-
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
-### Responses
-
-- **204** — Successful Response
-- **422** — Validation Error (`application/json` `HTTPValidationError`)
-
-### Try it live
-
-<details class="api-tryit" data-method="DELETE" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}/favourite" data-auth-docs="/docs/reference/api/authentication-api" data-destructive="1">
-  <summary class="api-tryit__bar">
-    <span class="t-verb t-verb--delete">delete</span>
-    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}/favourite</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">

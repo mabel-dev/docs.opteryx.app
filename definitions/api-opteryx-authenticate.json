@@ -92,18 +92,6 @@
         "summary": "Issue an access token",
         "description": "Creates access tokens for client credentials or refresh-token exchanges used by customer integrations.",
         "operationId": "token_endpoint_token_post",
-        "parameters": [
-          {
-            "name": "set_cookie",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "title": "Set Cookie"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "application/x-www-form-urlencoded": {
@@ -928,24 +916,6 @@
   },
   "components": {
     "schemas": {
-      "Body_admin_reset_v1_admin_reset_post": {
-        "properties": {
-          "client_id": {
-            "type": "string",
-            "title": "Client Id"
-          },
-          "new_secret": {
-            "type": "string",
-            "title": "New Secret"
-          }
-        },
-        "type": "object",
-        "required": [
-          "client_id",
-          "new_secret"
-        ],
-        "title": "Body_admin_reset_v1_admin_reset_post"
-      },
       "Body_admin_set_status_v1_admin_clients__client_id__status_patch": {
         "properties": {
           "status": {
@@ -1150,6 +1120,19 @@
             "description": "Lifetime of the credential in days. Pass null for a credential that never expires.",
             "default": 90
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "What the credential is for, shown wherever credentials are listed. Display only; it plays no part in authentication."
+          },
           "scopes": {
             "items": {
               "type": "string"
@@ -1173,6 +1156,7 @@
         "type": "object",
         "title": "CreateCredentialRequest",
         "example": {
+          "description": "Nightly export from the reporting box",
           "expires_in_days": 90,
           "permissions": [
             [
@@ -1258,6 +1242,17 @@
           "type": {
             "type": "string",
             "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "created_at": {
             "type": "string",
