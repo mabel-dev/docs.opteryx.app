@@ -1,5 +1,6 @@
 instances:
   - url: lunar-crescent-951052.docs.buildwithfern.com
+    custom-domain: api-docs.opteryx.app
 
 title: Opteryx API
 
