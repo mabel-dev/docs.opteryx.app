@@ -186,9 +186,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       },
@@ -241,9 +238,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       }
@@ -304,9 +298,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       }
@@ -366,9 +357,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       }
@@ -556,9 +544,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       },
@@ -607,9 +592,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       },
@@ -656,9 +638,6 @@
         "security": [
           {
             "BearerAuth": []
-          },
-          {
-            "AdminToken": []
           }
         ]
       }
@@ -1495,11 +1474,6 @@
       }
     },
     "securitySchemes": {
-      "AdminToken": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-Admin-Token"
-      },
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
