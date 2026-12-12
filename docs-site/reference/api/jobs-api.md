@@ -83,8 +83,8 @@ Jobs run asynchronously: submitting a query returns immediately with an `executi
       <td class="ep-doc"><a href="#retrieve-recent-user-queries">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Download job results</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v1/<wbr>jobs/<wbr>{identifier}/<wbr>download</code></td>
-      <td class="ep-doc"><a href="#download-job-results">View</a></td>
+      <td><span class="ep-name">Download job results (deprecated)</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v1/<wbr>jobs/<wbr>{identifier}/<wbr>download</code></td>
+      <td class="ep-doc"><a href="#download-job-results-deprecated">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">Get job results</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v1/<wbr>jobs/<wbr>{identifier}/<wbr>results</code></td>
@@ -125,10 +125,6 @@ Jobs run asynchronously: submitting a query returns immediately with an `executi
 
 Resolve and type-check one statement against the catalog, as the caller, and report what was found: a positioned error to underline, the result shape, and the relations and columns in scope for completion. Reads no data and changes nothing, so it is safe to call as a statement is typed. A statement that is wrong is a 200 with `ok: false` - the error is the answer, not a failure of the request.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -152,11 +148,6 @@ Resolve and type-check one statement against the catalog, as the caller, and rep
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · QueryCheckRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -189,10 +180,6 @@ Resolve and type-check one statement against the catalog, as the caller, and rep
 
 Plan one statement as the caller, without running it, and report the bytes processed it would be billed for - the same plan-time figure the run bills - with a rough duration and, for a payer with a daily allowance, how much of today's allowance it would use. Heavier than `/check`: planning reads manifests and statistics, so call it once a statement checks out and typing has paused, not on every keystroke. A statement that is wrong is a 200 with `ok: false`.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -216,11 +203,6 @@ Plan one statement as the caller, without running it, and report the bytes proce
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · QueryCheckRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -252,10 +234,6 @@ Plan one statement as the caller, without running it, and report the bytes proce
 **Tags:** Jobs Management
 
 Submit a SQL job for execution. `:name` placeholders in sql_text are resolved from the parameters field, falling back to the caller's saved variables for anything not passed explicitly - see parameters below and the Variables API.
-
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
 
 ### Request Body
 
@@ -290,11 +268,6 @@ Submit a SQL job for execution. `:name` placeholders in sql_text are resolved fr
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · JobCreateRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -337,10 +310,6 @@ Run history for standing work. Lists the jobs a trigger has fired for one target
 - **trigger** `string | null` [query; optional]
 - **limit** `integer | null` [query; optional]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -355,11 +324,6 @@ Run history for standing work. Lists the jobs a trigger has fired for one target
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Query parameters</div>
       <div class="t-params">
@@ -402,10 +366,6 @@ Get recent user queries.
 
 - **filter** `string | null` [query; optional]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `array<QueryJob>`)
@@ -420,11 +380,6 @@ Get recent user queries.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Query parameters</div>
       <div class="t-params">
@@ -449,11 +404,13 @@ Get recent user queries.
   </div>
 </details>
 
-## Download job results
+## Download job results (deprecated)
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v1/<wbr>jobs/<wbr>{identifier}/<wbr>download</code>
 
 **Tags:** Jobs Management
+
+**Deprecated.\** This endpoint still works but will be removed; new integrations should not use it.
 
 Download the results of a previously submitted job as CSV, newline-delimited JSON, or Parquet, at most 10,000 rows a call.
 
@@ -473,10 +430,6 @@ To download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/refe
 - **offset** `integer` [query; optional]
   Default: `0`
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -491,11 +444,6 @@ To download results, use the OData API's [`GET /api/v4/job/{job_id}`](/docs/refe
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -555,10 +503,6 @@ Retrieve the results of a previously submitted job. While the job is still runni
   Default: `0`
 - **seen** `string | null` [query; optional]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `JobResultsResponse`)
@@ -573,11 +517,6 @@ Retrieve the results of a previously submitted job. While the job is still runni
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -629,10 +568,6 @@ Copy the results of a completed job into a new dataset, so they outlive the job'
 
 - **identifier** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -658,11 +593,6 @@ Copy the results of a completed job into a new dataset, so they outlive the job'
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -707,10 +637,6 @@ Retrieve the execution status of a previously submitted job.
 
 - **identifier** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `JobStatusResponse`)
@@ -725,11 +651,6 @@ Retrieve the execution status of a previously submitted job.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -762,10 +683,6 @@ Retrieve the execution status of a previously submitted job.
 
 The caller's billing account (or, without one, the caller), its effective plan, and - when that plan has a daily allowance - today's and this month's bytes processed, as counted for enforcement.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `UsageResponse`)
@@ -780,11 +697,6 @@ The caller's billing account (or, without one, the caller), its effective plan, 
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -810,10 +722,6 @@ The caller's billing account (or, without one, the caller), its effective plan, 
 
 List the caller's saved query-parameter variables.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `VariableListResponse`)
@@ -828,11 +736,6 @@ List the caller's saved query-parameter variables.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -862,10 +765,6 @@ Create (or replace) a named query-parameter variable for the caller.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -889,11 +788,6 @@ Create (or replace) a named query-parameter variable for the caller.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -937,10 +831,6 @@ Delete a named query-parameter variable for the caller.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -955,11 +845,6 @@ Delete a named query-parameter variable for the caller.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">

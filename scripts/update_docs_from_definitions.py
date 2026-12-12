@@ -798,6 +798,11 @@ def _build_api_index(generated_specs: list[dict]):
     for spec in generated_specs:
         lines.append(f"- [{spec['title']}](/docs/reference/api/{spec['slug']}) — {spec['summary']}")
     lines.append('')
+    lines.append(
+        'The same specifications are also published at [api-docs.opteryx.app](https://api-docs.opteryx.app), '
+        'with a machine-readable index for agents.'
+    )
+    lines.append('')
 
     # Only when there is something to put under it. Every manual spec whose slug
     # is also generated is filtered out upstream, so this section is usually

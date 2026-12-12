@@ -143,10 +143,6 @@ Negotiate. Carries schema and samples; no upload happens here.
 because a contract covers every file and two files that disagree have to be
 caught before anything is sent.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **201** — Successful Response (`application/json` `object`)
@@ -161,11 +157,6 @@ caught before anything is sent.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -198,10 +189,6 @@ which is what `/inspect` does today for every call.
 
 - **contract_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -216,11 +203,6 @@ which is what `/inspect` does today for every call.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -257,10 +239,6 @@ Retype or decline columns. Returns the whole re-planned contract.
 
 - **contract_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -275,11 +253,6 @@ Retype or decline columns. Returns the whole re-planned contract.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -316,10 +289,6 @@ Give up. Nothing written was ever reachable, so nothing has to be undone.
 
 - **contract_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -334,11 +303,6 @@ Give up. Nothing written was ever reachable, so nothing has to be undone.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -375,10 +339,6 @@ Confirm a proposed schema, echoing the fingerprint you were shown.
 
 - **contract_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -393,11 +353,6 @@ Confirm a proposed schema, echoing the fingerprint you were shown.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -435,7 +390,6 @@ Confirm a proposed schema, echoing the fingerprint you were shown.
 ### Header Parameters
 
 - **idempotency-key** `string | null` [header; optional]
-- **authorization** `string | null` [header; optional]
 
 ### Responses
 
@@ -451,11 +405,6 @@ Confirm a proposed schema, echoing the fingerprint you were shown.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -501,7 +450,6 @@ reader is handed the format it was promised rather than a zstd frame.
 - **x-file-name** `string | null` [header; optional]
 - **content-type** `string | null` [header; optional]
 - **content-encoding** `string | null` [header; optional]
-- **authorization** `string | null` [header; optional]
 
 ### Responses
 
@@ -517,11 +465,6 @@ reader is handed the format it was promised rather than a zstd frame.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -557,10 +500,6 @@ reader is handed the format it was promised rather than a zstd frame.
 - **workspace** `string` [query; required]
 - **collection** `string` [query; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -575,11 +514,6 @@ reader is handed the format it was promised rather than a zstd frame.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Query parameters</div>
       <div class="t-params">
@@ -615,10 +549,6 @@ reader is handed the format it was promised rather than a zstd frame.
 A key for one collection. Its `metrics` and `logs` datasets are created now
 with the telemetry schema, or checked if they exist. The key is returned once.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **201** — Successful Response (`application/json` `object`)
@@ -633,11 +563,6 @@ with the telemetry schema, or checked if they exist. The key is returned once.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -667,10 +592,6 @@ Takes effect at once on this instance and within a minute on the others.
 
 - **key_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -685,11 +606,6 @@ Takes effect at once on this instance and within a minute on the others.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">

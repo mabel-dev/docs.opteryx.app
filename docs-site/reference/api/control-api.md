@@ -258,10 +258,6 @@ Membership is exclusive (`find_existing_membership`), so this returns at
 most one row in practice - still a list per the design doc's shape, not
 collapsed to a single object.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `array<object>`)
@@ -276,11 +272,6 @@ collapsed to a single object.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -308,10 +299,6 @@ Create a billing account. The caller becomes its first `billing_admin`
 immediately as an active member (not a pending invite) - see
 `new_genesis_member_doc`'s docstring for why.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -334,11 +321,6 @@ immediately as an active member (not a pending invite) - see
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · AccountCreateRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -378,10 +360,6 @@ happens to know or guess an account id.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -396,11 +374,6 @@ happens to know or guess an account id.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -438,10 +411,6 @@ billing_admins of the account may update it.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -465,11 +434,6 @@ billing_admins of the account may update it.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -519,10 +483,6 @@ members" state should exist afterward.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -537,11 +497,6 @@ members" state should exist afterward.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -578,10 +533,6 @@ List claimed domains and their verification state.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -596,11 +547,6 @@ List claimed domains and their verification state.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -642,10 +588,6 @@ an unverified claim elsewhere is not an obstacle, since it proves nothing.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -666,11 +608,6 @@ an unverified claim elsewhere is not an obstacle, since it proves nothing.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -728,10 +665,6 @@ holds its invariants.
 - **account_id** `string` [path; required]
 - **domain** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -757,11 +690,6 @@ holds its invariants.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -820,10 +748,6 @@ a domain added to the list after it was claimed must still be releasable
 - **account_id** `string` [path; required]
 - **domain** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -838,11 +762,6 @@ a domain added to the list after it was claimed must still be releasable
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -888,10 +807,6 @@ reputation for being flaky.
 - **account_id** `string` [path; required]
 - **domain** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -906,11 +821,6 @@ reputation for being flaky.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -953,10 +863,6 @@ tickets. Changing them is billing_admin-only.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -971,11 +877,6 @@ tickets. Changing them is billing_admin-only.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1026,10 +927,6 @@ tightening a policy cannot be outlived by sessions that predate it.
   Proceed even if this would deny your own sign-in
   Default: `false`
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -1062,11 +959,6 @@ tightening a policy cannot be outlived by sessions that predate it.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1130,10 +1022,6 @@ what an attacker holding a stale machine credential would want to do.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -1148,11 +1036,6 @@ what an attacker holding a stale machine credential would want to do.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1205,10 +1088,6 @@ denials" is the normal, healthy state and must not read as an error.
 - **limit** `integer` [query; optional]
   Default: `50`
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -1223,11 +1102,6 @@ denials" is the normal, healthy state and must not read as an error.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1276,10 +1150,6 @@ this on every change and blocks the save button on its result.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -1312,11 +1182,6 @@ this on every change and blocks the save button on its result.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1368,10 +1233,6 @@ Every invoice, newest first, without the per-day detail.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `array<object>`)
@@ -1386,11 +1247,6 @@ Every invoice, newest first, without the per-day detail.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1428,10 +1284,6 @@ One invoice with its per-day lines: the inputs to every charge on it.
 - **account_id** `string` [path; required]
 - **period** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -1446,11 +1298,6 @@ One invoice with its per-day lines: the inputs to every charge on it.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1493,10 +1340,6 @@ separate sweep job, per api-v2.md.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `array<object>`)
@@ -1511,11 +1354,6 @@ separate sweep job, per api-v2.md.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1558,10 +1396,6 @@ account* resets the 7-day clock instead of erroring - a fresh
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -1584,11 +1418,6 @@ account* resets the 7-day clock instead of erroring - a fresh
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1634,10 +1463,6 @@ account* resets the 7-day clock instead of erroring - a fresh
 - **account_id** `string` [path; required]
 - **identity** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -1658,11 +1483,6 @@ account* resets the 7-day clock instead of erroring - a fresh
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1714,10 +1534,6 @@ always be able to leave their own account).
 - **account_id** `string` [path; required]
 - **identity** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -1732,11 +1548,6 @@ always be able to leave their own account).
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1782,10 +1593,6 @@ invite for this identity on this account.
 - **account_id** `string` [path; required]
 - **identity** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -1800,11 +1607,6 @@ invite for this identity on this account.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1843,10 +1645,6 @@ The attached card, or `null` - having none is the normal free-plan state, not an
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object | null`)
@@ -1861,11 +1659,6 @@ The attached card, or `null` - having none is the normal free-plan state, not an
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1906,10 +1699,6 @@ carries no consent to be charged later, and the first invoice would fail.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -1932,11 +1721,6 @@ carries no consent to be charged later, and the first invoice would fail.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -1985,10 +1769,6 @@ due like any other failed payment.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -2003,11 +1783,6 @@ due like any other failed payment.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2048,10 +1823,6 @@ what the add route actually enforces.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2066,11 +1837,6 @@ what the add route actually enforces.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2117,10 +1883,6 @@ being an unlock.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -2141,11 +1903,6 @@ being an unlock.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2199,10 +1956,6 @@ bill it runs up.
 - **account_id** `string` [path; required]
 - **identity** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2217,11 +1970,6 @@ bill it runs up.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2260,10 +2008,6 @@ Start saving a card: a SetupIntent for the browser to confirm with Stripe.js.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **201** — Successful Response (`application/json` `object`)
@@ -2278,11 +2022,6 @@ Start saving a card: a SetupIntent for the browser to confirm with Stripe.js.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2319,10 +2058,6 @@ This month's billed spend against the cap, as of the last hourly check.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2337,11 +2072,6 @@ This month's billed spend against the cap, as of the last hourly check.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2382,10 +2112,6 @@ alert the new cap puts back out of reach will be sent again.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -2406,11 +2132,6 @@ alert the new cap puts back out of reach will be sent again.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2473,10 +2194,6 @@ answer (`GET /v1/access`, `information_schema.grants`), not a listing's.
 
 - **account_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `array<object>`)
@@ -2491,11 +2208,6 @@ answer (`GET /v1/access`, `information_schema.grants`), not a listing's.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2536,10 +2248,6 @@ not at the first query against a workspace that can only be thrown away.
 squeezing that into an HTTP status makes the caller guess whether a 401
 came from us or from them.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -2563,11 +2271,6 @@ came from us or from them.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · CatalogTestRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -2603,10 +2306,6 @@ Cached privately for five minutes with an ETag over the body: it is
 per-deployment static, a create form fetches it before it can render, and
 a capability that flips does so on a deploy, not mid-session.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2621,11 +2320,6 @@ a capability that flips does so on a deploy, not mid-session.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -2656,10 +2350,6 @@ The caller's own notification feed, newest first, with the unread count.
 - **limit** `integer` [query; optional]
   Default: `50`
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2674,11 +2364,6 @@ The caller's own notification feed, newest first, with the unread count.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Query parameters</div>
       <div class="t-params">
@@ -2711,10 +2396,6 @@ The caller's own notification feed, newest first, with the unread count.
 
 Marks every unread notification in the caller's feed as read.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2729,11 +2410,6 @@ Marks every unread notification in the caller's feed as read.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -2763,10 +2439,6 @@ Removes one of the caller's own notifications from the feed.
 
 - **notification_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2781,11 +2453,6 @@ Removes one of the caller's own notifications from the feed.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2822,10 +2489,6 @@ Marks one of the caller's own notifications as read.
 
 - **notification_id** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -2840,11 +2503,6 @@ Marks one of the caller's own notifications as read.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -2930,10 +2588,6 @@ no genesis bootstrap attempted.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -2956,11 +2610,6 @@ no genesis bootstrap attempted.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3005,10 +2654,6 @@ The workspace's binding, ciphertext redacted; kind "native" if unbound.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3023,11 +2668,6 @@ The workspace's binding, ciphertext redacted; kind "native" if unbound.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3065,10 +2705,6 @@ for the precondition order and the secret-handling contract.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -3094,11 +2730,6 @@ for the precondition order and the secret-handling contract.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3144,10 +2775,6 @@ Remove the binding, reverting the workspace to the native catalog.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3162,11 +2789,6 @@ Remove the binding, reverting the workspace to the native catalog.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3219,10 +2841,6 @@ pasted again just to see the list.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -3246,11 +2864,6 @@ pasted again just to see the list.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3318,10 +2931,6 @@ invisible to Excel and Power BI.
 - **analyze** `boolean` [query; optional]
   Default: `false`
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3336,11 +2945,6 @@ invisible to Excel and Power BI.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3388,10 +2992,6 @@ for the probe and never leaves this process.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3406,11 +3006,6 @@ for the probe and never leaves this process.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3447,10 +3042,6 @@ Star `name` for the caller. Idempotent: starring twice is one star.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -3465,11 +3056,6 @@ Star `name` for the caller. Idempotent: starring twice is one star.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3507,10 +3093,6 @@ starred is still "not starred", and is 204.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -3525,11 +3107,6 @@ starred is still "not starred", and is 204.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3584,10 +3161,6 @@ either source without knowing which one answered.
 
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3602,11 +3175,6 @@ either source without knowing which one answered.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3643,10 +3211,6 @@ The fieldnotes in `workspace`, by name. No definitions.
 
 - **workspace** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3661,11 +3225,6 @@ The fieldnotes in `workspace`, by name. No definitions.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3703,10 +3262,6 @@ One fieldnote's definition.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3721,11 +3276,6 @@ One fieldnote's definition.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3765,10 +3315,6 @@ Create or replace a fieldnote.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -3789,11 +3335,6 @@ Create or replace a fieldnote.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3839,10 +3380,6 @@ Delete a fieldnote. Idempotent.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -3857,11 +3394,6 @@ Delete a fieldnote. Idempotent.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3902,10 +3434,6 @@ The same listing under its old key, `notebooks`.
 
 - **workspace** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3920,11 +3448,6 @@ The same listing under its old key, `notebooks`.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -3962,10 +3485,6 @@ One fieldnote's definition.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Successful Response (`application/json` `object`)
@@ -3980,11 +3499,6 @@ One fieldnote's definition.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -4024,10 +3538,6 @@ Create or replace a fieldnote.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -4048,11 +3558,6 @@ Create or replace a fieldnote.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -4098,10 +3603,6 @@ Delete a fieldnote. Idempotent.
 - **workspace** `string` [path; required]
 - **name** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **204** — Successful Response
@@ -4116,11 +3617,6 @@ Delete a fieldnote. Idempotent.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">

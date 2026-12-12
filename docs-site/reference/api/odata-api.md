@@ -58,10 +58,6 @@ OData service discovery, metadata, and dataset query endpoints for compatible cl
 
 Returns the OData v4 service document listing all accessible EntitySets grouped by workspace and collection.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Service document with EntitySet list and access metadata (`application/json` `object`)
@@ -71,18 +67,13 @@ Returns the OData v4 service document listing all accessible EntitySets grouped 
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -108,10 +99,6 @@ Returns the OData v4 service document listing all accessible EntitySets grouped 
 
 Returns the complete OData v4 EDMX metadata document describing all EntityTypes and EntitySets accessible to the authenticated user.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — EDMX metadata document (XML) (`application/json` `object`)
@@ -122,18 +109,13 @@ Returns the complete OData v4 EDMX metadata document describing all EntityTypes 
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/$metadata" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/$metadata" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/$metadata</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -159,10 +141,6 @@ Returns the complete OData v4 EDMX metadata document describing all EntityTypes 
 
 Given one SELECT, returns the dataset and OData query options (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$apply`, `$compute`) that return exactly the same rows -- or, when there are none, a `code` and a one-sentence `reason`. The SQL is parsed and bound as the caller, never run; the translation is then rebuilt as the row route would and both plans are compared, so `ok: true` means the same query, not a similar one. A query that does not translate can still be read over OData by saving it as a view (`fallback: "view"`).
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Request Body
 
 - **Content-Type:** `application/json`
@@ -178,18 +156,13 @@ Given one SELECT, returns the dataset and OData query options (`$filter`, `$sele
 
 ### Try it live
 
-<details class="api-tryit" data-method="POST" data-base="https://odata.opteryx.app" data-path="/api/v4/$translate" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="POST" data-base="https://odata.opteryx.app" data-path="/api/v4/$translate" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--post">post</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/$translate</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · TranslateRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
@@ -244,10 +217,6 @@ Read the results of a job you submitted, with the same query options and formats
 - **$apply** `string | null` [query; optional]
   Aggregation, as on the dataset row route.
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Result rows (`application/json` `object`)
@@ -262,18 +231,13 @@ Read the results of a job you submitted, with the same query options and formats
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/job/{job_id}</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -356,10 +320,6 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 - **$apply** `string | null` [query; optional]
   Server-side aggregation, e.g. `groupby((vendor), aggregate(amount with sum as Total, $count as Count))`. Aggregates are `$count as Alias` or `col with <method> as Alias`, where `<method>` is `sum`, `average`, `min` or `max`. Chain steps with `/`, e.g. `filter(price gt 1)/groupby((vendor), aggregate($count as N))`. To group by a derived value, `compute` it first: `compute(year(created_at) as Year)/groupby((Year), aggregate($count as Count))`. See [Aggregating with `$apply`](/docs/guides/querying-via-odata#aggregating-with-apply).
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — Query succeeded; returns rows and pagination metadata (`application/json` `object`)
@@ -373,18 +333,13 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/{workstream}/{collection}/{dataset}</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -461,10 +416,6 @@ The number of rows in a dataset, as a bare integer in `text/plain` (OData v4 §1
 - **match_threshold** `string | null` [query; optional]
   With $search only: minimum similarity (0 to 1).
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — The count, as plain text (`application/json` `object`)
@@ -477,18 +428,13 @@ The number of rows in a dataset, as a bare integer in `text/plain` (OData v4 §1
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}/$count" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}/$count" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/{workstream}/{collection}/{dataset}/$count</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -561,10 +507,6 @@ Add a `@{label}` version selector (`dataset@previous`, `dataset@{tag}`, `dataset
 - **collection** `string` [path; required]
 - **dataset** `string` [path; required]
 
-### Header Parameters
-
-- **authorization** `string | null` [header; optional]
-
 ### Responses
 
 - **200** — EDMX metadata document returned as XML (`application/json` `object`)
@@ -577,18 +519,13 @@ Add a `@{label}` version selector (`dataset@previous`, `dataset@{tag}`, `dataset
 
 ### Try it live
 
-<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}/$metadata" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/{workstream}/{collection}/{dataset}/$metadata" data-auth-docs="/docs/reference/api/authentication-api">
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/{workstream}/{collection}/{dataset}/$metadata</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
-    <div class="t-field">
-      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
-      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
-      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
-    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
