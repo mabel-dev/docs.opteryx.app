@@ -343,11 +343,15 @@ def _is_destructive(method: str) -> bool:
 
 
 def _takes_bearer_token(operation: Dict[str, Any]) -> bool:
-    """Whether the operation declares an `authorization` header parameter.
+    """Whether the operation takes a bearer token, as a `BearerAuth` security
+    requirement or (older specs) an `authorization` header parameter.
 
-    The token-issuing endpoint does not take one — showing it a bearer field
+    The token-issuing endpoint declares neither — showing it a bearer field
     would tell the reader to supply the very thing they are there to obtain.
     """
+    for requirement in operation.get('security', []) or []:
+        if 'BearerAuth' in requirement:
+            return True
     for param in operation.get('parameters', []) or []:
         if param.get('in') == 'header' and param.get('name', '').lower() == 'authorization':
             return True

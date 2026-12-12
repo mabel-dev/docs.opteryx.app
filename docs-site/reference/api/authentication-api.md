@@ -162,6 +162,11 @@ Returns:
   </summary>
   <div class="api-tryit__body">
     <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
         <div class="t-pname">client_id<span>string · required</span></div>
@@ -243,6 +248,11 @@ Returns:
   </summary>
   <div class="api-tryit__body">
     <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
         <div class="t-pname">client_id<span>string · required</span></div>
@@ -315,6 +325,11 @@ Returns:
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -410,6 +425,11 @@ Returns:
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -507,6 +527,11 @@ Validates the bearer token and returns the caller identity, billing account and 
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -546,6 +571,11 @@ Lists every service account on the caller's billing account - not just the ones 
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -595,6 +625,11 @@ Creates a machine principal on the caller's billing account. Requires an active 
   </summary>
   <div class="api-tryit__body">
     <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · CreateServiceAccountRequest</span></div>
       <textarea class="t-body" spellcheck="false">{
   "client_id": "",
@@ -640,6 +675,11 @@ CSV of every service account on the billing account and every credential attache
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-actions">
       <button type="button" class="t-btn t-send">Send request</button>
       <button type="button" class="t-btn t-curl">Copy as cURL</button>
@@ -684,6 +724,11 @@ Fetch one service account the caller owns.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -744,6 +789,11 @@ Update the description and/or contact. Open to any member of the billing account
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
@@ -809,6 +859,11 @@ inherit them. Revoke the grants first if that matters.
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
     <div class="t-field">
       <div class="t-label">Path parameters</div>
       <div class="t-params">
