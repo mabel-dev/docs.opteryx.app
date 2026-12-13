@@ -26,7 +26,7 @@ Opteryx shows a TXT record like this:
 
 | Type | Name | Value |
 | --- | --- | --- |
-| TXT | `opteryx-domain-verification.acme.com` | `88c508a6611fdf8c9158d2a683f1506b` |
+| TXT | `opteryx-domain-verification.acme.com` | `3f9a1c7e5b2d48e6a0c4f8b1d9e7a253` |
 
 The value is specific to your billing account and the domain. It never changes, so if you remove the domain and add it again later, the record stays the same.
 
