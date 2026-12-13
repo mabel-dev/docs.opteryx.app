@@ -8,17 +8,19 @@ Your organisation's billing admins set this up. If you're one of them, see [Mana
 
 When your organisation manages your email domain:
 
-- **You belong to its billing account.** Your Opteryx usage is charged there, not to you.
+- **You belong with its billing account.** Once you join, your Opteryx usage is charged there, not to you. Joining isn't automatic at sign-in: you do it from the Billing page, below.
 - **You can't create a billing account of your own**, and other organisations can't add you to theirs.
 - **You may be able to join without an invite**, if your organisation has turned on auto-join.
 
-It doesn't stop other organisations sharing data with you. Someone at a partner company can still give you access to one of their workspaces; that's about what you can see, not who pays.
+It doesn't stop other organisations sharing data with you. Someone at a partner company can still give you access to one of their existing workspaces; that's about what you can see, not who pays.
 
 ## Joining
 
 Open **Billing** in Opteryx Studio. If you don't belong to a billing account yet, the page tells you where you stand. It is one of these.
 
-### "Join your organisation"
+### You can join
+
+Titled *Your organisation uses Opteryx*:
 
 > Your organisation manages acme.com on Opteryx. Join its billing account as a member - you won't need one of your own.
 
@@ -26,7 +28,9 @@ Choose **Join your organisation**. You're added as a **member**, and given read 
 
 As a member, your usage is charged to the organisation and you can see what it costs. Changing the account or who is on it is for its billing admins. [Billing accounts](/docs/core-concepts/billing-accounts) lists what each role can do.
 
-### "Confirm your address first"
+### You need to confirm your address first
+
+Also titled *Your organisation uses Opteryx*:
 
 > Confirm you@acme.com first, to prove it's yours.
 
@@ -39,13 +43,17 @@ Before you can join, Opteryx needs to know the address is really yours. Signing 
 
 The link works for 24 hours, and once. You can ask for another one a minute after the last.
 
-### "Ask its administrators to invite you"
+### You need an invite
+
+Titled *Your organisation manages acme.com*:
 
 > Accounts for acme.com are managed by your organisation, so you can't create one of your own. Ask its administrators to invite you.
 
 Your organisation hasn't turned on auto-join, or it is paused for now. Ask your organisation's administrators to invite you. If they have given a contact address, it's shown here.
 
-### "More than one organisation"
+### More than one organisation
+
+Titled *More than one organisation*:
 
 > Your email addresses belong to more than one organisation's managed domains, so the account you belong to can't be determined.
 
@@ -53,7 +61,9 @@ You have signed in with addresses from two organisations that both manage their 
 
 ## If you're already in another billing account
 
-Nothing happens automatically. You stay where you are. Your organisation's billing admins can see that you're in another account, and can move you to theirs; when they do, you leave the old account and join theirs as a member. Your access to workspaces in the old account is left to that account's admins.
+If you have a **pending invite** to another billing account, joining your organisation is refused until you accept or decline it - the Billing page may still offer **Join your organisation**, and say *already has an active or pending membership on a billing account* when you choose it.
+
+If you already belong to one, nothing happens automatically. You stay where you are. Your organisation's billing admins can see that you're in another account, and can move you to theirs; when they do, you leave the old account and join theirs as a member. Your access to workspaces in the old account is left to that account's admins.
 
 ## Messages you might see
 
@@ -71,4 +81,4 @@ If you're inviting someone else and see *Accounts for acme.com are managed by an
 
 If you work with an organisation but your address is in its domain only for convenience - a contractor with an `@acme.com` address who also works elsewhere - ask its billing admins to add your address to their **exempt addresses**. Exempt addresses aren't locked to the organisation and are never joined to it automatically.
 
-Signing in with a personal address (`you@gmail.com`) is never affected by any organisation's domain.
+A personal address (`you@gmail.com`) never locks you to anyone. But the lock looks at every address on your Opteryx account: if you have ever signed in with `you@acme.com` as well, you are locked to Acme's account whichever address you sign in with.

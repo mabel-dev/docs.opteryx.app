@@ -3,7 +3,7 @@
 An organisation can prove it owns an email domain - `acme.com`, say - and tie that domain to its [billing account](/docs/core-concepts/billing-accounts). From then on, people who sign in to Opteryx with an `@acme.com` address belong with that account:
 
 - **They can only be added to that billing account.** Another organisation cannot invite them into its billing account, and they cannot create a billing account of their own.
-- **They can join it without an invite**, if the account turns on auto-join. They confirm their email address, and they are added as a member.
+- **They can join it without an invite**, if the account turns on auto-join. They confirm their email address, then join from the Billing page - or are joined automatically if they try to create a billing account of their own.
 
 This is for companies that want their people's Opteryx usage in one place, paid for by the company, rather than scattered across personal accounts and other organisations' invoices.
 
@@ -13,7 +13,7 @@ Setting it up is covered in [Managing your email domain](/docs/guides/managing-y
 
 Domain locking controls **billing-account membership**, and nothing else. Read this section before you describe the feature to anyone, because the easy summary - "our people can't use Opteryx anywhere else" - is not what it does.
 
-- **It does not stop other organisations sharing data with your people.** Being a member of a billing account is about who pays, not what you can see (see [Billing accounts](/docs/core-concepts/billing-accounts)). Another organisation can still grant someone with an `@acme.com` address access to one of *its* workspaces, and that person can query it. Their usage there is charged to that organisation, not to you.
+- **It does not stop other organisations sharing data with your people.** Being a member of a billing account is about who pays, not what you can see (see [Billing accounts](/docs/core-concepts/billing-accounts)). Another organisation can't name someone with an `@acme.com` address as one of a new workspace's initial users, but it can grant them access to one of *its* existing workspaces afterwards, and they can query it. Their usage there is charged to that organisation, not to you.
 - **It does not move anyone.** Verifying a domain does not pull in people who already belong to another billing account. You see who they are and decide, one at a time, whether to move them or leave them where they are.
 - **It does not remove anyone.** Removing a domain, or letting it lapse, lifts the lock. Nobody is taken out of your account.
 - **It does not sign people in.** Which identity providers people may use is a separate setting. Domain locking applies to whoever signs in with an address in the domain, however they signed in.
@@ -30,14 +30,14 @@ Two things narrow who is locked:
 - **Subdomains are off by default.** A claim on `acme.com` does not cover `eu.acme.com` unless you turn on **Include subdomains**. If `eu.acme.com` is claimed on its own, the most specific claim decides.
 - **Exempt addresses.** You can list individual addresses - contractors who work for several organisations, say - that are not locked and are never auto-joined.
 
-The lock is checked when someone is **added** to a billing account: invited, accepting an invite, creating an account, joining. It is not applied to memberships that already exist. People already in your account are unaffected, and people already in another organisation's account stay there until you decide otherwise.
+The lock is checked when someone is **added**: invited to a billing account, accepting an invite, creating an account, joining, or being named as an initial user of a new workspace. It is not applied to memberships that already exist. People already in your account are unaffected, and people already in another organisation's account stay there until you decide otherwise.
 
 ## Auto-join
 
-Auto-join is **off** when a domain is first verified. Turn it on, and someone with an address in your domain can join your billing account themselves, as a **member**, once:
+Auto-join is **off** when a domain is first verified. Turn it on, and someone with an address in your domain can join your billing account themselves, as a **member**. They do it from the **Billing** page, which offers to join them; trying to create a billing account of their own joins them instead. It happens once:
 
 1. their address is **confirmed** - they have clicked the link Opteryx emails them. A sign-in provider saying an address is verified is not enough on its own;
-2. they don't already belong to another billing account; and
+2. they don't already belong to, or have a pending invite to, another billing account; and
 3. your claim is **verified**, not [at risk](#if-the-dns-record-disappears).
 
 Opteryx then adds them, and grants them read access to your **default workspaces**, if you have set any. Everyone joins as a member. Promote people individually once they have joined.
@@ -51,10 +51,11 @@ With auto-join off, the domain is still locked: people in it are told to ask you
 | **Not verified** | Claimed, but the DNS record hasn't been found yet. Nothing changes for anyone. | | |
 | **Verified** | The DNS record was found. Opteryx checks it again every day. | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> if on |
 | **At risk** | The daily check couldn't find the record. A grace period has started. | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> | Paused |
-| **Lapsed** | The record stayed missing for the whole grace period. | | |
-| **Removed** | An administrator removed the domain. | | |
+| **Lapsed** | The record stayed missing for the whole grace period, or an administrator removed the domain. The entry stays in the list as a record of who held it and when. | | |
 
-Only one billing account can hold a verified claim on a domain. Others can claim it, but nobody else can verify it while you hold it.
+Removing a domain that was never verified deletes it outright.
+
+Only one billing account can hold a verified claim on a domain. While you hold it, nobody else can add it.
 
 ### If the DNS record disappears
 

@@ -768,7 +768,6 @@ Returns **200** with the claim. A request that changes nothing writes nothing.
 | 404 | | `domain has not been claimed` |
 | 409 | `claim_not_verified` | Verify the domain first. |
 | 422 | | Wrong type, or a field that does not exist. |
-| 503 | `contended` | Retry. |
 
 ### Path Parameters
 
@@ -854,7 +853,7 @@ Requires a **billing admin** of the account. Anyone else gets 404 `account not f
 
 No body. A verified or at-risk claim is kept as `status: "revoked"`, so its history stays readable; a pending claim is deleted. Removing a claim that is already revoked changes nothing.
 
-Returns **200** `{"domain", "released": true, "revoked": <whether the claim was kept>}`. To lock the domain again, verify it again - the DNS record is the same.
+Returns **200** `{"domain", "released": true, "revoked": <whether the claim was kept>}`. To lock the domain again, verify it again - the DNS record is the same, and **the claim's previous policy (including `auto_join`) comes back with it**.
 
 | Status | `detail` |
 | --- | --- |
@@ -919,7 +918,7 @@ Returns **200** `{"domain", "released": true, "revoked": <whether the claim was 
 
 People who belong to **other** billing accounts and have an address this verified domain covers. Verifying a domain does not move them; this is the list to decide from.
 
-Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role. The claim must be verified (409 `claim_not_verified` otherwise).
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role. The claim must be `verified` or `at_risk` (409 `claim_not_verified` otherwise).
 
 Returns `{"count": n, "users": [...]}`. Each entry has `identity`, `email`, the `account_id` and `account_name` they are in, their `role` and `status` there, `added_at`, and:
 
@@ -1096,7 +1095,7 @@ A lookup that failed and a record that is missing are different errors, on purpo
 | Status | `error` | When |
 | --- | --- | --- |
 | 400 | `dns_lookup_failed` | The lookup itself failed. If you have just published the record, DNS may not have propagated yet. |
-| 400 | `record_not_found` | The lookup worked, but no TXT string matched. `records_found` says how many TXT strings were there. |
+| 400 | `record_not_found` | The lookup worked, but no TXT record matched - including when there is no record at the name at all. `records_found` says how many TXT records were there. |
 | 404 | | `domain has not been claimed` |
 | 409 | | `this domain is already verified by another account` |
 | 503 | `contended` | Another request was changing this domain at the same moment. Retry. |
@@ -2777,7 +2776,7 @@ An exempt address is reported as not locked.
 | Status | `detail` |
 | --- | --- |
 | 400 | `not an email address` |
-| 429 | `too many lookups; try again shortly` - 30 a minute per caller, with `Retry-After`. |
+| 429 | `too many lookups; try again shortly` - about 30 a minute per caller (counted per server), with `Retry-After`. |
 | 504 | `claim_unavailable` - retry. |
 
 ### Query Parameters

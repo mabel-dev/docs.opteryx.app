@@ -16,7 +16,9 @@ The domain appears as **Not verified**, with a DNS record to publish. Nothing ch
 You can't add:
 
 - **A public email provider** such as `gmail.com`, `outlook.com`, `icloud.com` or `proton.me`. Nobody owns those on behalf of their users.
-- **A domain another billing account has already verified.** You'll see *Another billing account has already verified this domain.* If you believe it is yours, contact [support](/docs/support/getting-help).
+- **A domain another billing account has already verified.** You'll see *this domain is already verified by another account*. If you believe it is yours, contact [support](/docs/support/getting-help).
+
+Enter an internationalised domain in its `xn--` (punycode) form, for example `xn--mnchen-3ya.de` for `münchen.de`.
 
 Another account having *added* the domain without verifying it doesn't stop you. Whoever verifies first holds it.
 
@@ -62,7 +64,7 @@ Choose **Edit policy** on a verified domain.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Auto-join** | Off | People who sign up with a confirmed address in the domain join this account as members, without an invite. Off, they can only join by your invite. |
+| **Auto-join** | Off | People with a confirmed address in the domain can join this account as members without an invite: the Billing page offers it to them, and trying to create their own billing account joins them instead. Off, they can only join by your invite. |
 | **Include subdomains** | Off | Addresses like `name@eu.acme.com` count too. |
 | **Default workspaces** | None | Workspaces people are granted **read** access to when they auto-join. Up to 20, and only this account's own workspaces - any others are skipped. |
 | **Exempt addresses** | None | Addresses that are not locked to this account and are never auto-joined - contractors who work for other organisations, for instance. One per line, up to 500, each in the domain or one of its subdomains. |
@@ -74,6 +76,7 @@ Some things to know before you turn on auto-join:
 
 - **People must confirm their address first.** Opteryx emails them a link. Until they confirm, they're asked to - they don't join on the strength of a sign-in provider saying their address is verified.
 - **Auto-join never moves anyone.** Someone already in another billing account isn't pulled across. That is step 5, and it is your decision per person.
+- **It isn't instant.** Nobody is added the moment they sign in; they join when they choose to on Billing, or when they try to create an account. Until then they belong to no billing account.
 - **It pauses while the domain is at risk** (see below), and resumes on its own when the record is back.
 
 ## 5. People already in other billing accounts
@@ -114,21 +117,24 @@ Choose **Remove domain** and type the domain name to confirm. The lock lifts at 
 - auto-join stops;
 - nobody already in your account is removed.
 
-To lock the domain again you have to verify it again. The DNS record will be the same one.
+The domain stays in the list, marked **Lapsed**, as a record of who held it and when.
+
+To lock the domain again, publish the record and choose **Check DNS**. The DNS record is the same one. **Its previous policy comes back with it** - auto-join, default workspaces, exempt addresses and contact - so check **Edit policy** straight after.
 
 ## Troubleshooting
 
 | You see | What it means |
 | --- | --- |
 | *… is a public email provider and cannot be claimed by an account* | Public providers can't be claimed. |
-| *Another billing account has already verified this domain.* | Someone else holds it. Contact support if it is yours. |
+| *this domain is already verified by another account* | Someone else holds it. Contact support if it is yours. |
+| *'…' is not a valid domain name* | Check the spelling. Internationalised domains go in their `xn--` form. |
 | *No record found at …* | Wrong name or wrong value. See [step 2](#2-publish-the-dns-record). |
 | *Couldn't look up …* | The lookup failed. Usually propagation; try again in a few minutes. |
 | *verify the domain before configuring what its claim enforces* | Policy can only be set once the domain is verified. |
 | *at most 20 default workspaces* / *at most 500 guest addresses* | The policy limits. |
 | *'…' is not an address in acme.com or a subdomain of it* | Exempt addresses must be in the domain. |
 | *… was being changed by another request at the same time; retry* | Two changes collided. Try again. |
-| An invite you send is refused with *Accounts for … are managed by another organisation* | That person's domain is held by a different billing account. Its administrators must invite them. |
+| An invite you send is refused with *Accounts for … are managed by another organisation* | The address you invited, or one already on that person's Opteryx account, is in a domain another billing account holds. Its administrators must invite them. |
 
 ## Using the API
 
