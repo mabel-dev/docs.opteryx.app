@@ -40,24 +40,32 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
       <td class="ep-doc"><a href="#delete-account">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">List Domains</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code></td>
+      <td><span class="ep-name">List domains</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code></td>
       <td class="ep-doc"><a href="#list-domains">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Claim Domain</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code></td>
-      <td class="ep-doc"><a href="#claim-domain">View</a></td>
+      <td><span class="ep-name">Claim a domain</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code></td>
+      <td class="ep-doc"><a href="#claim-a-domain">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Update Domain Policy</span><span class="ep-verb ep-verb--patch">patch</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
-      <td class="ep-doc"><a href="#update-domain-policy">View</a></td>
+      <td><span class="ep-name">Update a domain&#x27;s policy</span><span class="ep-verb ep-verb--patch">patch</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
+      <td class="ep-doc"><a href="#update-a-domains-policy">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Release Domain</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
-      <td class="ep-doc"><a href="#release-domain">View</a></td>
+      <td><span class="ep-name">Remove a domain</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code></td>
+      <td class="ep-doc"><a href="#remove-a-domain">View</a></td>
     </tr>
     <tr>
-      <td><span class="ep-name">Verify Domain</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>verify</code></td>
-      <td class="ep-doc"><a href="#verify-domain">View</a></td>
+      <td><span class="ep-name">List affected people</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>affected</code></td>
+      <td class="ep-doc"><a href="#list-affected-people">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Move or leave an affected person</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>affected/<wbr>{identity}</code></td>
+      <td class="ep-doc"><a href="#move-or-leave-an-affected-person">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Verify a domain</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>verify</code></td>
+      <td class="ep-doc"><a href="#verify-a-domain">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">Get Idp Policy</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>idp-policy</code></td>
@@ -154,6 +162,18 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
     <tr>
       <td><span class="ep-name">Get Catalog Kinds</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>catalog-kinds</code></td>
       <td class="ep-doc"><a href="#get-catalog-kinds">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Look up an address</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>domains/<wbr>lookup</code></td>
+      <td class="ep-doc"><a href="#look-up-an-address">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Your domain status</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>domains/<wbr>me</code></td>
+      <td class="ep-doc"><a href="#your-domain-status">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Join your organisation</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>domains/<wbr>self-join</code></td>
+      <td class="ep-doc"><a href="#join-your-organisation">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">List notifications</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>notifications</code></td>
@@ -300,9 +320,23 @@ collapsed to a single object.
 
 **Tags:** Accounts
 
-Create a billing account. The caller becomes its first `billing_admin`
-immediately as an active member (not a pending invite) - see
-`new_genesis_member_doc`'s docstring for why.
+Create a billing account. The caller becomes its first `billing_admin`, active at once.
+
+**If an organisation manages your email domain**, you can't create an account of your own:
+
+- If it lets people join without an invite and you have confirmed your address, you are **joined to its account** instead, as a `member`. The response is then **200** with that account, not 201.
+- Otherwise the request is refused, with the codes below. `GET /v1/domains/me` says in advance which applies.
+
+409 `Caller already belongs to a billing account` if you are already in one.
+
+When the lock refuses something, the `detail` is `{"error": <code>, "message": <text>}`. It never names the account that holds the domain.
+
+| Status | `error` | Meaning |
+| --- | --- | --- |
+| 409 | `domain_locked` | The domain is managed by an organisation and you need its invite. Carries `contact` if the organisation set one. |
+| 409 | `conflicting_claims` | Your addresses are in domains managed by more than one organisation. Contact support. |
+| 409 | `email_unusable` | No usable email address on your sign-in. |
+| 504 | `claim_unavailable` | The lock could not be checked just now. Retry. |
 
 ### Request Body
 
@@ -546,13 +580,37 @@ members" state should exist afterward.
   </div>
 </details>
 
-## List Domains
+## List domains
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code>
 
 **Tags:** Domains
 
-List claimed domains and their verification state.
+The domains this billing account has claimed, with their status and policy.
+
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.
+
+Returns `{"domains": [claim, ...], "count": n}`.
+
+A domain claim has:
+
+| Field | Meaning |
+| --- | --- |
+| `domain` | The claimed domain, lowercased. |
+| `status` | `pending` (not verified), `verified`, `at_risk` (the record has gone missing; grace period running) or `revoked` (released, or lapsed). |
+| `verified`, `verified_at`, `claimed_at`, `claimed_by` | When and by whom. |
+| `record_name`, `record_value` | The DNS TXT record to publish: name `opteryx-domain-verification.<domain>`, value fixed for this account and domain. |
+| `auto_join` | New people with a confirmed address in the domain join this account as members. Default `false`. |
+| `default_role` | Always `member`. |
+| `allow_subdomains` | Whether addresses in subdomains are covered too. Default `false`. |
+| `default_workspaces` | Workspaces people who auto-join are granted read access to. |
+| `guest_allowlist` | Addresses exempt from the lock, and never auto-joined. |
+| `contact_hint` | An address shown to people told they need an invite, or `null`. |
+| `last_checked_at`, `check_failures` | The daily DNS re-check. |
+| `at_risk_since`, `grace_ends_at` | Set while `at_risk`: when the record went missing, and when the claim lapses if it stays missing. |
+| `revoked_at`, `revoked_by` | Set when `revoked`. `revoked_by` is `system:domain-reverification` for a claim that lapsed. |
+
+See [Managed email domains](https://docs.opteryx.app/docs/core-concepts/email-domains).
 
 ### Path Parameters
 
@@ -601,18 +659,28 @@ List claimed domains and their verification state.
   </div>
 </details>
 
-## Claim Domain
+## Claim a domain
 
 **Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains</code>
 
 **Tags:** Domains
 
-Claim a domain, returning the TXT record to publish.
+Claim an email domain for this billing account, and get the DNS TXT record that proves you own it.
 
-Idempotent: re-claiming a domain this account already holds returns the
-same token and leaves any existing verification intact, rather than
-resetting it. Claiming a domain another account has *verified* is a 409 -
-an unverified claim elsewhere is not an obstacle, since it proves nothing.
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.
+
+Body: `{"domain": "acme.com"}`. The domain is lowercased; a trailing dot or leading `*.` is dropped.
+
+Returns **201** with the claim, `status: "pending"`. Publish `record_name` / `record_value` as a TXT record, then call **Verify a domain**. A pending claim changes nothing for anyone.
+
+Claiming is idempotent: claiming a domain this account already holds returns the existing claim unchanged, whatever its status.
+
+| Status | `detail` | When |
+| --- | --- | --- |
+| 400 | `'<domain>' is not a valid domain name` | Not a domain. |
+| 400 | `<domain> is a public email provider and cannot be claimed by an account` | Gmail, Outlook, iCloud, Yahoo, Proton and similar. |
+| 409 | `this domain is already verified by another account` | Another billing account holds it. An unverified claim elsewhere does not block you. |
+| 504 | `dependent service unavailable: firestore` | Retry. |
 
 ### Path Parameters
 
@@ -673,27 +741,34 @@ an unverified claim elsewhere is not an obstacle, since it proves nothing.
   </div>
 </details>
 
-## Update Domain Policy
+## Update a domain's policy
 
 **Request:** <span class="ep-verb ep-verb--patch">patch</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code>
 
 **Tags:** Domains
 
-Change a verified claim's policy (domain-locking.md §3.1, §10).
+Set what a verified domain enforces. Every field is optional; send only what you change.
 
-Only a claim that enforces - `verified`, or `at_risk`, which keeps its lock
-through the grace period - can be configured: policy on a claim that
-enforces nothing is a setting that silently does nothing, and it would come
-into force unreviewed the day the claim verified. Anything else is a 409.
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role. The claim must be `verified` or `at_risk`; anything else is 409 `claim_not_verified`.
 
-Every field that actually changes is audited once, as one
-`domain.policy_changed` event carrying `before` and `after` for exactly
-those fields. A PATCH that changes nothing writes nothing and audits
-nothing.
+| Field | Type | Rules |
+| --- | --- | --- |
+| `auto_join` | boolean | People who sign in with a **confirmed** address in the domain may join this account as members (`POST /v1/domains/self-join`, or `POST /v1/accounts`). Paused automatically while the claim is `at_risk`. |
+| `allow_subdomains` | boolean | Cover addresses in subdomains, such as `eu.acme.com`. A more specific claim on a subdomain takes precedence. |
+| `default_role` | string | Only `member`. Promote people individually once they have joined. |
+| `default_workspaces` | array of strings | Workspace names, at most 20. People who auto-join get read access to each. A workspace not billed to this account is skipped at join time. |
+| `guest_allowlist` | array of strings | Exempt addresses, at most 500, each in the domain or a subdomain of it. They are not locked and never auto-joined. Addresses are normalised: lowercased, `+tags` removed. |
+| `contact_hint` | string or null | An email address shown to people told they need an invite. `null` or `""` clears it. |
 
-Nothing reads this policy yet. It is stored and validated now so the
-enforcement that reads it (DOM-6 onwards) lands against data that already
-holds its invariants.
+Returns **200** with the claim. A request that changes nothing writes nothing.
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `invalid_policy` | A field is invalid. The body names the `field` and says why, e.g. `at most 20 default workspaces`. Fields other than `contact_hint` cannot be `null`. |
+| 404 | | `domain has not been claimed` |
+| 409 | `claim_not_verified` | Verify the domain first. |
+| 422 | | Wrong type, or a field that does not exist. |
+| 503 | `contended` | Retry. |
 
 ### Path Parameters
 
@@ -767,21 +842,24 @@ holds its invariants.
   </div>
 </details>
 
-## Release Domain
+## Remove a domain
 
 **Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}</code>
 
 **Tags:** Domains
 
-Release a claimed domain.
+Remove a domain from this billing account. The lock lifts at once: people with an address in it can be added to other billing accounts again, and auto-join stops. Nobody is removed from this account.
 
-Note this can widen who may sign up - a domain that was routing new
-`@customer.com` users into this account stops doing so - which is why it
-is billing_admin-only and audited.
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.
 
-The path is parsed but NOT checked against the public-provider blocklist:
-a domain added to the list after it was claimed must still be releasable
-(domain-locking.md §8.3).
+No body. A verified or at-risk claim is kept as `status: "revoked"`, so its history stays readable; a pending claim is deleted. Removing a claim that is already revoked changes nothing.
+
+Returns **200** `{"domain", "released": true, "revoked": <whether the claim was kept>}`. To lock the domain again, verify it again - the DNS record is the same.
+
+| Status | `detail` |
+| --- | --- |
+| 404 | `domain not found` |
+| 503 | `contended` - retry. |
 
 ### Path Parameters
 
@@ -833,19 +911,196 @@ a domain added to the list after it was claimed must still be releasable
   </div>
 </details>
 
-## Verify Domain
+## List affected people
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>affected</code>
+
+**Tags:** Domains
+
+People who belong to **other** billing accounts and have an address this verified domain covers. Verifying a domain does not move them; this is the list to decide from.
+
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role. The claim must be verified (409 `claim_not_verified` otherwise).
+
+Returns `{"count": n, "users": [...]}`. Each entry has `identity`, `email`, the `account_id` and `account_name` they are in, their `role` and `status` there, `added_at`, and:
+
+| Field | Meaning |
+| --- | --- |
+| `grandfathered` | You have chosen to leave them where they are. |
+| `migratable` | Whether they can be moved to this account now. |
+| `blockers` | Why not: `email_not_confirmed` (the address is not proven theirs), `sole_billing_admin` (their account would be left with no billing admin), `service_account_contact` (they are the contact for a service account there). |
+| `leaves_account_empty`, `account_workspaces` | Moving them would leave their account with nobody in it, and these workspaces with nobody to manage them. |
+
+Exempt addresses (`guest_allowlist`) and service accounts are not listed.
+
+### Path Parameters
+
+- **account_id** `string` [path; required]
+- **domain** `string` [path; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/accounts/{account_id}/domains/{domain}/affected" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/accounts/{account_id}/domains/{domain}/affected</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">account_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="account_id" placeholder="string">
+        <div class="t-pname">domain<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="domain" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Move or leave an affected person
+
+**Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>affected/<wbr>{identity}</code>
+
+**Tags:** Domains
+
+Decide what happens to one person from **List affected people**.
+
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.
+
+Body: `{"action": "migrate"}` or `{"action": "grandfather"}`.
+
+- **`migrate`** moves them: they leave their current billing account and join this one as a `member`, with read access to the domain's default workspaces. Their grants on the old account's workspaces are not touched. Returns `{"identity", "action", "from_account_id", "to_account_id", "workspaces"}`.
+- **`grandfather`** leaves them where they are, and marks them as decided.
+
+| Status | `error` / `detail` | When |
+| --- | --- | --- |
+| 400 | `invalid_role` | `role`, if sent, must be `member`. |
+| 404 | `not an affected user of this claim` | |
+| 409 | `not_migratable` | Carries the `blockers` to resolve first. |
+| 409 | `already a member of this account` | |
+| 409 | `their membership changed while this was being decided; reload and try again` | |
+| 503 | `contended` | Retry. |
+
+### Path Parameters
+
+- **account_id** `string` [path; required]
+- **domain** `string` [path; required]
+- **identity** `string` [path; required]
+
+### Request Body
+
+- **Content-Type:** `application/json`
+  Schema: `AffectedAction`
+  - **action** `string` [required]
+    Allowed values: `grandfather`, `migrate`
+  - **role** `string` [optional]
+    Default: `member`
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="POST" data-base="https://control.opteryx.app" data-path="/v1/accounts/{account_id}/domains/{domain}/affected/{identity}" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--post">post</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/accounts/{account_id}/domains/{domain}/affected/{identity}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">account_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="account_id" placeholder="string">
+        <div class="t-pname">domain<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="domain" placeholder="string">
+        <div class="t-pname">identity<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="identity" placeholder="string">
+      </div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Request body <span class="t-opt">application/json · AffectedAction</span></div>
+      <textarea class="t-body" spellcheck="false">{
+  "action": "",
+  "role": "member"
+}</textarea>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Verify a domain
 
 **Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>domains/<wbr>{domain}/<wbr>verify</code>
 
 **Tags:** Domains
 
-Check DNS for the expected TXT record and mark the domain verified.
+Look up the domain's TXT record and, if it matches, verify the claim. From then on, people with an address in the domain can only be added to this billing account.
 
-A DNS failure and a missing record are reported differently on purpose:
-"we could not resolve this" is an operator's cue to wait and retry, while
-"we resolved it and the record is not there" is a cue to go and publish
-it. Collapsing both into one message is how domain verification gets a
-reputation for being flaky.
+Requires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.
+
+No body. The lookup is of `opteryx-domain-verification.<domain>`, and any one TXT string there must equal `record_value` exactly. Other records at that name are ignored.
+
+Returns **200** with the claim. On a first verification it also carries `affected_users`: `{"count": n, "sample": [{"identity", "email"}, ...]}` (at most five), the people with an address in the domain who already belong to other billing accounts - see **List affected people**. Verifying a claim that is already verified returns it unchanged, with no lookup.
+
+On an `at_risk` claim this is how you recover it: if the record is back, the claim returns to `verified`, its grace period ends, and auto-join resumes. A `revoked` claim can be verified again from scratch.
+
+A lookup that failed and a record that is missing are different errors, on purpose: the first means wait and retry, the second means go and publish the record. Both carry `record_name` and `record_value`.
+
+| Status | `error` | When |
+| --- | --- | --- |
+| 400 | `dns_lookup_failed` | The lookup itself failed. If you have just published the record, DNS may not have propagated yet. |
+| 400 | `record_not_found` | The lookup worked, but no TXT string matched. `records_found` says how many TXT strings were there. |
+| 404 | | `domain has not been claimed` |
+| 409 | | `this domain is already verified by another account` |
+| 503 | `contended` | Another request was changing this domain at the same moment. Retry. |
+| 504 | | Retry. |
 
 ### Path Parameters
 
@@ -1474,13 +1729,11 @@ separate sweep job, per api-v2.md.
 
 **Tags:** Members
 
-Invite a new member. Only existing billing_admins of this account may invite.
+Invite someone to this billing account. Billing admins only.
 
-409 if the invitee already has an active/pending membership on another
-account (checked via the collection-group `find_existing_membership`
-query). Re-inviting an identity that's still `pending` *on this same
-account* resets the 7-day clock instead of erroring - a fresh
-`new_member_doc` is written over the existing pending doc.
+409 if they already belong to, or have a pending invite on, another billing account. Re-inviting someone still pending on this account restarts their 7-day window.
+
+**If the invitee's email domain is managed by another organisation**, they can only be added to that organisation's billing account, and the invite is refused with 409 `domain_locked` - no email is sent. Their organisation's administrators must invite them. The refusal never names that organisation. `GET /v1/domains/lookup` checks an address before inviting.
 
 ### Path Parameters
 
@@ -1685,13 +1938,9 @@ always be able to leave their own account).
 
 **Tags:** Members
 
-Invitee (authenticated as `{identity}`) flips `pending` -> `active`.
+Accept your pending invite to this billing account.
 
-Stamps `added_at`/`min_age_ms`/`eligible_at` at acceptance time -
-`min_age_ms` is read fresh from the account doc *now*, not from
-whatever was on the invite, per api-v2.md's "snapshot at accept time"
-behavior. 410 if the invite has expired; 404 if there's no pending
-invite for this identity on this account.
+**If your email domain is managed by a different organisation**, accepting is refused with 409 `domain_locked`: your addresses tie you to that organisation's billing account.
 
 ### Path Parameters
 
@@ -2482,6 +2731,201 @@ a capability that flips does so on a deploy, not mid-session.
   <summary class="api-tryit__bar">
     <span class="t-verb t-verb--get">get</span>
     <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/catalog-kinds</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Look up an address
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>domains/<wbr>lookup</code>
+
+**Tags:** Domains
+
+Whether an email address is in a domain an organisation manages - for sign-up and invite forms to say so before a request is refused.
+
+Query: `email` (at most 254 characters). Returns booleans only, never the holding account:
+
+| Field | Meaning |
+| --- | --- |
+| `locked` | The address can only be added to the organisation's billing account. |
+| `auto_join` | Its holder would let the person join without an invite right now. |
+| `same_account` | The organisation's billing account is your own. |
+
+An exempt address is reported as not locked.
+
+| Status | `detail` |
+| --- | --- |
+| 400 | `not an email address` |
+| 429 | `too many lookups; try again shortly` - 30 a minute per caller, with `Retry-After`. |
+| 504 | `claim_unavailable` - retry. |
+
+### Query Parameters
+
+- **email** `string` [query; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/domains/lookup" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/domains/lookup</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Query parameters</div>
+      <div class="t-params">
+        <div class="t-pname">email<span>string · required</span></div>
+        <input type="text" class="t-query" data-name="email" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Your domain status
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>domains/<wbr>me</code>
+
+**Tags:** Domains
+
+Where the caller stands with their email domain, so an app can say it before anything is refused. About the caller's own addresses only; it never names the account that holds the domain.
+
+Returns `{"state", "domain", "email", "contact", "member", "same_account"}`:
+
+| `state` | Meaning |
+| --- | --- |
+| `unmanaged` | No organisation manages your domain, or your address is exempt. |
+| `joinable` | You can join now: `POST /v1/domains/self-join`. |
+| `confirm_email` | You could join once `email` - one of your own unconfirmed addresses in the domain - is confirmed. |
+| `invite_only` | Managed, but you need an invite (auto-join is off, or paused while the claim is at risk). |
+| `conflicting_claims` | Your addresses are in domains managed by more than one organisation. |
+| `email_unusable` | No usable email address on record. |
+
+`domain` is the managed domain; `contact` the address the organisation gave for questions, if any; `member` whether you already belong to a billing account; `same_account` whether that is the one managing your domain.
+
+504 `claim_unavailable` if it could not be checked just now.
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/domains/me" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/domains/me</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Join your organisation
+
+**Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>domains/<wbr>self-join</code>
+
+**Tags:** Domains
+
+Join the billing account that manages your email domain, if it allows people to join without an invite. Acts on the caller's own token; no body.
+
+You can join when the domain's claim is verified (not at risk), the organisation has turned on `auto_join`, you have **confirmed** an address in the domain, and you don't already belong to a billing account. You join as a `member`, with read access to the domain's default workspaces.
+
+| Status | Body | When |
+| --- | --- | --- |
+| 200 | `{"account_id", "role", "workspaces"}` | Joined. |
+| 204 | | No organisation manages your domain, or your address is exempt. |
+| 403 | `email_not_confirmed` | Confirm your address first (register.opteryx `POST /v1/confirm-email/me`). |
+| 409 | `domain_locked` | Managed, but the organisation adds people by invite only. |
+| 409 | `already has an active or pending membership on a billing account` | Self-join never moves anyone. |
+
+When the lock refuses something, the `detail` is `{"error": <code>, "message": <text>}`. It never names the account that holds the domain.
+
+| Status | `error` | Meaning |
+| --- | --- | --- |
+| 409 | `domain_locked` | The domain is managed by an organisation and you need its invite. Carries `contact` if the organisation set one. |
+| 409 | `conflicting_claims` | Your addresses are in domains managed by more than one organisation. Contact support. |
+| 409 | `email_unusable` | No usable email address on your sign-in. |
+| 504 | `claim_unavailable` | The lock could not be checked just now. Retry. |
+
+`GET /v1/domains/me` says in advance which of these applies.
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="POST" data-base="https://control.opteryx.app" data-path="/v1/domains/self-join" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--post">post</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/domains/self-join</span>
     <span class="t-open"></span>
   </summary>
   <div class="api-tryit__body">

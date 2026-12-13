@@ -4,6 +4,8 @@ A billing account is who pays. Every workspace is registered to exactly one, and
 
 A billing account is a separate thing from a workspace, and membership of one grants no access to data. Being a member of the billing account that pays for a workspace does not let you query anything in that workspace; that needs a grant, covered in [Security & Permissions](/docs/core-concepts/access-and-permissions).
 
+An organisation can also tie its email domain to its billing account, so that people signing in with a work address belong there and can't be added to anyone else's. See [Managed email domains](/docs/core-concepts/email-domains).
+
 ## Roles and capabilities
 
 | Action | member | billing admin |
