@@ -9,7 +9,7 @@ export default function FeaturedGrid({ cards }: { cards: Card[] }){
       </div>
       <div className="max-w-7xl mx-auto px-4 mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
         {cards.map(c => (
-          <a key={c.title} href={c.href} className="card card-snow block p-6 hover:shadow-lg focus:outline-none" tabIndex={0}>
+          <a key={c.title} href={c.href} className="card card-snow block p-6 hover:shadow-lg focus:outline-hidden" tabIndex={0}>
             <div className="flex items-start gap-4">
               {c.icon && <img src={c.icon} alt="" className="w-12 h-12 flex-none" />}
               <div>

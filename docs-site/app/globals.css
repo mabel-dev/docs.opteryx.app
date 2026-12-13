@@ -1,3 +1,17 @@
+@import "tailwindcss" source(none);
+
+/* Tailwind 4 is configured in CSS. Scan only the source that uses utilities. */
+@source "./";
+
+@theme {
+    --color-opteryx-teal: #07797c;
+    --color-opteryx-orange: #fe7701;
+    --color-opteryx-navy: #1f2e61;
+    --font-display: "Space Grotesk", ui-sans-serif, system-ui;
+    --font-body: "IBM Plex Sans", ui-sans-serif, system-ui;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular;
+}
+
 /* ===========================================================================
    Opteryx Docs — global styles
    Tokens from the Opteryx Design System (colors_and_type.css)
@@ -62,10 +76,11 @@
     font-display: swap;
 }
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
+/* Tailwind 4 puts utilities in a cascade layer, and unlayered CSS beats any layered
+   rule whatever its specificity. The hand-written styles below sit in the
+   components layer so utility classes still override them, as they did in v3. */
+@layer components {
 /* --- Design tokens ------------------------------------------------- */
 :root {
     /* Brand palette */
@@ -5738,4 +5753,5 @@ kbd {
         right: 16px;
         width: auto;
     }
+}
 }
