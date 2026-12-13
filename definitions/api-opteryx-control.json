@@ -261,7 +261,7 @@
           "Members"
         ],
         "summary": "Invite Member",
-        "description": "Invite someone to this billing account. Billing admins only.\n\n409 if they already belong to, or have a pending invite on, another billing account. Re-inviting someone still pending on this account restarts their 7-day window.\n\n**If the invitee's email domain is managed by another organisation**, they can only be added to that organisation's billing account, and the invite is refused with 409 `domain_locked` - no email is sent. Their organisation's administrators must invite them. The refusal never names that organisation. `GET /v1/domains/lookup` checks an address before inviting.",
+        "description": "Invite someone to this billing account. Billing admins only.\n\n409 if they already belong to, or have a pending invite on, another billing account. Re-inviting someone still pending on this account restarts their 7-day window.\n\nThe invitee is emailed, and notified in Studio (an `action` notification opening Billing, which expires with the invite and is dismissed when it is accepted, declined or withdrawn). They see it with `GET /v1/invitations/me`.\n\n**If the invitee's email domain is managed by another organisation**, they can only be added to that organisation's billing account, and the invite is refused with 409 `domain_locked` - no email is sent. Their organisation's administrators must invite them. The refusal never names that organisation. `GET /v1/domains/lookup` checks an address before inviting.",
         "operationId": "invite_member_v1_accounts__account_id__members_post",
         "parameters": [
           {
@@ -403,6 +403,45 @@
                   "type": "object",
                   "additionalProperties": true,
                   "title": "Response Accept Invite V1 Accounts  Account Id  Members  Identity  Accept Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/invitations/me": {
+      "get": {
+        "tags": [
+          "Members"
+        ],
+        "summary": "Your pending invite",
+        "description": "Your pending invite to a billing account, if you have one. Always **200**.\n\n`{\"invitation\": null}` when there is none. Otherwise:\n\n| Field | |\n|---|---|\n| `identity` | You - the `{identity}` in the accept and decline paths. |\n| `account_id`, `account_name` | The billing account inviting you. |\n| `role` | `member` or `billing_admin`. |\n| `invited_by` | Who sent it. |\n| `expires_at`, `expired` | Invites last 7 days. An expired invite still counts as your membership until you decline it. |\n| `blocked` | `null`, or why accepting would be refused - `{\"error\": \"domain_locked\", \"message\", \"contact\"}` when your email domain is managed by a different organisation. Decline it instead. |\n\nAccept with `POST /v1/accounts/{account_id}/members/{your identity}/accept`; decline with `DELETE /v1/accounts/{account_id}/members/{your identity}`. While an invite is pending you can't create a billing account or join your organisation's.",
+        "operationId": "my_invitation_v1_invitations_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response My Invitation V1 Invitations Me Get"
                 }
               }
             }
@@ -2138,7 +2177,7 @@
           "Domains"
         ],
         "summary": "Claim a domain",
-        "description": "Claim an email domain for this billing account, and get the DNS TXT record that proves you own it.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nBody: `{\"domain\": \"acme.com\"}`. The domain is lowercased; a trailing dot or leading `*.` is dropped.\n\nReturns **201** with the claim, `status: \"pending\"`. Publish `record_name` / `record_value` as a TXT record, then call **Verify a domain**. A pending claim changes nothing for anyone.\n\nClaiming is idempotent: claiming a domain this account already holds returns the existing claim unchanged, whatever its status.\n\n| Status | `detail` | When |\n| --- | --- | --- |\n| 400 | `'<domain>' is not a valid domain name` | Not a domain. |\n| 400 | `<domain> is a public email provider and cannot be claimed by an account` | Gmail, Outlook, iCloud, Yahoo, Proton and similar. |\n| 409 | `this domain is already verified by another account` | Another billing account holds it. An unverified claim elsewhere does not block you. |\n| 504 | `dependent service unavailable: firestore` | Retry. |",
+        "description": "Claim an email domain for this billing account, and get the DNS TXT record that proves you own it.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nBody: `{\"domain\": \"acme.com\"}`. The domain is lowercased; a trailing dot or leading `*.` is dropped.\n\nReturns **201** with the claim, `status: \"pending\"`. Publish `record_name` / `record_value` as a TXT record, then call **Verify a domain**. A pending claim changes nothing for anyone.\n\nClaiming is idempotent: claiming a domain this account already holds returns the existing claim unchanged, whatever its status.\n\n| Status | `detail` | When |\n| --- | --- | --- |\n| 400 | `'<domain>' is not a valid domain name` | Not a domain. |\n| 400 | `<domain> is a public email provider and cannot be claimed by an account` | Gmail, Outlook, iCloud, Yahoo, Proton and similar. |\n| 409 | `domain_held_by_another_account` | Another billing account holds it. An unverified claim elsewhere does not block you. |\n| 504 | `dependent service unavailable: firestore` | Retry. |",
         "operationId": "claim_domain_v1_accounts__account_id__domains_post",
         "parameters": [
           {
@@ -2198,7 +2237,7 @@
           "Domains"
         ],
         "summary": "Verify a domain",
-        "description": "Look up the domain's TXT record and, if it matches, verify the claim. From then on, people with an address in the domain can only be added to this billing account.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nNo body. The lookup is of `opteryx-domain-verification.<domain>`, and any one TXT string there must equal `record_value` exactly. Other records at that name are ignored.\n\nReturns **200** with the claim. On a first verification it also carries `affected_users`: `{\"count\": n, \"sample\": [{\"identity\", \"email\"}, ...]}` (at most five), the people with an address in the domain who already belong to other billing accounts - see **List affected people**. Verifying a claim that is already verified returns it unchanged, with no lookup.\n\nOn an `at_risk` claim this is how you recover it: if the record is back, the claim returns to `verified`, its grace period ends, and auto-join resumes. A `revoked` claim can be verified again from scratch.\n\nA lookup that failed and a record that is missing are different errors, on purpose: the first means wait and retry, the second means go and publish the record. Both carry `record_name` and `record_value`.\n\n| Status | `error` | When |\n| --- | --- | --- |\n| 400 | `dns_lookup_failed` | The lookup itself failed. If you have just published the record, DNS may not have propagated yet. |\n| 400 | `record_not_found` | The lookup worked, but no TXT record matched - including when there is no record at the name at all. `records_found` says how many TXT records were there. |\n| 404 | | `domain has not been claimed` |\n| 409 | | `this domain is already verified by another account` |\n| 503 | `contended` | Another request was changing this domain at the same moment. Retry. |\n| 504 | | Retry. |",
+        "description": "Look up the domain's TXT record and, if it matches, verify the claim. From then on, people with an address in the domain can only be added to this billing account.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nNo body. The lookup is of `opteryx-domain-verification.<domain>`, and any one TXT string there must equal `record_value` exactly. Other records at that name are ignored.\n\nReturns **200** with the claim. On a first verification it also carries `affected_users`: `{\"count\": n, \"sample\": [{\"identity\", \"email\"}, ...]}` (at most five), the people with an address in the domain who already belong to other billing accounts - see **List affected people**. Verifying a claim that is already verified returns it unchanged, with no lookup.\n\nOn an `at_risk` claim this is how you recover it: if the record is back, the claim returns to `verified`, its grace period ends, and auto-join resumes. A `revoked` claim can be verified again from scratch.\n\nA lookup that failed and a record that is missing are different errors, on purpose: the first means wait and retry, the second means go and publish the record. Both carry `record_name` and `record_value`.\n\n| Status | `error` | When |\n| --- | --- | --- |\n| 400 | `dns_lookup_failed` | The lookup itself failed. If you have just published the record, DNS may not have propagated yet. |\n| 400 | `record_not_found` | The lookup worked, but no TXT record matched - including when there is no record at the name at all. `records_found` says how many TXT records were there. |\n| 404 | | `domain has not been claimed` |\n| 409 | `domain_held_by_another_account` | Another account verified it first. |\n| 503 | `contended` | Another request was changing this domain at the same moment. Retry. |\n| 504 | | Retry. |",
         "operationId": "verify_domain_v1_accounts__account_id__domains__domain__verify_post",
         "parameters": [
           {
@@ -2324,7 +2363,7 @@
           "Domains"
         ],
         "summary": "Remove a domain",
-        "description": "Remove a domain from this billing account. The lock lifts at once: people with an address in it can be added to other billing accounts again, and auto-join stops. Nobody is removed from this account.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nNo body. A verified or at-risk claim is kept as `status: \"revoked\"`, so its history stays readable; a pending claim is deleted. Removing a claim that is already revoked changes nothing.\n\nReturns **200** `{\"domain\", \"released\": true, \"revoked\": <whether the claim was kept>}`. To lock the domain again, verify it again - the DNS record is the same, and **the claim's previous policy (including `auto_join`) comes back with it**.\n\n| Status | `detail` |\n| --- | --- |\n| 404 | `domain not found` |\n| 503 | `contended` - retry. |",
+        "description": "Remove a domain from this billing account. The lock lifts at once: people with an address in it can be added to other billing accounts again, and auto-join stops. Nobody is removed from this account.\n\nRequires a **billing admin** of the account. Anyone else gets 404 `account not found` if they are not an active member, or 403 if they are a member without the role.\n\nNo body. A verified or at-risk claim is kept as `status: \"revoked\"` (shown as *Lapsed*), so its history stays readable; a pending claim is deleted. Removing a claim that is already revoked changes nothing - unless you pass **`?clear=true`**, which deletes it from the list.\n\nReturns **200** `{\"domain\", \"released\": true, \"revoked\": <whether the claim is still kept>}`. To lock the domain again, verify it again - the DNS record is the same. A revoked claim verified again **brings its previous policy back (including `auto_join`)**; a cleared one starts fresh.\n\n| Status | `detail` |\n| --- | --- |\n| 404 | `domain not found` |\n| 503 | `contended` - retry. |",
         "operationId": "release_domain_v1_accounts__account_id__domains__domain__delete",
         "parameters": [
           {
@@ -2344,6 +2383,18 @@
               "type": "string",
               "title": "Domain"
             }
+          },
+          {
+            "name": "clear",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Clear a lapsed (revoked) domain from the list.",
+              "default": false,
+              "title": "Clear"
+            },
+            "description": "Clear a lapsed (revoked) domain from the list."
           }
         ],
         "responses": {

@@ -25,6 +25,15 @@ An organisation can also tie its email domain to its billing account, so that pe
 
 The one thing a member can do that looks administrative is **attach a payment method**. That is deliberate: an account with no card can't be charged, so nothing on it can run, and anyone blocked by that should be able to unblock it without waiting for an admin. Adding a card cannot remove one that is already there.
 
+## Invites
+
+A billing admin invites someone from **Members** on the Billing page, by their Opteryx username and email address. The person gets an email, and a notification in Studio if they have signed in before. Both open Billing, where the invite waits with **Accept invite** and **Decline**.
+
+- An invite lasts **7 days**. Inviting the same person again restarts the clock.
+- You can belong to **one billing account** at a time, and a pending invite counts as one: while it waits, you can't create an account or accept another invite. An expired invite still counts until you clear it from Billing.
+- Until they accept, the person shows as pending under **Members**, and an admin can withdraw the invite by removing them.
+- If the person's email domain is [managed by another organisation](/docs/core-concepts/email-domains), the invite is refused.
+
 ## Two-person rules
 
 Deleting a workspace is guarded in two steps that cannot be taken by the same person:

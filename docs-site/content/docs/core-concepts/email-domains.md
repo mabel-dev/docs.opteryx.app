@@ -51,7 +51,7 @@ With auto-join off, the domain is still locked: people in it are told to ask you
 | **Not verified** | Claimed, but the DNS record hasn't been found yet. Nothing changes for anyone. | | |
 | **Verified** | The DNS record was found. Opteryx checks it again every day. | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> if on |
 | **At risk** | The daily check couldn't find the record. A grace period has started. | <img src="/images/square-check.svg" alt="Yes" class="table-check" /> | Paused |
-| **Lapsed** | The record stayed missing for the whole grace period, or an administrator removed the domain. The entry stays in the list as a record of who held it and when. | | |
+| **Lapsed** | The record stayed missing for the whole grace period, or an administrator removed the domain. The entry stays in the list as a record of who held it and when, until an administrator removes it. | | |
 
 Removing a domain that was never verified deletes it outright.
 

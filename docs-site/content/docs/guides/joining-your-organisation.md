@@ -59,9 +59,17 @@ Titled *More than one organisation*:
 
 You have signed in with addresses from two organisations that both manage their domain on Opteryx - a work address from each of two employers, for example. Opteryx can't choose between them. Contact [support](/docs/support/getting-help).
 
-## If you're already in another billing account
+## If you have an invite waiting
 
-If you have a **pending invite** to another billing account, joining your organisation is refused until you accept or decline it - the Billing page may still offer **Join your organisation**, and say *already has an active or pending membership on a billing account* when you choose it.
+A pending invite counts as your billing account until you deal with it, so Billing shows it first, ahead of anything about your organisation:
+
+- **An invite you can accept** shows **Accept invite** and **Decline**.
+- **An invite from a different organisation** can't be accepted while your organisation manages your domain. Billing says so and offers **Decline invite**; once it's gone, Billing shows the panel for joining your organisation.
+- **An expired invite** still holds your place until you clear it. Choose **Clear invite**, then ask for a new one if you still want it.
+
+The invite email's link, and the notification Studio shows you, both open Billing.
+
+## If you're already in another billing account
 
 If you already belong to one, nothing happens automatically. You stay where you are. Your organisation's billing admins can see that you're in another account, and can move you to theirs; when they do, you leave the old account and join theirs as a member. Your access to workspaces in the old account is left to that account's admins.
 

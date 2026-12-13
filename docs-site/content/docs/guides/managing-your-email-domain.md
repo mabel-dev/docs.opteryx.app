@@ -16,7 +16,7 @@ The domain appears as **Not verified**, with a DNS record to publish. Nothing ch
 You can't add:
 
 - **A public email provider** such as `gmail.com`, `outlook.com`, `icloud.com` or `proton.me`. Nobody owns those on behalf of their users.
-- **A domain another billing account has already verified.** You'll see *this domain is already verified by another account*. If you believe it is yours, contact [support](/docs/support/getting-help).
+- **A domain another billing account has already verified.** You'll see *Another billing account has already verified this domain.* If you believe it is yours, contact [support](/docs/support/getting-help).
 
 Enter an internationalised domain in its `xn--` (punycode) form, for example `xn--mnchen-3ya.de` for `münchen.de`.
 
@@ -117,16 +117,18 @@ Choose **Remove domain** and type the domain name to confirm. The lock lifts at 
 - auto-join stops;
 - nobody already in your account is removed.
 
-The domain stays in the list, marked **Lapsed**, as a record of who held it and when.
+The domain stays in the list, marked **Lapsed**, as a record of who held it and when. A domain whose record went missing for the whole grace period ends up the same way.
 
-To lock the domain again, publish the record and choose **Check DNS**. The DNS record is the same one. **Its previous policy comes back with it** - auto-join, default workspaces, exempt addresses and contact - so check **Edit policy** straight after.
+To lock a lapsed domain again, publish the record and choose **Check DNS**. The DNS record is the same one. **Its previous policy comes back with it** - auto-join, default workspaces, exempt addresses and contact - so check **Edit policy** straight after.
+
+To take a lapsed domain out of the list, choose **Remove domain** on it. Its policy goes with it: if you add the domain again later, you set it up from scratch (the DNS record is still the same).
 
 ## Troubleshooting
 
 | You see | What it means |
 | --- | --- |
 | *… is a public email provider and cannot be claimed by an account* | Public providers can't be claimed. |
-| *this domain is already verified by another account* | Someone else holds it. Contact support if it is yours. |
+| *Another billing account has already verified this domain.* | Someone else holds it. Contact support if it is yours. |
 | *'…' is not a valid domain name* | Check the spelling. Internationalised domains go in their `xn--` form. |
 | *No record found at …* | Wrong name or wrong value. See [step 2](#2-publish-the-dns-record). |
 | *Couldn't look up …* | The lookup failed. Usually propagation; try again in a few minutes. |
