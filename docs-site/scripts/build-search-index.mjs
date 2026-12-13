@@ -55,7 +55,9 @@ function stripTags(html) {
     html
       // Block-level tags become spaces so `<li>a</li><li>b</li>` doesn't read
       // as "ab" — otherwise adjacent list items merge into nonsense tokens.
-      .replace(/<\/(p|div|li|h[1-6]|tr|pre|blockquote|section|article)>/gi, ' ')
+      // Don't rely on the renderer leaving a newline between blocks: marked 18
+      // writes `</summary><p>` with nothing between.
+      .replace(/<\/(p|div|li|ul|ol|dl|dt|dd|h[1-6]|tr|td|th|table|thead|tbody|pre|blockquote|section|article|summary|details|figure|figcaption|header|footer|aside|nav|main)>/gi, ' ')
       .replace(/<br\s*\/?>/gi, ' ')
       .replace(/<[^>]+>/g, '')
   ).replace(/\s+/g, ' ').trim()
