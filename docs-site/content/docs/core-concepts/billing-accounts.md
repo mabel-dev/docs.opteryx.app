@@ -23,7 +23,7 @@ An organisation can also tie its email domain to its billing account, so that pe
 
 **member** is the ordinary state: your usage is charged here, and you can see what it is costing. That is the whole of it. A member cannot change what the account says on an invoice, cannot change who else is on it, and cannot create or delete anything. If you are a member and you need something on this list changed, a billing admin has to do it.
 
-The one thing a member can do that looks administrative is **attach a payment method**. That is deliberate: an account with no card can't be charged, so nothing on it can run, and anyone blocked by that should be able to unblock it without waiting for an admin. Adding a card cannot remove one that is already there.
+The one thing a member can do that looks administrative is **attach a payment method**. That is deliberate: an account with no card can't be charged, so its usage stops when it reaches the free allowance instead of going past it (see [Cost Model](/docs/core-concepts/cost-model)), and anyone blocked by that should be able to unblock it without waiting for an admin. Adding a card cannot remove one that is already there.
 
 ## Invites
 
@@ -46,6 +46,8 @@ Whoever removed the guard cannot be the one who uses the opening. This is enforc
 ## New accounts
 
 A newly created billing admin cannot create workspaces for the first 24 hours. The account carries a `billing_eligible_at` timestamp and workspace creation is refused until it passes. This is an anti-abuse measure, not a permission error - the rejection is expected, and the web UI says so up front rather than letting you discover it at the point of failure.
+
+There is one exception. During those 24 hours a new account can create a single workspace from a product template, such as Optyk's, provided it is the account's only workspace, you are its only member, and it uses Opteryx storage. Nobody else can be granted access to that workspace until the 24 hours are up. Every other workspace still waits.
 
 ## Closing an account
 
