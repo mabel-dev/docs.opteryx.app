@@ -1027,6 +1027,9 @@
             "Time travel queries": "reference/sql/advanced/adv-time-travel.md"
           },
           {
+            "Array lambdas": "reference/sql/advanced/adv-array-lambdas.md"
+          },
+          {
             "Working with arrays": "reference/sql/advanced/adv-working-with-lists.md"
           },
           {

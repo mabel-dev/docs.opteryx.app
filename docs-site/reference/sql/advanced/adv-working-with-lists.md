@@ -131,6 +131,28 @@ Opteryx has no way to take a sub-range of an array. Range subscripts (`array[0:2
 `array[1:]`) are a parse error, and there is no `SLICE` or `ARRAY_SLICE` function. Take
 individual elements by index, or `UNNEST` the array to rows and filter there.
 
+## Array Lambdas
+
+`TRANSFORM`, `FILTER`, `ANY_MATCH` and `ALL_MATCH` evaluate an expression - a `LAMBDA` - for
+every element of an array, to map it, keep some of it, or test it:
+
+```sql
+SELECT TRANSFORM(SPLIT('Venus,Earth,Mars', ','), LAMBDA x : UPPER(x));
+-- ['VENUS', 'EARTH', 'MARS']
+
+SELECT FILTER(SPLIT('Venus,,Earth,,Mars', ','), LAMBDA x : x <> '');
+-- ['Venus', 'Earth', 'Mars']
+
+SELECT name
+  FROM $planets
+ WHERE ANY_MATCH(SPLIT(name, 'r'), LAMBDA part : LENGTH(part) = 1);
+-- Mercury, Mars, Saturn, Uranus
+```
+
+Where `= ANY` and `@>` test elements against a value, a lambda tests them against any
+condition, and can read the row's other columns. See [Array Lambdas](/docs/reference/sql/advanced/array-lambdas)
+for the full description, NULL handling and limits.
+
 ## IN Operator
 
 Test membership in a static list:
