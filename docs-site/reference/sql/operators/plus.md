@@ -27,12 +27,12 @@ Returns the sum of two numeric or interval-compatible operands.
 
 ## Parameters
 
-- **`<left>`** — The value to add to. A DATE or TIMESTAMP is accepted only with an INTERVAL on the other side - two dates cannot be added. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp).
-- **`<right>`** — The value to add. Mixing numeric types widens the result: INTEGER with FLOAT gives FLOAT, INTEGER with DECIMAL gives DECIMAL. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp).
+- **`<left>`** — The value to add to. A DATE or TIMESTAMP is accepted only with an INTERVAL on the other side - two dates cannot be added. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp).
+- **`<right>`** — The value to add. Mixing numeric types widens the result: INTEGER with FLOAT gives FLOAT, INTEGER with DECIMAL gives DECIMAL. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp).
 
 ## Returns
 
-[`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp)
+[`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp)
 
 ## Examples
 
@@ -57,6 +57,7 @@ SELECT CAST('2026-01-01' AS DATE) + INTERVAL '1' MONTH;
 ## Signatures
 
 - `date + interval` → timestamp
+- `date + time` → timestamp
 - `decimal + decimal` → decimal
 - `decimal + float` → float
 - `decimal + integer` → decimal
@@ -68,7 +69,10 @@ SELECT CAST('2026-01-01' AS DATE) + INTERVAL '1' MONTH;
 - `integer + integer` → integer
 - `interval + date` → timestamp
 - `interval + interval` → interval
+- `interval + time` → time
 - `interval + timestamp` → timestamp
+- `time + date` → timestamp
+- `time + interval` → time
 - `timestamp + interval` → timestamp
 
 ## Notes

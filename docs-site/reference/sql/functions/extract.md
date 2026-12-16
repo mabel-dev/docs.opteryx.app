@@ -1,6 +1,6 @@
 ---
 title: EXTRACT — Opteryx Function
-description: Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused.
+description: Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused. From a TIME: hour, minute, second, millisecond and microsecond.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Extracts a named part from a date or timestamp. The supported parts
 
 # EXTRACT
 
-Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused.
+Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused. From a TIME: hour, minute, second, millisecond and microsecond.
 
 **Category:** Date & Time Functions
 
@@ -27,6 +27,8 @@ EXTRACT(part FROM date)
     Date or time part to extract: `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` or `epoch`. Must be a constant expression.
 - **date** `temporal`
     Date or timestamp value to evaluate.
+- **time** `time`
+    Input value of type `time`.
 
 ## Returns
 

@@ -489,6 +489,15 @@
               "Array": {
                 "items": [
                   {
+                    "ALL_MATCH": "reference/sql/functions/all_match.md"
+                  },
+                  {
+                    "ANY_MATCH": "reference/sql/functions/any_match.md"
+                  },
+                  {
+                    "FILTER": "reference/sql/functions/filter.md"
+                  },
+                  {
                     "GREATEST": "reference/sql/functions/greatest.md"
                   },
                   {
@@ -496,6 +505,9 @@
                   },
                   {
                     "SORT": "reference/sql/functions/sort.md"
+                  },
+                  {
+                    "TRANSFORM": "reference/sql/functions/transform.md"
                   }
                 ]
               }

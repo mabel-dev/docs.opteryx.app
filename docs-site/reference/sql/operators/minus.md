@@ -28,12 +28,12 @@ Returns the difference between two numeric, date, timestamp, or interval-compati
 
 ## Parameters
 
-- **`<left>`** — The value to subtract from. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp).
-- **`<right>`** — The value to subtract. Subtracting one TIMESTAMP from another gives an INTERVAL; subtracting an INTERVAL from a timestamp gives a timestamp. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp).
+- **`<left>`** — The value to subtract from. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp).
+- **`<right>`** — The value to subtract. Subtracting one TIMESTAMP from another gives an INTERVAL; subtracting an INTERVAL from a timestamp gives a timestamp. Accepts [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp).
 
 ## Returns
 
-[`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`timestamp`](../types/timestamp)
+[`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`interval`](../types/interval), [`time`](../types/time), [`timestamp`](../types/timestamp)
 
 ## Examples
 
@@ -78,6 +78,8 @@ SELECT CAST('2026-03-01' AS TIMESTAMP) + -INTERVAL '1' DAY;
 - `integer - float` → float
 - `integer - integer` → integer
 - `interval - interval` → interval
+- `time - interval` → time
+- `time - time` → interval
 - `timestamp - date` → interval
 - `timestamp - interval` → timestamp
 - `timestamp - timestamp` → interval

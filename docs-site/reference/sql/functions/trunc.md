@@ -40,6 +40,7 @@ TRUNC(value, unit)
 
 **FLOAT** — Returns the computed result as `FLOAT`.
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
+**TIME[US]** — Returns the computed result as `TIME[US]`.
 
 ## Examples
 

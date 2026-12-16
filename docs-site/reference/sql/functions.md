@@ -15,9 +15,13 @@ The following functions are supported by Opteryx.  Click a name for details.
 
 ## Array Functions
 
+- [ALL_MATCH](functions/all_match) — True if a lambda is true for every element of an array.
+- [ANY_MATCH](functions/any_match) — True if a lambda is true for any element of an array.
+- [FILTER](functions/filter) — Keep the elements of an array for which a lambda is true.
 - [GREATEST](functions/greatest) — Return maximum element of an array.
 - [LEAST](functions/least) — Return minimum element of an array.
 - [SORT](functions/sort) — Sort an array.
+- [TRANSFORM](functions/transform) — Apply a lambda to every element of an array.
 
 ## Conversion Functions
 

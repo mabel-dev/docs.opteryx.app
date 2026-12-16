@@ -28,7 +28,7 @@ Returns true when the left operand does not match any element in the right-hand 
 
 ## Parameters
 
-- **`<value>`** — The value to look for. Accepts [`boolean`](../types/boolean), [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`nvarchar`](../types/nvarchar), [`timestamp`](../types/timestamp), [`uuid`](../types/uuid), [`varbinary`](../types/varbinary), [`varchar`](../types/varchar).
+- **`<value>`** — The value to look for. Accepts [`boolean`](../types/boolean), [`date`](../types/date), [`decimal`](../types/decimal), [`float`](../types/float), [`integer`](../types/integer), [`nvarchar`](../types/nvarchar), [`time`](../types/time), [`timestamp`](../types/timestamp), [`uuid`](../types/uuid), [`varbinary`](../types/varbinary), [`varchar`](../types/varchar).
 - **`<list>`** — The values to look in. Every element must share one type; a mixed list is rejected at plan time. A NULL element is allowed (see Notes). Accepts [`array`](../types/array).
 
 ## Returns
@@ -63,6 +63,7 @@ false | NULL | NULL
 - `float NOT IN array` → boolean
 - `integer NOT IN array` → boolean
 - `nvarchar NOT IN array` → boolean
+- `time NOT IN array` → boolean
 - `timestamp NOT IN array` → boolean
 - `uuid NOT IN array` → boolean
 - `varbinary NOT IN array` → boolean

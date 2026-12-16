@@ -1,6 +1,6 @@
 ---
 title: DATEDIFF — Opteryx Function
-description: Difference between two dates in the specified unit.
+description: The difference from start to end (end minus start) in the given part, as an INTEGER, over two DATE or TIMESTAMP values, or two TIME values in parts up to hour. A TIME has no day, so 23:00 to 01:30 is a negative difference, never the next day.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Difference between two dates in the specified unit.
 
 # DATEDIFF
 
-Difference between two dates in the specified unit.
+The difference from start to end (end minus start) in the given part, as an INTEGER, over two DATE or TIMESTAMP values, or two TIME values in parts up to hour. A TIME has no day, so 23:00 to 01:30 is a negative difference, never the next day.
 
 **Category:** Date & Time Functions
 
@@ -19,6 +19,10 @@ Difference between two dates in the specified unit.
 
 ```sql
 DATEDIFF(part, date, end)
+```
+
+```sql
+DATEDIFF(part, start, end)
 ```
 
 ## Arguments
@@ -29,6 +33,8 @@ DATEDIFF(part, date, end)
     Date or timestamp value to evaluate.
 - **end** `temporal`
     Ending date or timestamp value.
+- **start** `time`
+    Starting position for the operation.
 
 ## Returns
 

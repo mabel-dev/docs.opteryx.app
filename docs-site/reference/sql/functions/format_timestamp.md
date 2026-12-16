@@ -1,6 +1,6 @@
 ---
 title: FORMAT_TIMESTAMP — Opteryx Function
-description: Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE convention: pattern first).
+description: Formats a DATE, TIMESTAMP or TIME with a strftime pattern, pattern first. `%f` is the microseconds, six digits. A TIME takes only time-of-day specifiers (%H %k %I %l %M %S %f %p %P %T %R %r %X); a date specifier is refused.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_D
 
 # FORMAT_TIMESTAMP
 
-Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE convention: pattern first).
+Formats a DATE, TIMESTAMP or TIME with a strftime pattern, pattern first. `%f` is the microseconds, six digits. A TIME takes only time-of-day specifiers (%H %k %I %l %M %S %f %p %P %T %R %r %X); a date specifier is refused.
 
 **Category:** Date & Time Functions
 
@@ -21,12 +21,18 @@ Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE conventio
 FORMAT_TIMESTAMP(pattern, date)
 ```
 
+```sql
+FORMAT_TIMESTAMP(pattern, time)
+```
+
 ## Arguments
 
 - **pattern** `varchar` [constant]
     Format string used to render the temporal value as text. Must be a constant expression.
 - **date** `temporal`
     Date or timestamp value to evaluate.
+- **time** `time`
+    Input value of type `time`.
 
 ## Returns
 

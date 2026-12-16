@@ -1,6 +1,6 @@
 ---
 title: TIME_BUCKET — Opteryx Function
-description: Bucket date into fixed-width intervals.
+description: Floors a DATE or TIMESTAMP to the start of its fixed-width bucket, giving a TIMESTAMP. A TIME is bucketed by second, minute or hour from midnight and stays a TIME.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: Bucket date into fixed-width intervals.
 
 # TIME_BUCKET
 
-Bucket date into fixed-width intervals.
+Floors a DATE or TIMESTAMP to the start of its fixed-width bucket, giving a TIMESTAMP. A TIME is bucketed by second, minute or hour from midnight and stays a TIME.
 
 **Category:** Date & Time Functions
 
@@ -19,6 +19,10 @@ Bucket date into fixed-width intervals.
 
 ```sql
 TIME_BUCKET(magnitude, units, date)
+```
+
+```sql
+TIME_BUCKET(magnitude, units, time)
 ```
 
 ## Arguments
@@ -29,10 +33,13 @@ TIME_BUCKET(magnitude, units, date)
     Unit for the bucket width, such as `minute`, `hour`, or `day`. Must be a constant expression.
 - **date** `temporal`
     Date or timestamp value to evaluate.
+- **time** `time`
+    Input value of type `time`.
 
 ## Returns
 
 **TIMESTAMP[US]** — Returns the computed result as `TIMESTAMP[US]`.
+**TIME[US]** — Returns the computed result as `TIME[US]`.
 
 ## Examples
 

@@ -71,6 +71,186 @@
             }
         ]
     },
+    "ALL_MATCH": {
+        "catalog_name": "ALL_MATCH",
+        "aliases": [],
+        "summary": "True if a lambda is true for every element of an array.",
+        "volatility": "immutable",
+        "deterministic": true,
+        "foldable": false,
+        "pushdown_safe": false,
+        "lifecycle": {
+            "status": "active",
+            "introduced": null,
+            "deprecated_in": null,
+            "remove_after": null,
+            "replacement": null
+        },
+        "overloads": [
+            {
+                "id": "ALL_MATCH_1",
+                "label": "ALL_MATCH(arr, LAMBDA x : condition)",
+                "category": "Array Functions",
+                "documentation": "FALSE if the lambda is FALSE for any element; otherwise NULL if it is NULL for any element; otherwise TRUE. An empty array gives TRUE, a NULL array NULL.",
+                "related_functions": [
+                    "GREATEST",
+                    "LEAST",
+                    "SORT",
+                    "UNNEST",
+                    "TRANSFORM"
+                ],
+                "return_type": "BOOLEAN",
+                "returns": {
+                    "type": "BOOLEAN",
+                    "documentation": "Returns the computed result as `BOOLEAN`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "array_lambda",
+                    "engine": "draken",
+                    "cost_us_per_million": 0.0
+                },
+                "parameters": [
+                    {
+                        "label": "arr",
+                        "type": "array",
+                        "documentation": "The array whose elements the lambda reads.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "lambda",
+                        "type": "lambda",
+                        "documentation": "`LAMBDA x : condition` - `x` is one element of `arr`; the body may also read the row's other columns.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ]
+            }
+        ],
+        "examples": [
+            {
+                "sql": "SELECT name, ALL_MATCH(SPLIT(name, 'r'), LAMBDA part : LENGTH(part) > 1)\nFROM $planets\nWHERE id <= 4;",
+                "result": [
+                    "Mercury | false",
+                    "Venus | true",
+                    "Earth | true",
+                    "Mars | false"
+                ]
+            }
+        ]
+    },
+    "ANY_MATCH": {
+        "catalog_name": "ANY_MATCH",
+        "aliases": [],
+        "summary": "True if a lambda is true for any element of an array.",
+        "volatility": "immutable",
+        "deterministic": true,
+        "foldable": false,
+        "pushdown_safe": false,
+        "lifecycle": {
+            "status": "active",
+            "introduced": null,
+            "deprecated_in": null,
+            "remove_after": null,
+            "replacement": null
+        },
+        "overloads": [
+            {
+                "id": "ANY_MATCH_1",
+                "label": "ANY_MATCH(arr, LAMBDA x : condition)",
+                "category": "Array Functions",
+                "documentation": "TRUE if the lambda is TRUE for any element; otherwise NULL if it is NULL for any element; otherwise FALSE. An empty array gives FALSE, a NULL array NULL.",
+                "related_functions": [
+                    "GREATEST",
+                    "LEAST",
+                    "SORT",
+                    "UNNEST",
+                    "TRANSFORM"
+                ],
+                "return_type": "BOOLEAN",
+                "returns": {
+                    "type": "BOOLEAN",
+                    "documentation": "Returns the computed result as `BOOLEAN`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "array_lambda",
+                    "engine": "draken",
+                    "cost_us_per_million": 0.0
+                },
+                "parameters": [
+                    {
+                        "label": "arr",
+                        "type": "array",
+                        "documentation": "The array whose elements the lambda reads.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "lambda",
+                        "type": "lambda",
+                        "documentation": "`LAMBDA x : condition` - `x` is one element of `arr`; the body may also read the row's other columns.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ]
+            }
+        ],
+        "examples": [
+            {
+                "sql": "SELECT name\nFROM $planets\nWHERE ANY_MATCH(SPLIT(name, 'r'), LAMBDA part : LENGTH(part) = 1);",
+                "result": [
+                    "Mercury",
+                    "Mars",
+                    "Saturn",
+                    "Uranus"
+                ]
+            }
+        ]
+    },
     "BASE64_DECODE": {
         "catalog_name": "BASE64_DECODE",
         "aliases": [],
@@ -1685,7 +1865,7 @@
                 "id": "DATEDIFF_default",
                 "label": "DATEDIFF(part, date, end)",
                 "category": "Date & Time Functions",
-                "documentation": "Difference between two dates in the specified unit.",
+                "documentation": "The difference from start to end (end minus start) in the given part, as an INTEGER, over two DATE or TIMESTAMP values, or two TIME values in parts up to hour. A TIME has no day, so 23:00 to 01:30 is a negative difference, never the next day.",
                 "related_functions": [
                     "EXTRACT",
                     "TRUNC",
@@ -1781,6 +1961,93 @@
                             "TIME",
                             "INTERVAL"
                         ]
+                    }
+                ]
+            },
+            {
+                "id": "DATEDIFF_time",
+                "label": "DATEDIFF(part, start, end)",
+                "category": "Date & Time Functions",
+                "documentation": "The difference from start to end (end minus start) in the given part, as an INTEGER, over two DATE or TIMESTAMP values, or two TIME values in parts up to hour. A TIME has no day, so 23:00 to 01:30 is a negative difference, never the next day.",
+                "related_functions": [
+                    "EXTRACT",
+                    "TRUNC",
+                    "TIME_BUCKET",
+                    "CURRENT_DATE",
+                    "CURRENT_TIME"
+                ],
+                "return_type": "INTEGER",
+                "returns": {
+                    "type": "INTEGER",
+                    "documentation": "Returns the computed result as `INTEGER`."
+                },
+                "arity": {
+                    "minimum": 3,
+                    "maximum": 3,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 2280.32
+                },
+                "parameters": [
+                    {
+                        "label": "part",
+                        "type": "varchar",
+                        "documentation": "Unit to measure the difference in, such as `day`, `month`, or `year`. Must be a constant expression.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": true,
+                        "null_handling": "strict",
+                        "domain": [
+                            "hour",
+                            "hours",
+                            "minute",
+                            "minutes",
+                            "second",
+                            "seconds",
+                            "millisecond",
+                            "milliseconds",
+                            "microsecond",
+                            "microseconds"
+                        ],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "start",
+                        "type": "time",
+                        "documentation": "Starting position for the operation.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "end",
+                        "type": "time",
+                        "documentation": "Ending date or timestamp value.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
                     }
                 ]
             }
@@ -1882,7 +2149,7 @@
                 "id": "EXTRACT_2",
                 "label": "EXTRACT(part FROM date)",
                 "category": "Date & Time Functions",
-                "documentation": "Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused.",
+                "documentation": "Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused. From a TIME: hour, minute, second, millisecond and microsecond.",
                 "related_functions": [
                     "TRUNC",
                     "DATEDIFF",
@@ -1951,6 +2218,74 @@
                     }
                 ],
                 "notes": "Canonical SQL-92 form is `EXTRACT(part FROM date)`. The supported parts are `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` and `epoch`; each returns an `integer`. `epoch` is whole Unix epoch seconds - `EXTRACT(EPOCH FROM ts)` is the same value as `TO_UNIXTIME(ts)`, and is planned as that call. Sub-day parts require a TIMESTAMP operand."
+            },
+            {
+                "id": "EXTRACT_time",
+                "label": "EXTRACT(part FROM date)",
+                "category": "Date & Time Functions",
+                "documentation": "Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused. From a TIME: hour, minute, second, millisecond and microsecond.",
+                "related_functions": [
+                    "TRUNC",
+                    "DATEDIFF",
+                    "TIME_BUCKET",
+                    "CURRENT_DATE",
+                    "CURRENT_TIME"
+                ],
+                "return_type": "integer",
+                "returns": {
+                    "type": "integer",
+                    "documentation": "Returns the requested part as an `integer`; `epoch` returns whole Unix epoch seconds."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 4761.27
+                },
+                "parameters": [
+                    {
+                        "label": "part",
+                        "type": "varchar",
+                        "documentation": "Date or time part to extract: `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` or `epoch`. Must be a constant expression.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": true,
+                        "null_handling": "strict",
+                        "domain": [
+                            "hour",
+                            "minute",
+                            "second",
+                            "millisecond",
+                            "microsecond"
+                        ],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "time",
+                        "type": "time",
+                        "documentation": "Input value of type `time`.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ],
+                "notes": "Canonical SQL-92 form is `EXTRACT(part FROM date)`. The supported parts are `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` and `epoch`; each returns an `integer`. `epoch` is whole Unix epoch seconds - `EXTRACT(EPOCH FROM ts)` is the same value as `TO_UNIXTIME(ts)`, and is planned as that call. Sub-day parts require a TIMESTAMP operand."
             }
         ],
         "examples": [
@@ -1964,6 +2299,102 @@
                 "sql": "SELECT EXTRACT(EPOCH FROM CAST('2026-12-08 14:35:12' AS TIMESTAMP));",
                 "result": [
                     "1796740512"
+                ]
+            }
+        ]
+    },
+    "FILTER": {
+        "catalog_name": "FILTER",
+        "aliases": [],
+        "summary": "Keep the elements of an array for which a lambda is true.",
+        "volatility": "immutable",
+        "deterministic": true,
+        "foldable": false,
+        "pushdown_safe": false,
+        "lifecycle": {
+            "status": "active",
+            "introduced": null,
+            "deprecated_in": null,
+            "remove_after": null,
+            "replacement": null
+        },
+        "overloads": [
+            {
+                "id": "FILTER_1",
+                "label": "FILTER(arr, LAMBDA x : condition)",
+                "category": "Array Functions",
+                "documentation": "Keeps the elements of `arr` for which the lambda is TRUE, in order. An element whose lambda result is NULL is dropped, as `WHERE` drops a row. A NULL array gives NULL.",
+                "related_functions": [
+                    "GREATEST",
+                    "LEAST",
+                    "SORT",
+                    "UNNEST",
+                    "TRANSFORM"
+                ],
+                "return_type": "same as `arr`",
+                "returns": {
+                    "type": "same as `arr`",
+                    "documentation": "Returns a value with the same type as `arr`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "array_lambda",
+                    "engine": "draken",
+                    "cost_us_per_million": 0.0
+                },
+                "parameters": [
+                    {
+                        "label": "arr",
+                        "type": "array",
+                        "documentation": "The array whose elements the lambda reads.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "lambda",
+                        "type": "lambda",
+                        "documentation": "`LAMBDA x : condition` - `x` is one element of `arr`; the body may also read the row's other columns.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ]
+            }
+        ],
+        "examples": [
+            {
+                "sql": "SELECT FILTER(SPLIT('Venus,,Earth,,Mars', ','), LAMBDA x : x <> '');",
+                "result": [
+                    "['Venus', 'Earth', 'Mars']"
+                ]
+            },
+            {
+                "sql": "SELECT name, FILTER(SPLIT(name, 'r'), LAMBDA part : LENGTH(part) > 1)\nFROM $planets\nWHERE id <= 4;",
+                "result": [
+                    "Mercury | ['Me', 'cu']",
+                    "Venus | ['Venus']",
+                    "Earth | ['Ea', 'th']",
+                    "Mars | ['Ma']"
                 ]
             }
         ]
@@ -2086,7 +2517,7 @@
                 "id": "FORMAT_TIMESTAMP_default",
                 "label": "FORMAT_TIMESTAMP(pattern, date)",
                 "category": "Date & Time Functions",
-                "documentation": "Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE convention: pattern first).",
+                "documentation": "Formats a DATE, TIMESTAMP or TIME with a strftime pattern, pattern first. `%f` is the microseconds, six digits. A TIME takes only time-of-day specifiers (%H %k %I %l %M %S %f %p %P %T %R %r %X); a date specifier is refused.",
                 "related_functions": [
                     "CURRENT_DATE",
                     "CURRENT_TIME",
@@ -2143,6 +2574,67 @@
                             "TIME",
                             "INTERVAL"
                         ]
+                    }
+                ]
+            },
+            {
+                "id": "FORMAT_TIMESTAMP_time",
+                "label": "FORMAT_TIMESTAMP(pattern, time)",
+                "category": "Date & Time Functions",
+                "documentation": "Formats a DATE, TIMESTAMP or TIME with a strftime pattern, pattern first. `%f` is the microseconds, six digits. A TIME takes only time-of-day specifiers (%H %k %I %l %M %S %f %p %P %T %R %r %X); a date specifier is refused.",
+                "related_functions": [
+                    "CURRENT_DATE",
+                    "CURRENT_TIME",
+                    "CURRENT_TIMESTAMP",
+                    "DATE",
+                    "EXTRACT"
+                ],
+                "return_type": "VARCHAR",
+                "returns": {
+                    "type": "VARCHAR",
+                    "documentation": "Returns the computed result as `VARCHAR`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 33455.82
+                },
+                "parameters": [
+                    {
+                        "label": "pattern",
+                        "type": "varchar",
+                        "documentation": "Format string used to render the temporal value as text. Must be a constant expression.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": true,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "time",
+                        "type": "time",
+                        "documentation": "Input value of type `time`.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
                     }
                 ]
             }
@@ -2561,7 +3053,9 @@
                 "related_functions": [
                     "LEAST",
                     "SORT",
-                    "UNNEST"
+                    "UNNEST",
+                    "TRANSFORM",
+                    "FILTER"
                 ],
                 "return_type": "element type of `arr`",
                 "returns": {
@@ -3482,7 +3976,9 @@
                 "related_functions": [
                     "GREATEST",
                     "SORT",
-                    "UNNEST"
+                    "UNNEST",
+                    "TRANSFORM",
+                    "FILTER"
                 ],
                 "return_type": "element type of `arr`",
                 "returns": {
@@ -6573,7 +7069,9 @@
                 "related_functions": [
                     "GREATEST",
                     "LEAST",
-                    "UNNEST"
+                    "UNNEST",
+                    "TRANSFORM",
+                    "FILTER"
                 ],
                 "return_type": "same as `arr`",
                 "returns": {
@@ -7133,7 +7631,7 @@
                 "id": "TIMEDIFF_default",
                 "label": "TIMEDIFF(time1, time2)",
                 "category": "Date & Time Functions",
-                "documentation": "Gives the whole hours from time1 to time2 (time2 minus time1) as an INTEGER: positive when time2 is later, negative when it is earlier. A part hour is dropped toward zero, so swapping the arguments only flips the sign - 8 hours 15 minutes is 8 one way and -8 the other. Takes DATE or TIMESTAMP values, not TIME. For other units use DATEDIFF.",
+                "documentation": "Gives the whole hours from time1 to time2 (time2 minus time1) as an INTEGER: positive when time2 is later, negative when it is earlier. A part hour is dropped toward zero, so swapping the arguments only flips the sign - 8 hours 15 minutes is 8 one way and -8 the other. Takes two DATE or TIMESTAMP values, or two TIME values; a TIME has no day, so 23:00 to 01:00 is -22. For other units use DATEDIFF.",
                 "related_functions": [
                     "CURRENT_DATE",
                     "CURRENT_TIME",
@@ -7195,6 +7693,67 @@
                         ]
                     }
                 ]
+            },
+            {
+                "id": "TIMEDIFF_time",
+                "label": "TIMEDIFF(time1, time2)",
+                "category": "Date & Time Functions",
+                "documentation": "Gives the whole hours from time1 to time2 (time2 minus time1) as an INTEGER: positive when time2 is later, negative when it is earlier. A part hour is dropped toward zero, so swapping the arguments only flips the sign - 8 hours 15 minutes is 8 one way and -8 the other. Takes two DATE or TIMESTAMP values, or two TIME values; a TIME has no day, so 23:00 to 01:00 is -22. For other units use DATEDIFF.",
+                "related_functions": [
+                    "CURRENT_DATE",
+                    "CURRENT_TIME",
+                    "CURRENT_TIMESTAMP",
+                    "DATE",
+                    "EXTRACT"
+                ],
+                "return_type": "INTEGER",
+                "returns": {
+                    "type": "INTEGER",
+                    "documentation": "Returns the computed result as `INTEGER`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 2331.7
+                },
+                "parameters": [
+                    {
+                        "label": "time1",
+                        "type": "time",
+                        "documentation": "The start: a TIME.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "time2",
+                        "type": "time",
+                        "documentation": "The end: a TIME.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ]
             }
         ],
         "examples": [
@@ -7238,7 +7797,7 @@
                 "id": "TIME_BUCKET_default",
                 "label": "TIME_BUCKET(magnitude, units, date)",
                 "category": "Date & Time Functions",
-                "documentation": "Bucket date into fixed-width intervals.",
+                "documentation": "Floors a DATE or TIMESTAMP to the start of its fixed-width bucket, giving a TIMESTAMP. A TIME is bucketed by second, minute or hour from midnight and stays a TIME.",
                 "related_functions": [
                     "TRUNC",
                     "EXTRACT",
@@ -7329,6 +7888,91 @@
                             "TIME",
                             "INTERVAL"
                         ]
+                    }
+                ]
+            },
+            {
+                "id": "TIME_BUCKET_time",
+                "label": "TIME_BUCKET(magnitude, units, time)",
+                "category": "Date & Time Functions",
+                "documentation": "Floors a DATE or TIMESTAMP to the start of its fixed-width bucket, giving a TIMESTAMP. A TIME is bucketed by second, minute or hour from midnight and stays a TIME.",
+                "related_functions": [
+                    "TRUNC",
+                    "EXTRACT",
+                    "DATEDIFF",
+                    "CURRENT_DATE",
+                    "CURRENT_TIME"
+                ],
+                "return_type": "TIME[US]",
+                "returns": {
+                    "type": "TIME[US]",
+                    "documentation": "Returns the computed result as `TIME[US]`."
+                },
+                "arity": {
+                    "minimum": 3,
+                    "maximum": 3,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 1.08
+                },
+                "parameters": [
+                    {
+                        "label": "magnitude",
+                        "type": "number",
+                        "documentation": "Bucket width for each interval.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": 1,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": [
+                            "DECIMAL"
+                        ]
+                    },
+                    {
+                        "label": "units",
+                        "type": "varchar",
+                        "documentation": "Unit for the bucket width, such as `minute`, `hour`, or `day`. Must be a constant expression.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": true,
+                        "null_handling": "strict",
+                        "domain": [
+                            "hour",
+                            "hours",
+                            "minute",
+                            "minutes",
+                            "second",
+                            "seconds"
+                        ],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "time",
+                        "type": "time",
+                        "documentation": "Input value of type `time`.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
                     }
                 ]
             }
@@ -7493,6 +8137,109 @@
                 "sql": "SELECT TO_CHAR(72);",
                 "result": [
                     "H"
+                ]
+            }
+        ]
+    },
+    "TRANSFORM": {
+        "catalog_name": "TRANSFORM",
+        "aliases": [],
+        "summary": "Apply a lambda to every element of an array.",
+        "volatility": "immutable",
+        "deterministic": true,
+        "foldable": false,
+        "pushdown_safe": false,
+        "lifecycle": {
+            "status": "active",
+            "introduced": null,
+            "deprecated_in": null,
+            "remove_after": null,
+            "replacement": null
+        },
+        "overloads": [
+            {
+                "id": "TRANSFORM_1",
+                "label": "TRANSFORM(arr, LAMBDA x : expression)",
+                "category": "Array Functions",
+                "documentation": "Builds an array of the same length as `arr`, each element replaced by the lambda's result for it. A NULL array gives NULL; a NULL element is passed to the lambda like any other.",
+                "related_functions": [
+                    "GREATEST",
+                    "LEAST",
+                    "SORT",
+                    "UNNEST",
+                    "FILTER"
+                ],
+                "return_type": "array<type of the lambda body>",
+                "returns": {
+                    "type": "array<type of the lambda body>",
+                    "documentation": "Returns an array with one element per element of `arr`: the lambda's result for it."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "array_lambda",
+                    "engine": "draken",
+                    "cost_us_per_million": 0.0
+                },
+                "parameters": [
+                    {
+                        "label": "arr",
+                        "type": "array",
+                        "documentation": "The array whose elements the lambda reads.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "lambda",
+                        "type": "lambda",
+                        "documentation": "`LAMBDA x : expression` - `x` is one element of `arr`; the body may also read the row's other columns.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ]
+            }
+        ],
+        "examples": [
+            {
+                "sql": "SELECT TRANSFORM(SPLIT('Venus,Earth,Mars', ','), LAMBDA x : UPPER(x));",
+                "result": [
+                    "['VENUS', 'EARTH', 'MARS']"
+                ]
+            },
+            {
+                "sql": "SELECT name, TRANSFORM(SPLIT(name, 'a'), LAMBDA part : LENGTH(part))\nFROM $planets\nWHERE id <= 4;",
+                "result": [
+                    "Mercury | [7]",
+                    "Venus | [5]",
+                    "Earth | [1, 3]",
+                    "Mars | [1, 2]"
+                ]
+            },
+            {
+                "sql": "SELECT name, TRANSFORM(SPLIT('a,b', ','), LAMBDA x : x || '-' || name)\nFROM $planets\nWHERE id <= 2;",
+                "result": [
+                    "Mercury | ['a-Mercury', 'b-Mercury']",
+                    "Venus | ['a-Venus', 'b-Venus']"
                 ]
             }
         ]
@@ -7749,6 +8496,75 @@
                     }
                 ],
                 "notes": "Truncates to the start of the specified unit. The `unit` argument must be a constant expression. This overload is reachable only for a DATE LITERAL, which is constant-folded at plan time: over a DATE COLUMN there is no native kernel and the call is refused with \"outside the c-native kernel set\". Cast the column to TIMESTAMP to truncate it. Also spelled `DATE_TRUNC(unit, value)` - unit FIRST."
+            },
+            {
+                "id": "TRUNC_time",
+                "label": "TRUNC(value, unit)",
+                "category": "Numeric Functions",
+                "documentation": "Truncates a numeric value toward zero at the requested scale.",
+                "related_functions": [
+                    "ROUND",
+                    "CEILING",
+                    "FLOOR",
+                    "ABS",
+                    "SIGN"
+                ],
+                "return_type": "TIME[US]",
+                "returns": {
+                    "type": "TIME[US]",
+                    "documentation": "Returns the computed result as `TIME[US]`."
+                },
+                "arity": {
+                    "minimum": 2,
+                    "maximum": 2,
+                    "variadic": false
+                },
+                "homogeneous": false,
+                "execution": {
+                    "kernel_id": "time",
+                    "engine": "draken",
+                    "cost_us_per_million": 1035.01
+                },
+                "parameters": [
+                    {
+                        "label": "value",
+                        "type": "time",
+                        "documentation": "Date or timestamp value to truncate.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": false,
+                        "null_handling": "strict",
+                        "domain": [],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    },
+                    {
+                        "label": "unit",
+                        "type": "varchar",
+                        "documentation": "Granularity to truncate to, such as `day`, `month`, or `year`. Must be a constant expression.",
+                        "optional": false,
+                        "variadic": false,
+                        "constant_only": true,
+                        "null_handling": "strict",
+                        "domain": [
+                            "hour",
+                            "hours",
+                            "minute",
+                            "minutes",
+                            "second",
+                            "seconds"
+                        ],
+                        "minimum": null,
+                        "maximum": null,
+                        "value_format": null,
+                        "element_of": null,
+                        "excludes": []
+                    }
+                ],
+                "notes": "Truncation is performed toward zero rather than toward negative infinity."
             },
             {
                 "id": "TRUNC_timestamp",
