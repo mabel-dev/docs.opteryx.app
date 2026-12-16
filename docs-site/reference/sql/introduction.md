@@ -11,7 +11,7 @@ description: Beginner-friendly SQL tutorial using Opteryx. Learn SELECT, WHERE, 
 
 This page provides an overview of how to perform simple operations in SQL. This tutorial is only intended to give you an introduction and is not a complete SQL tutorial.
 
-All queries use the internal sample NASA datasets and should work regardless of what data your installation and setup has access to.
+All queries use the internal sample NASA datasets and should work regardless of what data your installation and setup has access to. You can run them in the [Opteryx Playground](https://sandbox.opteryx.app/) without signing in.
 
 ## Concepts
 

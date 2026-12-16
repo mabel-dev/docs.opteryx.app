@@ -20,6 +20,7 @@ export default function SiteHeader() {
     { label: 'Docs',     href: '/docs' },
     { label: 'Learn',    href: '/learn' },
     { label: 'Blog',     href: '/blog' },
+    { label: 'Playground', href: 'https://sandbox.opteryx.app/' },
   ]
 
   return (
