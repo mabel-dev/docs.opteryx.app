@@ -1113,6 +1113,9 @@
         "Skene file format": "reference/internals/skene.md"
       },
       {
+        "Tyran regex engine": "reference/internals/tyran.md"
+      },
+      {
         "Draken vector library": "reference/internals/draken.md"
       },
       {
