@@ -29,10 +29,10 @@ SPLIT(string, delimiter, limit)
 
 - **string** `varchar`
     String input value.
-- **delimiter** `varchar`
-    Separator used to split the input string.
-- **limit** `integer`
-    Maximum number of items or splits to return.
+- **delimiter** `varchar` [constant]
+    The string to split on; must not be empty. Must be a constant expression.
+- **limit** `integer` [constant]
+    The most splits to make; at least 1. NULL means no limit. Must be a constant expression.
 
 ## Returns
 
