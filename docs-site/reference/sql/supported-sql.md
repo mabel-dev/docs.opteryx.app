@@ -5,7 +5,7 @@ description: Concise summary of SQL features and syntax supported by Opteryx wit
 
 # Supported SQL
 
-This page gives a concise, practical summary of the SQL features supported by Opteryx and points to deeper reference pages. To try a query without signing in, use the [Opteryx Playground](https://sandbox.opteryx.app/), which is read-only.
+This page gives a concise, practical summary of the SQL features supported by Opteryx and points to deeper reference pages. To try a query without signing in, use the [Opteryx Playground](https://sandbox.opteryx.app/), which is read-only. See [Opteryx Playground](/docs/getting-started/playground) for its data and limits.
 
 ## What this page contains
 - Quick reference of commonly used statements and clauses

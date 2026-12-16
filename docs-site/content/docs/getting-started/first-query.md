@@ -7,7 +7,7 @@ description: Run a SQL query with Opteryx in about two minutes - in the browser 
 
 Pick whichever way in suits you. Each one ends with a real result on screen in a couple of minutes, and none of them needs a cluster, a credit card or any configuration.
 
-- **Playground**: open the [Opteryx Playground](https://sandbox.opteryx.app/) and run SQL against sample data in your browser. No sign-in, nothing to install.
+- **Playground**: open the [Opteryx Playground](https://sandbox.opteryx.app/) and run SQL against sample data in your browser. No sign-in, nothing to install. See [Opteryx Playground](playground) for its data and limits.
 - **Hosted**: sign in to [opteryx.app](https://opteryx.app) and run SQL in the browser.
 - **No account**: read a public dataset over HTTP with `curl`. Nothing to sign up for.
 - **Python**: `pip install opteryx-core` and query from your own process. Nothing leaves your machine.
