@@ -1,11 +1,11 @@
 ---
 title: ALTER TABLE Statement — Opteryx Reference
-description: SQL ALTER TABLE syntax and examples for adding, dropping, renaming and retyping columns, setting a table's clustering columns, renaming or moving a table, creating or dropping snapshot tags, and declaring informational foreign keys, in Opteryx
+description: SQL ALTER TABLE syntax and examples for adding, dropping, renaming and retyping columns, setting a table's clustering columns and properties such as snapshot retention, renaming or moving a table, creating or dropping snapshot tags, and declaring informational foreign keys, in Opteryx
 ---
 
 # ALTER TABLE
 
-The `ALTER TABLE` statement changes a table's columns, its physical layout, its name, which of its snapshots are held from reclamation, or what it records about how its columns relate to other tables. Opteryx supports eleven operations:
+The `ALTER TABLE` statement changes a table's columns, its physical layout, its name, how long and which of its snapshots are held from reclamation, or what it records about how its columns relate to other tables. Opteryx supports thirteen operations:
 
 | Operation | Purpose |
 |-----------|---------|
@@ -14,6 +14,8 @@ The `ALTER TABLE` statement changes a table's columns, its physical layout, its 
 | [`RENAME COLUMN`](#rename-column) | Change a column's name |
 | [`ALTER COLUMN ... TYPE`](#alter-column-type) | Widen a column's type |
 | [`CLUSTER BY`](#cluster-by) | Set the columns a catalog-backed table should be sorted/clustered by |
+| [`SET TBLPROPERTIES`](#set-tblproperties) | Set a table property: how many days of snapshots to keep for time travel, or the column text search matches |
+| [`UNSET TBLPROPERTIES`](#set-tblproperties) | Put a table property back to its default |
 | [`RENAME TO`](#rename-to) | Rename a table, optionally moving it to another collection |
 | [`CREATE TAG`](#create-tag) | Name a snapshot, and hold it from reclamation for as long as the name exists |
 | [`DROP TAG`](#drop-tag) | Remove the name, releasing the snapshot it held |
@@ -40,6 +42,12 @@ ALTER COLUMN <column_name> TYPE <data_type>;
 
 ALTER TABLE [ IF EXISTS ] <table_name>
 CLUSTER BY ( <column> [, ...] );
+
+ALTER TABLE [ IF EXISTS ] <table_name>
+SET TBLPROPERTIES ( '<property>' = '<value>' );
+
+ALTER TABLE [ IF EXISTS ] <table_name>
+UNSET TBLPROPERTIES [ IF EXISTS ] ( '<property>' );
 
 ALTER TABLE [ IF EXISTS ] <table_name>
 RENAME TO <new_table_name>;
@@ -318,6 +326,67 @@ CLUSTER BY (name);
 - `CLUSTER BY` replaces the table's entire clustering configuration; it does not add to a previous one.
 - Requires a connector with a catalog to persist the clustering configuration in - not every backend supports this.
 - Setting clustering columns declares intent for future compaction; it does not itself reorder existing data files. Data locality improves as the table is compacted.
+
+## SET TBLPROPERTIES
+
+~~~sql
+ALTER TABLE [ IF EXISTS ] <table_name>
+SET TBLPROPERTIES ( '<property>' = '<value>' );
+
+ALTER TABLE [ IF EXISTS ] <table_name>
+UNSET TBLPROPERTIES [ IF EXISTS ] ( '<property>' );
+~~~
+
+Sets, or puts back to its default, one of the table properties Opteryx reads. Any other
+property name is refused when the query is planned, so a misspelt property is an error
+rather than a setting nothing reads.
+
+| Property | Value | Default |
+|----------|-------|---------|
+| `snapshot_retention_days` | Days of snapshots to keep for [time travel](/docs/reference/sql/advanced/adv-time-travel): a whole number from `1` to `3650` | Unset: only the current snapshot is kept |
+| `search_column` | The text column OData `$search` matches against | Unset |
+
+### Parameters
+
+- **`<property>`** — the property name, quoted or bare. One property per statement.
+- **`<value>`** — a quoted string. `snapshot_retention_days` also takes a bare number.
+- `UNSET ... IF EXISTS` — succeed without error when the property is not set.
+
+### Keep 60 Days of History
+
+~~~sql
+ALTER TABLE workspace.collection.findings
+SET TBLPROPERTIES ('snapshot_retention_days' = '60');
+~~~
+
+Snapshots newer than 60 days are kept, so `TIMESTAMP AS OF` can read the table as it was at
+any commit in that window. Older snapshots are reclaimed by background maintenance.
+
+### Go Back to Keeping Only the Current Snapshot
+
+~~~sql
+ALTER TABLE workspace.collection.findings
+UNSET TBLPROPERTIES ('snapshot_retention_days');
+~~~
+
+### Notes
+
+- **A table keeps only its current snapshot unless `snapshot_retention_days` is set.** Time
+  travel to anything but the current version needs retention set first, and it reaches back
+  only as far as the snapshots kept since then: setting 60 days today does not bring back
+  snapshots already reclaimed.
+- Shortening retention takes effect at the next maintenance run. Snapshots older than the
+  new window are reclaimed then, and time travel can no longer reach them. A
+  [tagged](#create-tag) snapshot is held whatever the retention.
+- Retention holds the data files of every kept snapshot, and that storage is charged to
+  the table's workspace.
+- Requires the `owner` role on the table — the same tier as every other `ALTER TABLE`
+  operation. Shortening retention gives history away for good.
+- Read the settings back with [`SHOW CREATE TABLE`](/docs/reference/sql/statements/show-create),
+  which re-issues each one as an `ALTER TABLE ... SET TBLPROPERTIES` after the `CREATE TABLE`.
+- `search_column` must name a column that exists and holds text.
+- Allowed on a materialized view as well as a table.
+- Requires a connector with a catalog to keep the property in.
 
 ## RENAME TO
 

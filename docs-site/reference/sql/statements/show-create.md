@@ -98,6 +98,9 @@ SHOW CREATE TRIGGER ingest_on_events ON my_workspace.raw.events;
   it. Constraints need no such split: `CREATE TABLE` takes them. A column `DEFAULT` is
   never rendered, because none is stored — `ADD COLUMN ... DEFAULT` is a backfill value,
   not state a later `INSERT` consults.
+- A table property set with [`SET TBLPROPERTIES`](alter-table#set-tblproperties), such as
+  `snapshot_retention_days`, follows as its own `ALTER TABLE ... SET TBLPROPERTIES`
+  statement, for the same reason. A property left at its default is not rendered.
 - A table created by `CTAS` renders as an explicit-column `CREATE TABLE`, because the
   defining query was never kept — unlike a materialized view's, which is.
 - A property graph returns its stored definition, which is written out in full: every

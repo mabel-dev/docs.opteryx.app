@@ -1,6 +1,6 @@
 ---
 title: Time Travel Queries in Opteryx - Query Historical Data
-description: Use Opteryx time travel to query data as it existed at a specific point in time using TIMESTAMP AS OF, or a specific snapshot using VERSION AS OF - and tag a snapshot to keep it readable indefinitely.
+description: Use Opteryx time travel to query data as it existed at a specific point in time using TIMESTAMP AS OF, or a specific snapshot using VERSION AS OF - set how many days of snapshots a table keeps, and tag a snapshot to keep it readable indefinitely.
 ---
 
 # Time Travel
@@ -24,6 +24,7 @@ cannot reference a column.
 **Notes:**
 
 - Requires a store that keeps a commit log. A plain filesystem/Parquet connection has no snapshot history to travel through.
+- **A table keeps only its current snapshot by default.** To travel back in time, set how many days of snapshots it keeps first — see [Setting Snapshot Retention](#setting-snapshot-retention).
 - If no `TIMESTAMP AS OF` clause is provided, the query reads the current snapshot.
 - `FOR SYSTEM_TIME AS OF` is not accepted; the spelling is `TIMESTAMP AS OF`.
 
@@ -219,9 +220,11 @@ it, and a `VERSION AS OF` naming it directly (including `PREVIOUS`, if the recla
 was the parent) errors instead. Its data files are then released, passing through a
 quarantine period before deletion.
 
-How long untagged snapshots are kept is set by the platform's maintenance policy, not by a
-SQL setting, and there is no way to query how long a given snapshot will survive. Treat *untagged* history as **best-effort**: it exists until
-maintenance runs. A [tagged](#pinning-a-snapshot-with-a-tag) snapshot is the exception, and
+How long untagged snapshots are kept is the table's `snapshot_retention_days` — see
+[Setting Snapshot Retention](#setting-snapshot-retention) below. With none set, only the
+current snapshot is kept. There is no way to query exactly when a given snapshot will be
+reclaimed: retention is the window maintenance keeps, not a schedule it runs on, so treat
+untagged history as **best-effort** at the edge of that window. A [tagged](#pinning-a-snapshot-with-a-tag) snapshot is the exception, and
 the only one — it is held until the tag is dropped.
 
 The practical consequences:
@@ -234,6 +237,32 @@ The practical consequences:
 If you need a point in time to survive, **tag it** — see below. Copying it out with
 `CREATE TABLE ... AS SELECT ... TIMESTAMP AS OF ...` also works and gives you an independent
 table, but it duplicates every byte; a tag holds the snapshot you already have.
+
+## Setting Snapshot Retention
+
+**By default a table keeps only its current snapshot**, so there is nothing older for
+`TIMESTAMP AS OF` to read. Set how many days of snapshots to keep with
+[`ALTER TABLE ... SET TBLPROPERTIES`](/docs/reference/sql/statements/alter-table#set-tblproperties):
+
+```sql
+ALTER TABLE my_workspace.sales.orders
+SET TBLPROPERTIES ('snapshot_retention_days' = '60');
+```
+
+Every snapshot committed in the last 60 days is then kept, and time travel can read the
+table as it was at any of them. To answer "what did we know on date X" for a table that
+is replaced on every load, this is the setting that makes the history exist.
+
+- The value is a whole number of days from `1` to `3650`.
+- Retention reaches forward, not back. Snapshots reclaimed before you set it are already
+  gone, so set it when the table is created — in a workspace template, for example.
+- Shortening it reclaims the snapshots outside the new window at the next maintenance run.
+- Kept snapshots hold their data files, and that storage is charged to the table's workspace.
+- `UNSET TBLPROPERTIES ('snapshot_retention_days')` goes back to keeping only the current snapshot.
+- [`SHOW CREATE TABLE`](/docs/reference/sql/statements/show-create) shows the setting.
+- Requires the `owner` role on the table.
+
+A [tag](#pinning-a-snapshot-with-a-tag) holds one snapshot whatever the retention.
 
 ## Pinning a Snapshot With a Tag
 
@@ -300,6 +329,7 @@ with no clause.
 ## Limitations
 
 - Requires a catalog-backed table with a commit log; there is no time travel over a plain object-store path.
+- Only the current snapshot is kept unless the table's [snapshot retention](#setting-snapshot-retention) is set.
 - Snapshots are reclaimed, so reachable history may shrink at any point — unless a snapshot is [tagged](#pinning-a-snapshot-with-a-tag), which holds it until the tag is dropped.
 - Timestamps are evaluated in UTC.
 - Backfilled data is visible: reading at a past timestamp returns the snapshot as it was committed, including any corrections that commit carried.
