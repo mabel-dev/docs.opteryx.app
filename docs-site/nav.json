@@ -1125,6 +1125,9 @@
         "Draken string storage": "reference/internals/draken-german-strings.md"
       },
       {
+        "Gryponyx key hash": "reference/internals/gryponyx.md"
+      },
+      {
         "Bytecode expression engine": "reference/internals/bytecode-engine.md"
       },
       {
