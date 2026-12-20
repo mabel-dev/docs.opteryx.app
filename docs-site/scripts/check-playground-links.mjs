@@ -7,8 +7,13 @@
 // Rerun it after an engine release or a docs change to SQL examples, and
 // commit the JSON.
 //
-//   node scripts/check-playground-links.mjs            # run them all, rewrite the JSON
-//   node scripts/check-playground-links.mjs --list     # only list them
+//   node scripts/check-playground-links.mjs                  # run them all, rewrite the JSON
+//   node scripts/check-playground-links.mjs --list           # only list them
+//   node scripts/check-playground-links.mjs --match <text>   # only paths containing <text>;
+//                                                            # reports, leaves the JSON alone
+//
+// An example whose first line is a `-- Error:` comment shows what the engine
+// refuses, so it passes when the playground refuses it, and fails if it runs.
 //
 // A failure is fixed in the page, or, for a generated function page, in its
 // source in opteryx-core.
@@ -57,6 +62,13 @@ for (const dir of ["reference", "content"]) {
   }
 }
 
+const matchAt = process.argv.indexOf("--match");
+const match = matchAt === -1 ? null : process.argv[matchAt + 1];
+if (match) examples.splice(0, examples.length, ...examples.filter((e) => e.where.includes(match)));
+
+// The page's own convention for an example that is meant to be refused.
+const expectsError = (sql) => /^--\s*Error\b/i.test(sql);
+
 if (process.argv.includes("--list")) {
   for (const e of examples) console.log(e.where);
   console.log(`${examples.length} examples qualify for a Try in Playground button`);
@@ -76,9 +88,18 @@ for (const [i, e] of examples.entries()) {
       await sleep(1000 * Number(response.headers.get("Retry-After") || 5));
       continue;
     }
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
-      const error = String(body.error || body.detail || "").split("\n")[0];
+    const body = await response.json().catch(() => ({}));
+    const error = String(body.error || body.detail || "").split("\n")[0];
+    if (expectsError(e.sql)) {
+      // Refused as the page says: a pass. A 5xx is the playground failing, not the example.
+      if (response.ok || response.status >= 500) {
+        const why = response.ok ? "marked -- Error: but ran" : error;
+        failures.push({ key: sqlKey(e.sql), where: e.where, status: response.status, error: why });
+        console.log(`FAIL ${e.where} (${response.status}) ${why}`);
+      } else if (match) {
+        console.log(`ok   ${e.where} refused as expected: ${error}`);
+      }
+    } else if (!response.ok) {
       failures.push({ key: sqlKey(e.sql), where: e.where, status: response.status, error });
       console.log(`FAIL ${e.where} (${response.status}) ${body.error || body.detail || ""}`);
     }
@@ -88,8 +109,12 @@ for (const [i, e] of examples.entries()) {
   await sleep(PACE_MS);
 }
 
+if (match) {
+  console.log(`${examples.length - failures.length} of ${examples.length} matching examples passed (JSON left as it was)`);
+  process.exit(failures.length ? 1 : 0);
+}
 writeFileSync(
   join(ROOT, "app/lib/playground-failing.json"),
   JSON.stringify(failures, null, 2) + "\n",
 );
-console.log(`${examples.length - failures.length} of ${examples.length} examples ran; ${failures.length} recorded as failing`);
+console.log(`${examples.length - failures.length} of ${examples.length} examples passed; ${failures.length} recorded as failing`);
