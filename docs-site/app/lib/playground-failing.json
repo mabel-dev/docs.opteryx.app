@@ -1,0 +1,164 @@
+[
+  {
+    "key": "cabdb98bf23765bb",
+    "where": "reference/sql/advanced/adv-working-with-timestamps.md:99",
+    "status": 400,
+    "error": "Cannot cast to DATE: '5-1-2024' does not match the given FORMAT. Use TRY_CAST to return NULL instead."
+  },
+  {
+    "key": "85e2c099d7f0cbc9",
+    "where": "reference/sql/advanced/adv-working-with-timestamps.md:106",
+    "status": 400,
+    "error": "Cannot cast string to TIMESTAMP: got 2024-01-15 10:20:30"
+  },
+  {
+    "key": "47648e46f4c554cb",
+    "where": "reference/sql/advanced/adv-working-with-timestamps.md:120",
+    "status": 400,
+    "error": "CAST ... FORMAT: unrecognized format token 'Y'"
+  },
+  {
+    "key": "2cdbe631b5adb84e",
+    "where": "reference/sql/functions/all_match.md:37",
+    "status": 400,
+    "error": "The query could not be parsed at line 1, column 49. Did you mean `CAST`?"
+  },
+  {
+    "key": "3755e92b8166414f",
+    "where": "reference/sql/functions/any_match.md:37",
+    "status": 400,
+    "error": "The query could not be parsed at line 3, column 42. Did you mean `CAST`?"
+  },
+  {
+    "key": "44d53a0daacc7b4f",
+    "where": "reference/sql/functions/connection_id.md:30",
+    "status": 400,
+    "error": "Literal #5 of type INT64 holds a str ('ec5e00b5-282a-4d3e-a7ab-86c0e4bef508'); a INT64 literal holds its native value"
+  },
+  {
+    "key": "9c8c56df899867a9",
+    "where": "reference/sql/functions/filter.md:37",
+    "status": 400,
+    "error": "The query could not be parsed at column 56. There is an opening bracket without a matching closing one."
+  },
+  {
+    "key": "fcf1e6eaf49d7a83",
+    "where": "reference/sql/functions/filter.md:45",
+    "status": 400,
+    "error": "The query could not be parsed at line 1, column 46. Did you mean `CAST`?"
+  },
+  {
+    "key": "b6aefd82c1424cfe",
+    "where": "reference/sql/functions/ip_trunc.md:37",
+    "status": 400,
+    "error": "Could not convert '192.168.17.0' with type str: tried to convert to uint32"
+  },
+  {
+    "key": "d29499c940a3aeb2",
+    "where": "reference/sql/functions/regexp_count.md:37",
+    "status": 400,
+    "error": "Function **REGEXP_COUNT** cannot be found."
+  },
+  {
+    "key": "f66edd20dbcc31f0",
+    "where": "reference/sql/functions/regexp_count.md:45",
+    "status": 400,
+    "error": "Function **REGEXP_COUNT** cannot be found."
+  },
+  {
+    "key": "c39bdebe8199a09e",
+    "where": "reference/sql/functions/regexp_count.md:53",
+    "status": 400,
+    "error": "Function **REGEXP_COUNT** cannot be found."
+  },
+  {
+    "key": "a62e2a77e58e14be",
+    "where": "reference/sql/functions/regexp_extract.md:43",
+    "status": 400,
+    "error": "Function **REGEXP_EXTRACT** cannot be found."
+  },
+  {
+    "key": "37052961cb068ccf",
+    "where": "reference/sql/functions/regexp_extract.md:51",
+    "status": 400,
+    "error": "Function **REGEXP_EXTRACT** cannot be found."
+  },
+  {
+    "key": "f48b161a455ce7ab",
+    "where": "reference/sql/functions/regexp_extract.md:59",
+    "status": 400,
+    "error": "Function **REGEXP_EXTRACT** cannot be found."
+  },
+  {
+    "key": "3812b2869d749222",
+    "where": "reference/sql/functions/regexp_replace.md:39",
+    "status": 400,
+    "error": "**REGEXP_REPLACE** argument 3 (`replacement`) must be one of \\1, but `'_'` was given."
+  },
+  {
+    "key": "883ebbd83b0d937d",
+    "where": "reference/sql/functions/regexp_replace.md:49",
+    "status": 400,
+    "error": "**REGEXP_REPLACE** argument 3 (`replacement`) must be one of \\1, but `'\\\\2\\\\1'` was given."
+  },
+  {
+    "key": "8bf008db318515c1",
+    "where": "reference/sql/functions/regexp_replace.md:61",
+    "status": 400,
+    "error": "**REGEXP_REPLACE** argument 3 (`replacement`) must be one of \\1, but `'<\\\\0>'` was given."
+  },
+  {
+    "key": "834e4232e35dd500",
+    "where": "reference/sql/functions/sort.md:35",
+    "status": 400,
+    "error": "a function call in `SORT([3, 9, 1, 4])`, outside the c-native kernel set, is not supported. This query cannot run as written - it will need rewriting to avoid that construct."
+  },
+  {
+    "key": "79021249ad10e2d0",
+    "where": "reference/sql/functions/transform.md:37",
+    "status": 400,
+    "error": "The query could not be parsed at column 57. There is an opening bracket without a matching closing one."
+  },
+  {
+    "key": "9efe9cafd9a4b9cd",
+    "where": "reference/sql/functions/transform.md:45",
+    "status": 400,
+    "error": "The query could not be parsed at line 1, column 49. Did you mean `CAST`?"
+  },
+  {
+    "key": "0efa7ff68dd2c166",
+    "where": "reference/sql/functions/transform.md:58",
+    "status": 400,
+    "error": "The query could not be parsed at line 1, column 50. There is an opening bracket without a matching closing one."
+  },
+  {
+    "key": "a3a41c9c2ddeb205",
+    "where": "reference/sql/operators/divide.md:55",
+    "status": 400,
+    "error": "`1 MONTH / 2` cannot be evaluated, because `INTERVAL` and `INTEGER` do not work together with this operator. Casting one side to match the other with `CAST(column AS type)` usually resolves it."
+  },
+  {
+    "key": "de38330c1d3bfbed",
+    "where": "reference/sql/operators/minus.md:58",
+    "status": 400,
+    "error": "`0 - 1 DAY` cannot be evaluated, because `INTEGER` and `INTERVAL` do not work together with this operator. Casting one side to match the other with `CAST(column AS type)` usually resolves it."
+  },
+  {
+    "key": "1b511568c51eac58",
+    "where": "reference/sql/operators/multiply.md:49",
+    "status": 400,
+    "error": "`1 MONTH * id` cannot be evaluated, because `INTERVAL` and `INTEGER` do not work together with this operator. Casting one side to match the other with `CAST(column AS type)` usually resolves it."
+  },
+  {
+    "key": "7b82373c0c0e6f47",
+    "where": "reference/sql/types/ipv4.md:18",
+    "status": 400,
+    "error": "Could not convert '192.168.1.1' with type str: tried to convert to uint32"
+  },
+  {
+    "key": "2963a0c4400c3bc4",
+    "where": "reference/sql/types/uuid.md:18",
+    "status": 400,
+    "error": "build_arrow_type_for: unmapped DrakenType DrakenType.UUID"
+  }
+]

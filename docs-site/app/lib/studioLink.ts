@@ -83,7 +83,7 @@ export function isReadOnlySelect(sql: string): boolean {
 
 // Names a reader is meant to swap for their own. An example that uses one
 // can't run as written, so it gets no link.
-const PLACEHOLDER = /\bmy_[a-z_]+\b|\byour[-_][a-z]|<[a-z_][a-z_ -]*>|\.\.\.|\bxxx\b/i;
+export const PLACEHOLDER = /\bmy_[a-z_]+\b|\byour[-_][a-z]|<[a-z_][a-z_ -]*>|\.\.\.|\bxxx\b/i;
 
 // Workspaces every signed-in reader can read (personal is their own; `$me`
 // resolves to it). An example over any other workspace is illustrating a

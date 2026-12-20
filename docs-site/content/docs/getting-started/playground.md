@@ -5,7 +5,7 @@ description: Run Opteryx SQL in your browser against sample astronomy data, with
 
 # Opteryx Playground
 
-The [Opteryx Playground](https://sandbox.opteryx.app/) runs SQL in your browser against sample data. There's no account to make and nothing to install: open the page and press **Run**.
+The [Opteryx Playground](https://playground.opteryx.app/) runs SQL in your browser against sample data. There's no account to make and nothing to install: open the page and press **Run**.
 
 It's the quickest way to see what Opteryx's SQL dialect can do. When you want to query your own files, move to [opteryx.app](https://opteryx.app), which has a free tier, or run [opteryx-core](installation) locally.
 
@@ -39,6 +39,8 @@ Nothing is saved on the server. The query you're editing is kept in the page add
 
 The query in the link is encoded, not hidden: anyone with the link can read it.
 
+To link to a query from your own page, put the SQL after `#sql=`, percent-encoded, for example `https://playground.opteryx.app/#sql=SELECT%20*%20FROM%20%24planets`. The query opens in the editor, unrun.
+
 ## Limits
 
 The Playground is shared and free, so it has limits:
@@ -52,7 +54,7 @@ The Playground is shared and free, so it has limits:
 
 ## Example Queries
 
-Paste any of these into the editor.
+Each has a **Try in Playground** button that opens it in the editor, ready to run.
 
 Planets by how many moons they have:
 
@@ -118,7 +120,7 @@ ORDER BY gravity DESC
 LIMIT 3
 ```
 
-Most examples in the [SQL Reference](/docs/reference/sql/introduction) use `$planets`, so they run in the Playground as written.
+Most examples in the [SQL Reference](/docs/reference/sql/introduction) use `$planets`, so they run in the Playground as written: those that can carry a **Try in Playground** button.
 
 ## Next Steps
 

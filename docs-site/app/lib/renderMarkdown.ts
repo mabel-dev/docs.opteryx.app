@@ -1,5 +1,6 @@
 import { Marked } from "marked";
 import { createHighlighter, type Highlighter } from "shiki";
+import { playgroundLinkFor } from "./playgroundLink";
 import { studioLinkFor } from "./studioLink";
 
 type RenderMarkdownOptions = {
@@ -236,13 +237,30 @@ function studioButton(href: string): string {
   );
 }
 
+// "Try in Playground" before Studio on an example the playground can run:
+// no sign-in, so it is the first thing a reader can click. See playgroundLink.ts.
+function playgroundButton(href: string): string {
+  return (
+    `<a class="copy-btn studio-btn" href="${escapeAttribute(href)}" target="_blank" rel="noopener">` +
+    `<svg class="copy-btn-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3l6 0" /><path d="M10 9l4 0" /><path d="M10 3v6l-4 11a.7 .7 0 0 0 .5 1h11a.7 .7 0 0 0 .5 -1l-4 -11v-6" /></svg>` +
+    `<span class="copy-btn-label">Try in Playground</span>` +
+    `</a>`
+  );
+}
+
 function wrapInCodeBlock(
   highlighted: string,
   language: string,
-  { copyButton = true, studioHref = null }: { copyButton?: boolean; studioHref?: string | null } = {},
+  {
+    copyButton = true,
+    studioHref = null,
+    playgroundHref = null,
+  }: { copyButton?: boolean; studioHref?: string | null; playgroundHref?: string | null } = {},
 ): string {
   const actions =
-    (studioHref ? studioButton(studioHref) : "") + (copyButton ? COPY_BUTTON : "");
+    (playgroundHref ? playgroundButton(playgroundHref) : "") +
+    (studioHref ? studioButton(studioHref) : "") +
+    (copyButton ? COPY_BUTTON : "");
   return (
     `<div class="code-block" data-code-block>` +
     `<div class="code-block-header">` +
@@ -451,6 +469,7 @@ export async function renderMarkdownToHtml(
         });
         block = wrapInCodeBlock(highlighted, language, {
           studioHref: language === "sql" ? studioLinkFor(token.text ?? "") : null,
+          playgroundHref: language === "sql" ? playgroundLinkFor(token.text ?? "") : null,
         });
       } else if (/^[a-z0-9_+-]+$/.test(rawLabel)) {
         // A fence labeled with a language we don't highlight still gets the
