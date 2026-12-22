@@ -7,7 +7,8 @@ description: SQL CREATE SECRET statement syntax for storing a write-only credent
 
 The `CREATE SECRET` statement stores a credential, encrypted, in a workspace. A query
 then names it with `credentials =>` in [READ_PARQUET](read-parquet),
-[READ_JSONL](read-jsonl) or [READ_CSV](read-csv) to read a private bucket.
+[READ_JSONL](read-jsonl), [READ_CSV](read-csv) or [READ_VORTEX](read-vortex) to read a
+private bucket.
 
 Secrets are **write-only**: no statement ever returns the value, including to the
 person who created it. See [Secret Management](/docs/reference/sql/advanced/adv-secret-management)

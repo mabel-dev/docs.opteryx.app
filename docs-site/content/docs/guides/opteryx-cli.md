@@ -64,7 +64,7 @@ Dataset names are convenient when your data is already laid out as folders under
 python -m opteryx "SELECT Company, Rocket, Price FROM READ_PARQUET('space_missions.parquet') LIMIT 5"
 ```
 
-There is one per format — `READ_PARQUET`, `READ_CSV` and `READ_JSONL` — and they are what make the CLI useful for files you have not organised yet. Filter and column pushdown still apply, so naming the columns you want is worth doing on a large file even from the shell.
+There is one per format — `READ_PARQUET`, `READ_CSV`, `READ_JSONL`, `READ_AVRO`, `READ_ORC` and [`READ_VORTEX`](/docs/reference/sql/statements/read-vortex) — and they are what make the CLI useful for files you have not organised yet. Filter and column pushdown still apply, so naming the columns you want is worth doing on a large file even from the shell.
 
 CSV and JSONL take optional arguments for the things those formats leave ambiguous:
 

@@ -62,6 +62,14 @@ For both, nested values that have no flat Draken shape — an Avro record, map, 
 
 ---
 
+## Vortex
+
+The Rugo bundled with `opteryx-core` 0.10.20 and later also reads and writes [Vortex](https://github.com/vortex-data/vortex), through the `rugo.vortex` module. It is Rugo's own C++ implementation of the format, not a binding to the Rust library. The standalone `rugo` package does not include it as of 0.5.13.
+
+To query Vortex files with SQL, use [READ_VORTEX](/docs/reference/sql/statements/read-vortex), which also lists the column types that are not supported. [Starting the Journey to Vortex](/blog/2026-12-12-vortex-first-steps) covers how the reader and writer work.
+
+---
+
 ## Writing, too
 
 Rugo is a full round-trip engine, not just a reader. It writes four formats natively from Draken morsels — Parquet (with optional bloom filters and the usual compression codecs), RFC 4180 CSV, one-JSON-object-per-row JSONL, and Avro — without Arrow anywhere in the path. ORC is read-only. The same vendored codecs that decompress on the way in compress on the way out.

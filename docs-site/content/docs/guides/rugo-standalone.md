@@ -28,7 +28,7 @@ By the end of this page you'll be able to:
 These are two different things worth keeping straight:
 
 - **Rugo** reads and writes Parquet, CSV, JSONL and Avro, and reads ORC, directly — you call its functions, get Draken morsels back, and work with them in Python. There is no SQL here.
-- **Opteryx** is the SQL engine built on top of Rugo. Querying a dataset with SQL — `SELECT ... FROM data.table` — works against **Parquet**, **JSONL** and **Skene** folders.
+- **Opteryx** is the SQL engine built on top of Rugo. Querying a dataset with SQL — `SELECT ... FROM data.table` — works against **Parquet**, **JSONL**, **Vortex** and **Skene** folders.
 
 CSV is not a dataset format. To query a CSV with SQL, either read it by path with `READ_CSV('...')`, or use Rugo to convert it to Parquet first (below).
 

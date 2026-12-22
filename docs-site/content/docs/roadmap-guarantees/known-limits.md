@@ -30,7 +30,7 @@ The rollback makes the tagged snapshot current again for every reader, without c
 ## Storage and file formats
 
 - **Storage backends**: local disk, Google Cloud Storage, Amazon S3 and S3-compatible stores such as MinIO AIStor, and plain HTTP(S) are implemented. Azure Blob Storage is not — despite references to it in test configuration, there is no corresponding connector.
-- **File formats**: Parquet, JSONL, and Skene (the engine's own native format) are supported as dataset formats; CSV is queryable through `READ_CSV` but is not a dataset format. Avro and ORC are queryable by path through `READ_AVRO` and `READ_ORC`; ORC can be read but not written.
+- **File formats**: Parquet, JSONL, Skene (the engine's own native format) and Vortex are supported as dataset formats; CSV is queryable through `READ_CSV` but is not a dataset format. Avro and ORC are queryable by path through `READ_AVRO` and `READ_ORC`; ORC can be read but not written. Vortex is read-only in SQL, slower to query than Parquet, and [some column types are not supported](/docs/reference/sql/statements/read-vortex#types).
 
 See [Compatibility](compatibility) for the full list, including platform and Python version support.
 

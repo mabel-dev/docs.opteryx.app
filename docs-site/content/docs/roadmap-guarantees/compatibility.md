@@ -27,15 +27,16 @@ So 3.11–3.13 are installable from a wheel but are not covered by the test matr
 
 Opteryx Core's file I/O goes through [Rugo](/docs/reference/internals/rugo), its native, dependency-free file engine — there is no PyArrow in the engine itself.
 
-A **dataset** — the thing `SELECT ... FROM workspace.dataset` resolves to — is a folder of data files in one of three formats:
+A **dataset** — the thing `SELECT ... FROM workspace.dataset` resolves to — is a folder of data files in one of these formats:
 
 - **Parquet** (`.parquet`) — the default, and what stored datasets are normally written as.
 - **JSONL** (`.jsonl`) — queryable directly, no conversion step.
 - **Skene** (`.skene`) — the engine's own [native format](/docs/reference/internals/skene).
+- **Vortex** (`.vortex`) — read-only, from `opteryx-core` 0.10.20. Some column types are not supported; see [READ_VORTEX](/docs/reference/sql/statements/read-vortex#types).
 
 A dataset is single-format by decree: format is a property of the dataset, not of individual files, and a folder whose data files disagree is a hard error at discovery rather than a silent drop of the minority files.
 
-**CSV** is not a dataset format, but it is still queryable — as are Parquet, JSONL, Avro and ORC — through the file-reading table functions, which take a path directly (there is no `READ_SKENE`):
+**CSV** is not a dataset format, but it is still queryable — as are Parquet, JSONL, Avro, ORC and Vortex — through the file-reading table functions, which take a path directly (there is no `READ_SKENE`):
 
 ```sql
 SELECT * FROM READ_CSV('/path/to/file.csv');
@@ -43,6 +44,7 @@ SELECT * FROM READ_JSONL('/path/to/file.jsonl');
 SELECT * FROM READ_PARQUET('/path/to/file.parquet');
 SELECT * FROM READ_AVRO('/path/to/file.avro');
 SELECT * FROM READ_ORC('/path/to/file.orc');
+SELECT * FROM READ_VORTEX('/path/to/file.vortex');
 ```
 
 Rugo also reads and writes Parquet, CSV, and JSONL as a standalone library, and reads Avro and ORC — see [Using Rugo Standalone](/docs/guides/rugo-standalone).

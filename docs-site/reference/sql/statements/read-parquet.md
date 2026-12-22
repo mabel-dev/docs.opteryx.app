@@ -96,4 +96,5 @@ SELECT *
 - [Secret Management](/docs/reference/sql/advanced/adv-secret-management)
 - [READ_CSV](read-csv)
 - [READ_JSONL](read-jsonl)
+- [READ_VORTEX](read-vortex)
 - [CREATE TABLE](create-table)

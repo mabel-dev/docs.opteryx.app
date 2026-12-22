@@ -407,6 +407,9 @@
               "READ_PARQUET": "reference/sql/statements/read-parquet.md"
             },
             {
+              "READ_VORTEX": "reference/sql/statements/read-vortex.md"
+            },
+            {
               "REFRESH MATERIALIZED VIEW": "reference/sql/statements/refresh-materialized-view.md"
             },
             {

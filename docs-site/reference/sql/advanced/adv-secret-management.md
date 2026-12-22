@@ -130,8 +130,9 @@ returns it.
 ## Using a Secret
 
 [READ_PARQUET](/docs/reference/sql/statements/read-parquet),
-[READ_JSONL](/docs/reference/sql/statements/read-jsonl) and
-[READ_CSV](/docs/reference/sql/statements/read-csv) take
+[READ_JSONL](/docs/reference/sql/statements/read-jsonl),
+[READ_CSV](/docs/reference/sql/statements/read-csv) and
+[READ_VORTEX](/docs/reference/sql/statements/read-vortex) take
 `credentials => '<workspace>.<name>'`. The value is a string literal naming the secret,
 qualified with its workspace — not a column, an expression or a parameter — and it
 applies to `gs://` and `s3://` paths only. With it, glob patterns work on those paths.

@@ -108,4 +108,5 @@ SELECT *
 - [Secret Management](/docs/reference/sql/advanced/adv-secret-management)
 - [READ_CSV](read-csv)
 - [READ_PARQUET](read-parquet)
+- [READ_VORTEX](read-vortex)
 - [CREATE TABLE](create-table)
