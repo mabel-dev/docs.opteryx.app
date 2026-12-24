@@ -9,6 +9,7 @@ import {
   learnPaths,
   requiredMinutes,
 } from "@/app/lib/learnPaths";
+import { withCanonical } from "@/app/lib/pageMetadata";
 import { readMarkdownFile } from "@/app/lib/readMarkdownFile";
 import { renderMarkdownToHtml } from "@/app/lib/renderMarkdown";
 
@@ -29,10 +30,13 @@ export async function generateMetadata({ params }: Props) {
   if (!learnPath) {
     return { title: "Learn — Opteryx" };
   }
-  return {
-    title: `${learnPath.title} path — Learn — Opteryx`,
-    description: `${learnPath.headline}. ${learnPath.persona}`,
-  };
+  return withCanonical(
+    {
+      title: `${learnPath.title} path — Learn — Opteryx`,
+      description: `${learnPath.headline}. ${learnPath.persona}`,
+    },
+    `/learn/${learnPath.slug}`,
+  );
 }
 
 export default async function Page({ params }: Props) {

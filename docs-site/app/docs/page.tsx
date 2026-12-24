@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { learnPaths } from "@/app/lib/learnPaths";
+import { withCanonical } from "@/app/lib/pageMetadata";
 import { PHOSPHOR_PATHS, type PhosphorIconName } from "@/app/lib/phosphorIcons";
+
+export const metadata = withCanonical({}, "/docs");
 
 type DocSection = {
   title: string;

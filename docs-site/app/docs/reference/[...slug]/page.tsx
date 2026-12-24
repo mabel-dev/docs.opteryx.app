@@ -7,7 +7,7 @@ import { getReferenceDir } from '@/app/lib/getReferenceDir'
 import { getReferenceDocsPaths, getReferenceMdPathForDocsPath } from '@/app/lib/docsNav'
 import { listMarkdownSlugs } from '@/app/lib/listMarkdownSlugs'
 import { readMarkdownFile } from '@/app/lib/readMarkdownFile'
-import { markdownPageMetadata } from '@/app/lib/pageMetadata'
+import { markdownPageMetadata, withCanonical } from '@/app/lib/pageMetadata'
 
 type Props = {
   params: {
@@ -96,7 +96,9 @@ export async function generateMetadata({ params }: Props) {
   if (normalizedSlug.length === 0) return {}
 
   const found = referenceCandidates(normalizedSlug).find((candidate) => fs.existsSync(candidate))
-  return found ? markdownPageMetadata(found) : {}
+  return found
+    ? withCanonical(markdownPageMetadata(found), `/docs/reference/${normalizedSlug.join('/')}`)
+    : {}
 }
 
 export default async function Page({ params }: Props) {

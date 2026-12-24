@@ -13,7 +13,38 @@ JSON Lines — also called JSONL or NDJSON — is one JSON object per line:
 
 It's the usual shape for logs, event streams and API exports, because a writer can add a line without rewriting the file. The cost falls on the reader. A JSONL file has no schema, so the reader has to decide each column's type by looking at the values — and most JSONL problems are a reader deciding wrongly.
 
-This page uses the two readers that come from Opteryx:
+## With pandas or Plain Python
+
+If the file fits comfortably in memory, pandas reads it in one line. `lines=True` tells it there's one object per line:
+
+```python
+import pandas as pd
+
+df = pd.read_json("space_missions.jsonl", lines=True)
+```
+
+Without pandas, the standard library's `json` module does it. Parse one line at a time, and you can keep only the records you want:
+
+```python
+import json
+
+with open("space_missions.jsonl", encoding="utf-8") as f:
+    spacex = [r for r in map(json.loads, f) if r["Company"] == "SpaceX"]
+# 182 dictionaries
+```
+
+For a small, clean file, stop here. pandas looks at every value before choosing a type, so it gets `Price` right in the example file, and it converts `Lauched_at` to a timestamp because the name ends in `_at`.
+
+Use Rugo or Opteryx when you need something these don't do:
+
+- **Filter while reading.** `pd.read_json` builds every column of every row before you can drop any. `chunksize` limits how much it holds at once, but it still builds every column.
+- **Enforce types.** One `"N/A"` in a numeric column makes pandas return the whole column as `object`, with no error, even if you pass `dtype={"Price": "float64"}`. Rugo fails and names the row.
+- **Find or skip malformed lines.** pandas stops at a bad line without saying which one it was, and has no option to skip it.
+- **Query with SQL**, without loading the file into pandas first.
+
+## With Rugo or Opteryx
+
+The rest of this page uses the two readers that come from Opteryx:
 
 - **[Rugo](/docs/guides/rugo-standalone)** — the file reader inside Opteryx, published on its own. A native JSONL parser that can drop columns and rows as it reads. No SQL.
 - **[Opteryx](/docs/guides/querying-local-data)** — the SQL engine built on Rugo, running in your Python process. Use it when you want to aggregate, join or rank before the data reaches pandas.
@@ -26,7 +57,7 @@ Both hand results over as Arrow, which pandas converts directly.
 
 By the end of this page you'll be able to:
 
-- load a JSONL file into a pandas DataFrame with Rugo
+- load a JSONL file into a pandas DataFrame, with pandas alone or with Rugo
 - explain why a numeric column can come back as text, and fix it
 - read only the columns and rows you need
 - decide what happens to a malformed line
@@ -203,7 +234,8 @@ The quick `rugo convert space_missions.jsonl out.parquet` uses default inference
 
 | You want to... | Use |
 |---|---|
-| Load a file, or part of one, into pandas | Rugo `read_jsonl` with `columns` and `predicates` |
+| Load a small, clean file into pandas | `pd.read_json` with `lines=True` |
+| Load a large file, or part of one, into pandas | Rugo `read_jsonl` with `columns` and `predicates` |
 | Make sure columns get the right types | `explicit_schema`, or a larger `infer_sample_size` |
 | Aggregate, join or rank before loading | Opteryx `READ_JSONL` |
 | Query the same data repeatedly | Convert to Parquet with declared types, then query that |

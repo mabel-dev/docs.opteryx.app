@@ -2,12 +2,16 @@ import Link from "next/link";
 import TopNav from "@/app/components/TopNav";
 import Footer from "@/app/components/Footer";
 import { learnPaths, requiredMinutes } from "@/app/lib/learnPaths";
+import { withCanonical } from "@/app/lib/pageMetadata";
 
-export const metadata = {
-  title: "Learn — Opteryx",
-  description:
-    "Ordered learning paths through the Opteryx documentation for analysts, data engineers and developers, each ending in a hands-on exercise.",
-};
+export const metadata = withCanonical(
+  {
+    title: "Learn — Opteryx",
+    description:
+      "Ordered learning paths through the Opteryx documentation for analysts, data engineers and developers, each ending in a hands-on exercise.",
+  },
+  "/learn",
+);
 
 export default function Page() {
   return (

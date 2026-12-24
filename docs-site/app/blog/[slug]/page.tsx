@@ -8,8 +8,10 @@ import { listMarkdownSlugs } from "@/app/lib/listMarkdownSlugs";
 import { readMarkdownFile } from "@/app/lib/readMarkdownFile";
 import BlogPostTOC from "@/app/blog/BlogPostTOC";
 import CodeCopy from "@/app/components/CodeCopy";
-import { markdownPageMetadata } from "@/app/lib/pageMetadata";
+import { frontmatterCanonical, markdownPageMetadata, withCanonical } from "@/app/lib/pageMetadata";
+import { feedAlternates } from "@/app/blog/feedAlternates";
 import { getAuthor } from "@/app/lib/authors";
+import { getContentBlogDir } from "@/app/lib/getContentBlogDir";
 import AuthorAvatar from "@/app/components/AuthorAvatar";
 
 type Props = {
@@ -26,28 +28,6 @@ function normalizeSlug(slug: string | undefined): string {
     return "";
   }
   return slug.replace(/\.md$/i, "");
-}
-
-function getContentBlogDir(): string {
-  const cwd = process.cwd();
-  const possiblePaths = [
-    path.join(cwd, "content", "blog"),
-    path.join(cwd, "../content", "blog"),
-    path.join(cwd, "../docs-site/content/blog"),
-  ];
-
-  for (const contentDir of possiblePaths) {
-    try {
-      const stat = fs.statSync(contentDir);
-      if (stat && stat.isDirectory()) {
-        return contentDir;
-      }
-    } catch {
-      // Try next candidate
-    }
-  }
-
-  return path.join(cwd, "content", "blog");
 }
 
 function parseFrontmatter(source: string) {
@@ -143,7 +123,7 @@ export function generateStaticParams() {
 // ranking, via a `canonical:` frontmatter key. This exists because the rugo
 // log-analytics benchmark is published on both this site and rugo.dev; without
 // a canonical the two copies compete and a search engine picks between them
-// arbitrarily. Posts without the key emit no canonical.
+// arbitrarily. Posts without the key are their own canonical.
 export async function generateMetadata({ params }: Props) {
   const resolvedParams = await Promise.resolve(params);
   const normalizedSlug = normalizeSlug(resolvedParams?.slug);
@@ -152,12 +132,14 @@ export async function generateMetadata({ params }: Props) {
   const mdPath = path.join(getContentBlogDir(), normalizedSlug + ".md");
   if (!fs.existsSync(mdPath)) return {};
 
-  const metadata = markdownPageMetadata(mdPath);
-  const { frontmatter } = parseFrontmatter(fs.readFileSync(mdPath, "utf8"));
-  const canonical = frontmatter.canonical as string | undefined;
-  if (!canonical) return metadata;
-
-  return { ...metadata, alternates: { canonical } };
+  const canonical = frontmatterCanonical(mdPath);
+  return withCanonical(
+    {
+      ...markdownPageMetadata(mdPath),
+      alternates: { ...feedAlternates, ...(canonical && { canonical }) },
+    },
+    `/blog/${normalizedSlug}`,
+  );
 }
 
 export default async function Page({ params }: Props) {

@@ -4,7 +4,7 @@ import DocRenderer from '@/app/components/DocRenderer'
 import { getContentDocsDir } from '@/app/lib/getContentDocsDir'
 import { listMarkdownSlugs } from '@/app/lib/listMarkdownSlugs'
 import { readMarkdownFile } from '@/app/lib/readMarkdownFile'
-import { markdownPageMetadata } from '@/app/lib/pageMetadata'
+import { markdownPageMetadata, withCanonical } from '@/app/lib/pageMetadata'
 
 type Props = {
   params: {
@@ -41,7 +41,10 @@ export async function generateMetadata({ params }: Props) {
   const normalizedSlug = normalizeSlug(resolvedParams?.slug)
   if (normalizedSlug.length === 0) return {}
 
-  return markdownPageMetadata(path.join(getContentDocsDir(), ...normalizedSlug) + '.md')
+  return withCanonical(
+    markdownPageMetadata(path.join(getContentDocsDir(), ...normalizedSlug) + '.md'),
+    `/docs/${normalizedSlug.join('/')}`
+  )
 }
 
 export default async function Page({ params }: Props) {

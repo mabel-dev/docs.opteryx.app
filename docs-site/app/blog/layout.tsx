@@ -1,18 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import SiteHeader from "@/app/components/SiteHeader";
+import { feedAlternates } from "@/app/blog/feedAlternates";
 
 export const metadata = {
   title: { default: "Engineering Blog — Opteryx", template: "%s — Opteryx Blog" },
-  // Lets feed readers and cross-posting services find /blog/feed.xml from any
-  // blog page.
-  alternates: {
-    types: {
-      "application/rss+xml": [
-        { url: "https://docs.opteryx.app/blog/feed.xml", title: "Opteryx Engineering Blog" },
-      ],
-    },
-  },
+  alternates: feedAlternates,
 };
 
 export default function BlogLayout({

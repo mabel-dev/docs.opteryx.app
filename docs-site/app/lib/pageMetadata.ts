@@ -1,5 +1,6 @@
 import fs from 'fs'
 import type { Metadata } from 'next'
+import { SITE_URL } from '@/app/lib/site'
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n/
 
@@ -64,4 +65,21 @@ export function markdownPageMetadata(filePath: string): Metadata {
     metadata.description = description
   }
   return metadata
+}
+
+// The `canonical:` frontmatter key: another URL that should own the page's
+// search ranking.
+export function frontmatterCanonical(filePath: string): string | undefined {
+  const match = fs.readFileSync(filePath, 'utf8').match(FRONTMATTER)
+  return match ? frontmatterValue(match[1], 'canonical') : undefined
+}
+
+// Adds the canonical URL for a page served at `urlPath` ("/docs/guides/x").
+// Set per page, never in a layout: every page under the layout would inherit it
+// and claim to be a copy of that one URL.
+export function withCanonical(base: Metadata, urlPath: string): Metadata {
+  return {
+    ...base,
+    alternates: { canonical: `${SITE_URL}${urlPath}`, ...base.alternates },
+  }
 }

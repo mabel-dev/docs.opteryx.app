@@ -5,6 +5,10 @@ import { readMarkdownFile } from "@/app/lib/readMarkdownFile";
 import { getContentDocsDir } from "@/app/lib/getContentDocsDir";
 import { getAuthor } from "@/app/lib/authors";
 import AuthorAvatar from "@/app/components/AuthorAvatar";
+import { feedAlternates } from "@/app/blog/feedAlternates";
+import { withCanonical } from "@/app/lib/pageMetadata";
+
+export const metadata = withCanonical({ alternates: feedAlternates }, "/blog");
 
 function parseFrontmatter(source: string) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n/);
