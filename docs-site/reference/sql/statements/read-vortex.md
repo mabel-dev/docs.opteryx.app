@@ -87,6 +87,9 @@ with an error naming it. A query that doesn't read the column still runs.
 - Vortex is currently slower to query than Parquet in Opteryx. For data you query
   repeatedly, prefer Parquet. See
   [Starting the Journey to Vortex](/blog/2026-12-12-vortex-first-steps) for measurements.
+- To load a Vortex file from your machine into a table, use the
+  [Upload API](/docs/reference/api/upload-api). It accepts files up to 64 MB and stores
+  them as Parquet.
 - Vortex is an input format in SQL: tables that Opteryx writes are not stored as Vortex.
 - There is no `AS alias(col1, col2, ...)` form to rename columns — use `SELECT ... AS
   new_name` instead. A plain relation alias (`AS alias`, no column list) is supported.
