@@ -215,11 +215,12 @@ Look for `files pruned` in the output. A file whose min/max bounds can't match t
 
 ## What's Supported
 
-Iceberg support is read-only.
+A connected Iceberg catalog is read-only unless you allow writes ([below](#allowing-writes)).
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | Writes: `CREATE`, `INSERT`, `UPDATE`, `DELETE`, `DROP` |
+| `SELECT`, joins, aggregates, `EXPLAIN` | `UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` |
+| `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, when writes are allowed | Writes to partitioned tables or nested columns |
 | File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with merge-on-read delete files |
 | Iceberg v1 and v2 tables, partitioned or not | A few nested column shapes (below) |
 | Parquet, Avro and ORC data files | Iceberg views, and vended credentials |
@@ -230,6 +231,13 @@ Iceberg support is read-only.
 A table with merge-on-read delete files is **refused rather than read**, because reading it without applying the deletes would return deleted rows. PyIceberg never writes them. Spark, Flink and Trino can, so this is the limitation you're most likely to meet on a table they wrote.
 
 A `struct`, a `map`, and a list of structs or maps are read as JSON text. A list of booleans, numbers or strings is read as an array. Three shapes aren't read: a `map` whose keys aren't strings, a list of lists, and a list of any other type, such as dates. A table with one of those columns can't be read, even by a query that touches only its other columns.
+
+### Allowing writes
+
+Writes are off by default, and a statement that would change a table is refused before its query runs.
+
+- **On the hosted service**, a workspace owner runs `ALTER WORKSPACE <workspace> SET writes TO ON`, or uses the **Allow writes** switch in Studio. See [Allowing Writes](/docs/guides/connecting-an-iceberg-catalog#allowing-writes).
+- **When you run Opteryx yourself**, pass `access="read_write"` to `register_workspace`, beside the catalog's other settings. `ALTER WORKSPACE` doesn't apply there, because the catalog has nowhere to keep the setting.
 
 ### Already have Parquet files?
 

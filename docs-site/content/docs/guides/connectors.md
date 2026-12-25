@@ -62,7 +62,7 @@ for morsel in session.execute_to_morsels("SELECT * FROM warehouse.sales.orders")
 | `MabelConnector` | Mabel-partitioned datasets | |
 | `PostgresConnector` | Tables in a PostgreSQL or PostgreSQL-compatible database (experimental) | |
 | `FirestoreConnector` | Collections in a Google Cloud Firestore database | |
-| `OpteryxConnector` + `IcebergMetastore` | Tables in an Apache Iceberg catalog — REST, SQL, Hive or Glue (needs `opteryx-iceberg`) | |
+| `OpteryxConnector` + `IcebergMetastore` | Tables in an Apache Iceberg catalog — REST, SQL, Hive or Glue (needs `opteryx-iceberg`) | With `access="read_write"` |
 
 **Writable** means the connector supports DDL and DML — `CREATE TABLE`, `INSERT`,
 `DROP`, `TRUNCATE`. A statement that writes through a non-writable connector is
@@ -256,7 +256,9 @@ yourself, because the registered prefix fills it in. The table files themselves
 are read with Opteryx's own storage clients.
 
 Reads are supported, including time travel (`VERSION AS OF`, `TIMESTAMP AS OF`),
-`SHOW SNAPSHOTS` and pruning from manifest bounds. Writes are not. A table with
+`SHOW SNAPSHOTS` and pruning from manifest bounds. Writes are refused unless you
+add `access="read_write"`; see
+[What's Supported](/docs/guides/querying-iceberg#whats-supported). A table with
 merge-on-read delete files is refused rather than read, because reading it would
 return deleted rows. Spark, Flink and Trino can all write delete files. A table
 with any nested column (struct, map or list) can't be read yet.

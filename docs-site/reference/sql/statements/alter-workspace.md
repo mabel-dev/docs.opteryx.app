@@ -1,6 +1,6 @@
 ---
 title: ALTER WORKSPACE Statement — Opteryx Reference
-description: SQL ALTER WORKSPACE statement syntax and examples for setting workspace-level properties such as deletion_protection, egress_protection, maintenance and listed in Opteryx
+description: SQL ALTER WORKSPACE statement syntax and examples for setting workspace-level properties such as deletion_protection, egress_protection, maintenance, listed and writes in Opteryx
 ---
 
 # ALTER WORKSPACE
@@ -29,11 +29,12 @@ ALTER WORKSPACE <source> DROP SECURE <object>;
 | `egress_protection` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `ON` | Refuse automated copies of this workspace's data into another workspace |
 | `maintenance` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `ON` | Let the platform keep this workspace's data compacted (Opteryx storage only) |
 | `listed` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `ON` | Show this workspace in dataset listings — the catalog tree, pickers, `$metadata` |
+| `writes` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `OFF` | Let Opteryx write to the Iceberg catalog this workspace is connected to (Iceberg workspaces only) |
 
 Only the properties listed above can be set. Any other name is rejected when the query is
 planned, so a typo cannot quietly become a new, meaningless property.
 
-Two of the four are **protections, and both default to `ON`**. That is deliberate and
+Two of the five are **protections, and both default to `ON`**. That is deliberate and
 uniform: every workspace property named `..._protection` is safe when on, so you can scan a
 workspace's settings for `OFF` without having to reason about which way each one points. A
 workspace you have never configured is protected on both counts.
@@ -57,6 +58,10 @@ It defaults to `ON` for the opposite reason the protections do. Theirs is "unset
 protect"; this one follows the status quo, because the two mistakes are not equal — an
 unlisted workspace that shows up is clutter, while a listed one that vanishes is your data
 disappearing out of your own catalog.
+
+`writes` is the only property that is `OFF` until you turn it on: a connected catalog is
+yours, and Opteryx reads it without changing it unless an owner says otherwise. See
+[Writes](#writes) below.
 
 `TRUE` and `FALSE` are accepted as synonyms for `ON` and `OFF`.
 
@@ -88,6 +93,11 @@ ALTER WORKSPACE landing SET egress_protection TO OFF;
 ### Stop the Platform Compacting a Workspace
 ~~~sql
 ALTER WORKSPACE landing SET maintenance TO OFF;
+~~~
+
+### Allow Writes to a Connected Iceberg Catalog
+~~~sql
+ALTER WORKSPACE lake SET writes TO ON;
 ~~~
 
 ## Deletion Protection
@@ -244,6 +254,40 @@ reach the workspace, since it says nothing about who holds access to it.
 
 On a workspace backed by an external catalog the value is not meaningful: `true` there says
 the platform holds the access, not that anything is being compacted.
+
+## Writes
+
+`writes` decides whether Opteryx may change the Iceberg catalog a workspace is
+[connected to](/docs/guides/connecting-an-iceberg-catalog). It is `OFF` until an owner
+turns it on.
+
+~~~sql
+ALTER WORKSPACE lake SET writes TO ON;    -- allow writes
+ALTER WORKSPACE lake SET writes TO OFF;   -- read-only again
+~~~
+
+While it is off, every statement that would change the catalog is refused when it is
+planned. Its query never runs, and your catalog is not asked for anything. The error gives
+the statement to run:
+
+~~~
+Workspace `lake` is connected to its Iceberg catalog read-only, so nothing was changed.
+A workspace owner can allow writes with `ALTER WORKSPACE lake SET writes TO ON`.
+~~~
+
+Turning it on gives nobody a new permission. Each person still needs a role that allows the
+statement, and the credential or identity Opteryx connects with still needs write access to
+your catalog and its storage. [Allowing Writes](/docs/guides/connecting-an-iceberg-catalog#allowing-writes)
+lists the statements that work.
+
+**It applies to Iceberg workspaces only.** On any other workspace the statement is refused,
+because it would do nothing: who can write to Opteryx storage is decided by grants, and the
+other connected databases are always read-only.
+
+The setting belongs to the workspace, not to the connection settings, so changing those
+settings leaves it as it was. In the web app it is the **Allow writes** switch on the
+workspace's Metastore card. Owners can change it; everyone else who can see the workspace
+can see whether it is on.
 
 ## SECURE: The Sanctioned Exemption
 

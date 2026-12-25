@@ -21,21 +21,22 @@ By the end of this page you'll be able to:
 
 ## What You Get, and What You Don't
 
-Connected catalogs are **read-only**.
+Connected catalogs are **read-only by default**. An owner can [allow writes](#allowing-writes).
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `CREATE`, `INSERT`, `UPDATE`, `DELETE`, `DROP` |
+| `SELECT`, joins, aggregates, `EXPLAIN` | `UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` |
+| `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Writes to partitioned tables or nested columns |
 | Predicate pushdown and file pruning from Iceberg statistics | Materialized views, triggers, webhooks on these tables |
 | Datasets listed in Studio and over [OData](/docs/guides/querying-via-odata) | Iceberg views |
 | Cross-workspace joins against your Opteryx-hosted data | A few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
 
-A query that writes to a connected workspace is refused when it is planned, so nothing runs half-way; it does not fall back to Opteryx storage.
+Until writes are allowed, a query that writes to a connected workspace is refused when it is planned, so nothing runs half-way; it does not fall back to Opteryx storage.
 
 ## Before You Start
 
 - **An Iceberg REST catalog reachable over the public internet, on `https`.** Opteryx will not send a credential over an unencrypted connection, and it refuses addresses that resolve to private, loopback, or link-local ranges. A catalog inside your VPC with no public endpoint cannot be reached.
-- **Read access for whichever identity you choose below**, on both the catalog and the object storage holding its data files.
+- **Read access for whichever identity you choose below**, on both the catalog and the object storage holding its data files. Give it write access only if you plan to [allow writes](#allowing-writes).
 - **Workspace ownership.** Binding a catalog can carry a credential and redefines where a workspace's data comes from, so only a workspace *owner* can do it. Owners and admins can read the settings, test the connection, and refresh the dataset list.
 
 ## The Choice Is Made When the Workspace Is Created
@@ -117,6 +118,33 @@ OPTIMIZATIONS
 
 [Access policies](/docs/core-concepts/access-and-permissions) apply exactly as they do to Opteryx-hosted workspaces — the connected catalog is a source of tables, not a bypass of permissions.
 
+## Allowing Writes
+
+Opteryx only reads a connected catalog until a workspace owner turns writes on:
+
+```sql
+ALTER WORKSPACE polaris_test SET writes TO ON;
+```
+
+In Studio, it's the **Allow writes** switch on the workspace's Metastore card in Manage workspaces. Owners can change it, and everyone else who can see the workspace can see whether it's on. Turn it off again with `SET writes TO OFF`.
+
+With writes on, these statements work on your Iceberg tables:
+
+- `CREATE SCHEMA` and `DROP SCHEMA`
+- `CREATE TABLE`, `CREATE TABLE … AS SELECT` and `CREATE OR REPLACE TABLE … AS SELECT`
+- `INSERT INTO`
+- `TRUNCATE TABLE` and `DROP TABLE`
+
+`UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` and materialized views don't work on Iceberg tables, and neither do writes to partitioned tables or nested columns.
+
+Turning writes on isn't the only thing a write needs:
+
+- **The person running it needs a role that allows it**, exactly as in an Opteryx-hosted workspace. The setting grants nobody anything.
+- **The credential Opteryx uses needs write access** in your catalog. If your catalog refuses, the error says so and includes its message.
+- **Opteryx's own identity needs write access to the storage**, because it writes the data files itself.
+
+With writes off, a write fails before its query runs, and the error gives an owner the statement to run.
+
 ## Example: Apache Polaris
 
 [Apache Polaris](https://polaris.apache.org/) implements the REST spec's OAuth2 client-credentials flow, so all you store is a principal's client secret — the token exchange is handled for you.
@@ -140,7 +168,7 @@ Three settings worth explaining:
 - **`scope`** is Polaris's own principal-role scope; without it the token carries no role.
 - **`header.X-Iceberg-Access-Delegation` is deliberately empty.** It opts out of Polaris credential vending, so Polaris serves metadata only and Opteryx reads the data files with its own identity. Leave it out and the client asks for vended credentials by default.
 
-Grant the principal read-only access. Opteryx never writes.
+Grant the principal read-only access unless you plan to [allow writes](#allowing-writes). Opteryx doesn't write to your catalog until an owner turns that on.
 
 ## Example: Google BigLake
 
@@ -267,9 +295,12 @@ curl https://control.opteryx.app/v1/workspaces/analytics/catalog \
   "version": 1755648000000,
   "updated_by": "you@example.com",
   "listing_synced_at_ms": 1755648120000,
-  "listing_count": 42
+  "listing_count": 42,
+  "writes": false
 }
 ```
+
+`writes` is whether Opteryx may write to the catalog. It's reported here but not set here: a config containing `access` is refused, and [`ALTER WORKSPACE … SET writes`](/docs/reference/sql/statements/alter-workspace#writes) changes it.
 
 Refreshing the dataset list reports what changed:
 
@@ -284,7 +315,7 @@ curl -X POST https://control.opteryx.app/v1/workspaces/analytics/catalog/sync \
 
 `unreadable` counts tables your catalog listed but would not open — usually a permissions gap on those specific tables, or a type Opteryx doesn't read. They keep whatever detail an earlier refresh stored.
 
-There is no SQL for any of this. There is no `ALTER WORKSPACE … SET CATALOG`, deliberately: a binding write can carry a secret, and secrets in query text end up wherever query text goes.
+There is no SQL for the connection itself. There is no `ALTER WORKSPACE … SET CATALOG`, deliberately: a binding write can carry a secret, and secrets in query text end up wherever query text goes. Allowing writes carries no secret, so it is SQL.
 
 ## Billing
 
@@ -302,6 +333,8 @@ Query and processing charges are the same as for any workspace — see the [Cost
 | `biglake.tables.get denied` | `roles/biglake.viewer` again — the grant is right, it has not reached Opteryx yet. |
 | `storage.objects.get denied` | `roles/storage.objectViewer` on the warehouse bucket. |
 | `Parquet pipeline error: HTTP 403` | The data files, read after the catalog. The last to clear, and usually a token that predates your grant. |
+
+**"… is connected to its Iceberg catalog read-only, so nothing was changed."** Writes are off, which is the default. A workspace owner can [allow them](#allowing-writes).
 
 **"Dataset not found" on a table you know exists.** The dataset list is stale, or the table is outside the namespaces your credential can list. Refresh the dataset list; the error tells you how old it is.
 
