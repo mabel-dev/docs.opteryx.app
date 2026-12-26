@@ -1,6 +1,6 @@
 ---
 title: Monitoring opteryx.app — A Faster Way to Search Web Traffic Logs
-description: We needed to calculate rolling response times for opteryx.app from 1 GB of JSONL logs. Rugo did it in 1 second where pandas took 13 and grep couldn't do the stats at all.
+description: We needed rolling response times from 1 GB of JSONL logs. Rugo took 1 second, pandas took 13, and grep couldn't do the stats at all.
 date: 2026-07-10
 author: Justin Joyce
 role: Opteryx Engineering

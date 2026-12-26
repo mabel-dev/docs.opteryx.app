@@ -1,6 +1,6 @@
 ---
 title: Bronze Is the File — A Medallion Pipeline for Our Own Logs
-description: Our platform logs feed billing, auditing and health dashboards. We rebuilt the ingest as a medallion — raw lines in bronze, SQL tasks for silver and gold — and found two bugs that had been losing data in the old one.
+description: We rebuilt our log ingest as a medallion pipeline, with raw lines in bronze and SQL tasks for silver and gold, and found two bugs that had been losing data.
 date: 2026-10-02
 author: Justin Joyce
 role: Opteryx Engineering

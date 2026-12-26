@@ -1,6 +1,6 @@
 ---
 title: Iceberg Redux
-description: Opteryx's catalog started life as an Apache Iceberg catalog, then grew away from the format. Here's why it diverged, what we had to change to read Iceberg tables again, and how native Avro reading (and now writing) in Rugo made the integration fast.
+description: Opteryx's catalog began as an Apache Iceberg catalog, then diverged. Why it did, what it took to read Iceberg again, and how native Avro made it fast.
 date: 2026-10-17
 author: Justin Joyce
 role: Opteryx Engineering

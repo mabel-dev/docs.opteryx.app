@@ -1,6 +1,6 @@
 ---
 title: Where Does random() Run? One Query Shows the Optimizer's Hand
-description: SELECT COUNT(*) FROM one_thousand JOIN one_thousand ON random() < 0.5 has no single right answer. What an engine returns depends on where its optimizer puts random(). One SQL statement runs the experiment 1,000 times in 0.37 seconds and shows that Opteryx evaluates it once per joined row.
+description: A join on random() < 0.5 has no single right answer; it depends on the optimizer. One SQL statement shows Opteryx evaluates random() once per joined row.
 date: 2026-12-05
 author: Justin Joyce
 role: Opteryx Engineering

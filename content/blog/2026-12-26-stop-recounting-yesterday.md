@@ -1,6 +1,6 @@
 ---
 title: Stop Recounting Yesterday
-description: A security summary on our platform was rebuilt from scratch about 300 times a day, to update numbers that had mostly stopped changing. We replaced the rebuild with a merge over the last few days. Compute for that job fell by 90%, and it went from writing a new version on every run to writing one on about one run in six.
+description: A security summary was rebuilt from scratch about 300 times a day. Replacing the rebuild with a merge over the last few days cut that job's compute by 90%.
 date: 2026-12-26
 author: Justin Joyce
 role: Opteryx Engineering

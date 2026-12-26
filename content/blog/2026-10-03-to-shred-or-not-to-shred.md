@@ -1,6 +1,7 @@
 ---
 title: To Shred or Not to Shred
-description: On JSONBench, Opteryx queries raw NDJSON with no load step and ranks fourth of nine at 100 million documents. Here's what the engines above it do before the first query, and how we get close without it.
+search_title: To Shred or Not to Shred: JSONBench on Raw NDJSON
+description: On JSONBench, Opteryx queries raw NDJSON with no load step and ranks fourth of nine at 100 million documents. Here's what the engines above it do first.
 date: 2026-10-03
 author: Justin Joyce
 role: Opteryx Engineering

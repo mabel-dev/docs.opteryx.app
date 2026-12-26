@@ -1,6 +1,6 @@
 ---
 title: IP Addresses Are Just Integers — And That's the Whole Design
-description: Opteryx now has a native IPV4 type, CIDR containment, IP_TRUNC and CIDR_AGG. The type is a uint32 with a label, which is why almost none of the engine had to learn anything.
+description: Opteryx has a native IPV4 type, CIDR containment, IP_TRUNC and CIDR_AGG. The type is a labelled uint32, so almost none of the engine had to change.
 date: 2026-08-09
 author: Justin Joyce
 role: Opteryx Engineering

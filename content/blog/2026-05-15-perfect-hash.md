@@ -1,6 +1,6 @@
 ---
 title: A Toolbox of Hash Structures — Why One Hash Table Isn't Enough
-description: How replacing a single general-purpose hash table with a family of specialised structures — including a direct-addressed bit-array — drove meaningful performance gains across joins, filters, and deduplication in Opteryx.
+description: Opteryx replaced one general-purpose hash table with a family of specialised ones, including a direct-addressed bit array, to speed up joins and filters.
 date: 2026-05-15
 author: Justin Joyce
 role: Opteryx Engineering

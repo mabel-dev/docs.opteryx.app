@@ -1,6 +1,6 @@
 ---
 title: Rugo Ships Standalone — The Work Behind the Second Wheel
-description: Rugo — Opteryx's Parquet/CSV/JSONL file engine — is now publishable as its own PyPI package, built from the same source tree as opteryx_core, with opteryx_core left completely untouched.
+description: Rugo, Opteryx's Parquet, CSV and JSONL file engine, can now ship as its own PyPI package, built from the same source tree as opteryx_core.
 date: 2026-07-03
 author: Justin Joyce
 role: Opteryx Engineering

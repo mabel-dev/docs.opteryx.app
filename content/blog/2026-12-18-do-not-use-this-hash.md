@@ -1,6 +1,6 @@
 ---
 title: Do Not Use This Hash
-description: Two different 12-letter strings were landing in the same GROUP BY group, because Opteryx's keyed operators trust a 64-bit hash as the key. Here's why we keep trusting the hash, why it now has 128 bits, and gryponyx, the function that makes them. It works in four length tiers, strings of 15 bytes or less get a permutation instead of a hash, and SMHasher found two flaws in it that our own tests missed. We cover what it borrows from gxhash, what it costs, and how long you'd wait for a collision at a billion keys a minute.
+description: Two different 12-letter strings landed in the same GROUP BY group. Why Opteryx still trusts a hash as the key, why it's now 128 bits, and what gryponyx costs.
 date: 2026-12-18
 author: Justin Joyce
 role: Opteryx Engineering

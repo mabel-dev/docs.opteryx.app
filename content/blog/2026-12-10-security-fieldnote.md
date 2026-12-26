@@ -1,6 +1,7 @@
 ---
 title: Our Security Posture Is a Query Now
-description: We already recorded what we deploy, how our cloud is configured and who touched what. We turned those tables into one live fieldnote that answers a single question first, is there anything an attacker could use against us today, and then shows its working, from attack paths to runtimes that have run out of support. None of it needed anything special: it's views, public data and a fieldnote, and you can build the same over your own estate.
+search_title: Our Security Posture Is a Query Now: A Live Dashboard in SQL
+description: One live page shows whether an attacker could use anything against us today. Built from SQL views, public CVE data and a fieldnote, and you can copy it.
 date: 2026-12-10
 author: Justin Joyce
 role: Opteryx Engineering

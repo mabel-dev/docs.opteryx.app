@@ -1,6 +1,6 @@
 ---
 title: The Rows UNNEST Forgets
-description: Changing the elements of an array in SQL usually means exploding it with UNNEST and rebuilding it with ARRAY_AGG, and that quietly drops every row with nothing left to rebuild. Opteryx now has array lambdas, TRANSFORM, FILTER, ANY_MATCH and ALL_MATCH, which keep every row. Here's how they work, why we don't use the arrow syntax, and the slowdown that testing on real data turned up.
+description: Rebuilding arrays with UNNEST and ARRAY_AGG quietly drops rows. Opteryx's array lambdas, TRANSFORM, FILTER, ANY_MATCH and ALL_MATCH, keep every one.
 date: 2026-12-23
 author: Justin Joyce
 role: Opteryx Engineering

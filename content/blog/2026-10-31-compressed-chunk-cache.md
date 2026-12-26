@@ -1,6 +1,6 @@
 ---
 title: Keeping the Compressed Bytes Made Repeat Queries 4x Faster
-description: Our chunk cache now holds a remote chunk compressed until it proves it'll be used again. A repeat skips the network, and the change let the cache take on the big scans it used to turn away. Hot ClickBench runs over S3 dropped to 0.23x of their old time.
+description: Our chunk cache now keeps remote data compressed until it's used again. Hot ClickBench runs over S3 dropped to 0.23x of their old time.
 date: 2026-10-31
 author: Justin Joyce
 role: Opteryx Engineering

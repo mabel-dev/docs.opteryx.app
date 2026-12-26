@@ -1,6 +1,6 @@
 ---
 title: How a Python SQL Engine Got to the Top of ClickBench
-description: Opteryx's planner is Python and its execution is native. How we measure performance, A/B test across architectures, try ideas to see if they work, and tune every layer from file layout to cache lines to cost estimates.
+description: Opteryx's planner is Python and its execution is native. How we measure, A/B test across architectures and tune every layer, from file layout to cache lines.
 date: 2026-10-24
 author: Justin Joyce
 role: Opteryx Engineering

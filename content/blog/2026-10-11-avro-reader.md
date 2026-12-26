@@ -1,6 +1,6 @@
 ---
 title: Avro Deserves Better Than a Dict per Record
-description: Avro is everywhere data moves - Iceberg manifests, Kafka sinks, event pipelines - yet Python's readers all hand it back one dictionary at a time. Here's what Rugo and Opteryx's new Avro reader means if you use Iceberg, keep Avro files in a bucket, or just read Avro in Python.
+description: Python's Avro readers return one dictionary per record. What the new Avro reader in Rugo and Opteryx means for Iceberg, files in a bucket, and plain Python.
 date: 2026-10-11
 author: Justin Joyce
 role: Opteryx Engineering

@@ -1,6 +1,6 @@
 ---
 title: Moving the Database Next to the Worker Took 800ms Off Every Request
-description: Our Firestore databases lived in London and a US multi-region while the services that read them ran in us-east1. We moved them into the same region in two steps, built a platform-wide maintenance switch to do it safely, split up a database that had become a junk drawer, and watched response times on every Firestore-backed service fall from over a second to about 300ms.
+description: Our Firestore databases were in London and a US multi-region, away from the services reading them. Moving them cut responses from over 1 second to about 300ms.
 date: 2026-11-14
 author: Justin Joyce
 role: Opteryx Engineering

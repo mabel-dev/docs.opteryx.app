@@ -8,7 +8,18 @@ import AuthorAvatar from "@/app/components/AuthorAvatar";
 import { feedAlternates } from "@/app/blog/feedAlternates";
 import { withCanonical } from "@/app/lib/pageMetadata";
 
-export const metadata = withCanonical({ alternates: feedAlternates }, "/blog");
+export const metadata = withCanonical(
+  {
+    title: {
+      absolute:
+        "Opteryx Engineering Blog: ClickBench, Parquet, Iceberg and SQL Internals",
+    },
+    description:
+      "Engineering notes from Opteryx: ClickBench and JSONBench results, Parquet and Iceberg internals, query planning, and running security on SQL.",
+    alternates: feedAlternates,
+  },
+  "/blog",
+);
 
 function parseFrontmatter(source: string) {
   const match = source.match(/^---\n([\s\S]*?)\n---\n/);

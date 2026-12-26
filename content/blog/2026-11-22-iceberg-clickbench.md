@@ -1,6 +1,7 @@
 ---
 title: We Wrote the Table, Then Ran the Fastest Hot Queries on It
-description: ClickBench now has an Iceberg cohort, where each engine writes the table and then queries it. Opteryx is first of ten on hot runs, second on combined and third on cold. Here's what that view measures, where we win and lose against ClickHouse, and why our cold runs are slow.
+search_title: ClickBench on Iceberg Tables: Where We Win and Lose
+description: In ClickBench's Iceberg view, each engine writes the table and then queries it. Opteryx is first of ten on hot runs, third on cold. Where we win and lose.
 date: 2026-11-22
 author: Justin Joyce
 role: Opteryx Engineering

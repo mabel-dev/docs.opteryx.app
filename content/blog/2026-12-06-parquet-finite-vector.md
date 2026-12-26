@@ -1,6 +1,7 @@
 ---
 title: Parquet Has a Vector Type Now. We Write It.
-description: Parquet gained FINITE_VECTOR in November - a fixed-length, non-null, finite list. Rugo and Opteryx now read and write it for embeddings. Here's what the type promises, what it saved us, and which readers can't open the files yet.
+search_title: Parquet Has a Vector Type Now: FINITE_VECTOR for Embeddings
+description: Parquet now has FINITE_VECTOR, a fixed-length vector type for embeddings. What it promises, what it saved us, and which readers can't open the files yet.
 date: 2026-12-06
 author: Justin Joyce
 role: Opteryx Engineering

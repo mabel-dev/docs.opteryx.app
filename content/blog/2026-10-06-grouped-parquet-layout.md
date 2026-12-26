@@ -1,6 +1,7 @@
 ---
 title: One Number, Two Jobs
-description: Row-group size in Parquet was doing two jobs for Opteryx - setting how many requests we make to object storage, and setting the size of every morsel the engine works on. We changed the file layout so the two can be set separately.
+search_title: One Number, Two Jobs: Parquet Row-Group Size
+description: Parquet row-group size was setting both our object storage requests and the engine's morsel size. We changed the file layout so each can be set separately.
 date: 2026-10-06
 author: Justin Joyce
 role: Opteryx Engineering

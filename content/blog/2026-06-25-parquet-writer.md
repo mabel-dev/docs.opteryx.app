@@ -1,6 +1,6 @@
 ---
 title: The Last Place Arrow Lived
-description: Opteryx now writes Parquet, CSV and JSONL entirely on its own. Removing the final PyArrow dependency wasn't about cleanliness — it was about owning the part of a query engine that decides how fast tomorrow's reads will be.
+description: Opteryx now writes Parquet, CSV and JSONL without PyArrow. Owning the writer means owning the choices that decide how fast tomorrow's reads will be.
 date: 2026-06-26
 author: Justin Joyce
 role: Opteryx Engineering

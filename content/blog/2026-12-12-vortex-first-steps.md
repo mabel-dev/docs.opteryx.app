@@ -1,6 +1,6 @@
 ---
 title: Starting the Journey to Vortex
-description: Vortex is a columnar file format built around lightweight encodings and fine-grained statistics. Rugo and Opteryx now read it and write it, with our own C++ implementation of the format. Here's why we built it ourselves, how far three days got us, and how far there still is to go.
+description: Rugo and Opteryx now read and write Vortex, a columnar file format, with our own C++ implementation. Why we built it, how far we got, and what's left.
 date: 2026-12-12
 author: Justin Joyce
 role: Opteryx Engineering

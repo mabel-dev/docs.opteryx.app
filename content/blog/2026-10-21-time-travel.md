@@ -1,6 +1,6 @@
 ---
 title: Time Travel and Temporal Tables
-description: Opteryx doesn't keep a history table. Every commit is a snapshot, and time travel is choosing which one to read. How a snapshot is built, what its timeline does and doesn't mean, and how to replay the data behind a past decision and compare it with what you know now.
+description: In Opteryx, every commit is a snapshot and time travel is choosing which to read. How snapshots work, and how to replay the data behind a past decision.
 date: 2026-10-21
 author: Justin Joyce
 role: Opteryx Engineering

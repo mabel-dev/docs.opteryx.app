@@ -1,6 +1,6 @@
 ---
 title: Tyran a Regex
-description: Opteryx had three regex paths. Each one took only the shapes it was fast at and refused everything else. Tyran replaces them with one engine. It parses with RE2, runs patterns itself, and picks a tier for each pattern at plan time. Here's what it runs, where it's fast, and where we kept the old code because tyran lost.
+description: Tyran replaces Opteryx's three regex paths with one engine that picks a tier for each pattern at plan time. Where it's fast, and where we kept the old code.
 date: 2026-12-08
 author: Justin Joyce
 role: Opteryx Engineering

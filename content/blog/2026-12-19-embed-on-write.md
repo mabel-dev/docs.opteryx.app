@@ -1,6 +1,7 @@
 ---
 title: Embed on Write, Search by Reading
-description: Opteryx's vector search now stores embeddings in the data file when rows are written, and only embeds the question at search time. We moved our agent's memory to a model 27 times larger to get better answers. It works well for a few facts at a time. For a whole table at once, we don't recommend it yet, and here's why.
+search_title: Embed on Write: Vector Search in SQL
+description: Opteryx stores embeddings in the data file on write, so search only embeds the question. It works well for a few facts at a time, not yet for whole tables.
 date: 2026-12-19
 author: Justin Joyce
 role: Opteryx Engineering

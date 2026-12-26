@@ -8,7 +8,13 @@ import { listMarkdownSlugs } from "@/app/lib/listMarkdownSlugs";
 import { readMarkdownFile } from "@/app/lib/readMarkdownFile";
 import BlogPostTOC from "@/app/blog/BlogPostTOC";
 import CodeCopy from "@/app/components/CodeCopy";
-import { frontmatterCanonical, markdownPageMetadata, withCanonical } from "@/app/lib/pageMetadata";
+import {
+  frontmatterCanonical,
+  markdownPageMetadata,
+  socialImage,
+  withCanonical,
+} from "@/app/lib/pageMetadata";
+import { SITE_URL } from "@/app/lib/site";
 import { feedAlternates } from "@/app/blog/feedAlternates";
 import { getAuthor } from "@/app/lib/authors";
 import { getContentBlogDir } from "@/app/lib/getContentBlogDir";
@@ -118,7 +124,9 @@ export function generateStaticParams() {
     .map((slug) => ({ slug: slug.join("/") }));
 }
 
-// The post's title and description become its <title> and meta description.
+// The post's title and description become its <title> and meta description. An
+// optional `search_title:` replaces the title in the <title> tag only; the
+// headline, index card, feed and social card keep `title`.
 // A post can also name another URL as the copy that should own its search
 // ranking, via a `canonical:` frontmatter key. This exists because the rugo
 // log-analytics benchmark is published on both this site and rugo.dev; without
@@ -133,9 +141,16 @@ export async function generateMetadata({ params }: Props) {
   if (!fs.existsSync(mdPath)) return {};
 
   const canonical = frontmatterCanonical(mdPath);
+  const { frontmatter } = parseFrontmatter(fs.readFileSync(mdPath, "utf8"));
   return withCanonical(
     {
       ...markdownPageMetadata(mdPath),
+      openGraph: {
+        type: "article",
+        title: frontmatter.title,
+        publishedTime: frontmatter.date,
+        images: [socialImage(frontmatter.image, frontmatter.title)],
+      },
       alternates: { ...feedAlternates, ...(canonical && { canonical }) },
     },
     `/blog/${normalizedSlug}`,
@@ -180,8 +195,34 @@ export default async function Page({ params }: Props) {
   const latest = posts[0];
   const showLatest = latest && latest.slug !== normalizedSlug;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: frontmatter.title,
+    description: frontmatter.description,
+    datePublished: postDate,
+    image: socialImage(frontmatter.image, frontmatter.title).url,
+    url: frontmatterCanonical(mdPath) ?? `${SITE_URL}/blog/${normalizedSlug}`,
+    author: {
+      "@type": "Person",
+      name: author.name,
+      ...(author.github && { url: `https://github.com/${author.github}` }),
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Opteryx",
+      url: "https://opteryx.app",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="post-shell">
         {/* Left meta rail */}
         <aside className="post-meta-rail">
@@ -284,7 +325,8 @@ export default async function Page({ params }: Props) {
               <code>pip install opteryx-core</code> and query from Python.
             </p>
             <div className="actions">
-              <a href="https://opteryx.app/studio/?q=C3b1cXUOUXD2D_UL0dDSVHAL8vdVUCnIScxLLSm2BgA" className="cta-primary">
+              {/* from=blog: opteryx.app's attribution.js records where the visit came from. */}
+              <a href="https://opteryx.app/studio/?q=C3b1cXUOUXD2D_UL0dDSVHAL8vdVUCnIScxLLSm2BgA&from=blog" className="cta-primary">
                 Run your first query &rarr;
               </a>
               <Link href="/docs/getting-started/first-query" className="cta-secondary">

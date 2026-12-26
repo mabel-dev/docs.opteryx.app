@@ -1,6 +1,6 @@
 ---
 title: Our Coding Agent's Memory Now Lives in Opteryx
-description: The coding agent that assists with Opteryx development had built up a thousand memory files on one laptop. We made them searchable through OData $search, the agent now gets the right memory at the right moment, on any machine.
+description: Our coding agent had a thousand memory files on one laptop. We made them searchable with OData $search, so it gets the right memory on any machine.
 date: 2026-12-04
 author: Justin Joyce
 role: Opteryx Engineering

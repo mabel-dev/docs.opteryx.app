@@ -1,6 +1,6 @@
 ---
 title: Rugo Runs in the Browser - A 1.4 GB Parquet File's Schema in Two Requests
-description: Rugo's Parquet, ORC and Avro readers are now on npm, compiled to WebAssembly from the same C++ that ships in the Python wheel. A page can read the schema of a 1.4 GB Parquet file by fetching 0.17% of it, then decode just the columns it wants. Here's what you can do with it, how it was built, and what it doesn't do yet.
+description: Rugo's Parquet, ORC and Avro readers now run in the browser through WebAssembly. A page can read a 1.4 GB Parquet file's schema by fetching 0.17% of it.
 date: 2026-11-21
 author: Justin Joyce
 role: Opteryx Engineering
