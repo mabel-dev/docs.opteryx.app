@@ -57,6 +57,46 @@ function parseFrontmatter(source: string) {
   return { frontmatter: fm, body };
 }
 
+// The frontmatter's `tags:` list. parseFrontmatter only reads `key: value` lines.
+function readTags(source: string): string[] {
+  const yaml = source.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+  const list = yaml.match(/^tags:[ \t]*\n((?:[ \t]*-[ \t]+.*(?:\n|$))+)/m)?.[1] ?? "";
+  return list
+    .split("\n")
+    .map((line) => line.replace(/^\s*-\s+/, "").trim())
+    .filter(Boolean);
+}
+
+// The posts closest to `slug` by shared tags, each with the rarest tag they
+// share. A tag counts for more the fewer posts carry it: most posts are tagged
+// "performance", so sharing it says little, while sharing "iceberg" says a lot.
+// Ties go to the newer post, and the newest posts fill any space left over.
+function relatedPosts(
+  posts: PostMeta[],
+  slug: string,
+  count: number,
+): { post: PostMeta; tag?: string }[] {
+  const uses = new Map<string, number>();
+  for (const post of posts) {
+    for (const tag of post.tags) uses.set(tag, (uses.get(tag) ?? 0) + 1);
+  }
+  const weight = (tag: string) => Math.log(posts.length / uses.get(tag)!);
+  const own = new Set(posts.find((p) => p.slug === slug)?.tags);
+
+  // `posts` is newest first and the sort is stable, which settles ties.
+  return posts
+    .filter((post) => post.slug !== slug)
+    .map((post) => {
+      const shared = post.tags
+        .filter((tag) => own.has(tag))
+        .sort((a, b) => weight(b) - weight(a));
+      const score = shared.reduce((sum, tag) => sum + weight(tag), 0);
+      return { post, tag: shared[0] as string | undefined, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count);
+}
+
 function readBlogPosts(blogDir: string): PostMeta[] {
   if (!fs.existsSync(blogDir)) return [];
 
@@ -82,7 +122,7 @@ function readBlogPosts(blogDir: string): PostMeta[] {
     const date = frontmatter.date as string | undefined;
     const image = frontmatter.image as string | undefined;
 
-    posts.push({ slug, title, description, date, image });
+    posts.push({ slug, title, description, date, image, tags: readTags(raw) });
   }
 
   posts.sort((a, b) => {
@@ -113,6 +153,7 @@ type PostMeta = {
   description?: string;
   date?: string;
   image?: string;
+  tags: string[];
 };
 
 export function generateStaticParams() {
@@ -191,9 +232,7 @@ export default async function Page({ params }: Props) {
     transformTldr: true,
   });
 
-  const posts = readBlogPosts(blogDir);
-  const latest = posts[0];
-  const showLatest = latest && latest.slug !== normalizedSlug;
+  const related = relatedPosts(readBlogPosts(blogDir), normalizedSlug, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -289,29 +328,26 @@ export default async function Page({ params }: Props) {
                 )}
               </div>
             </div>
-            {showLatest && (
+            {related.length > 0 && (
               <div className="related">
                 <h4>Related posts</h4>
                 <div className="related-grid">
-                  <Link href={`/blog/${latest.slug}`} className="related-card">
-                    <div className="stamp">
-                      <span className="tag-mini">latest</span>
-                      {latest.date && <span>{latest.date}</span>}
-                    </div>
-                    <h5>{latest.title}</h5>
-                    {latest.description && (
-                      <p className="ex">{latest.description}</p>
-                    )}
-                  </Link>
-                  <Link href="/blog" className="related-card">
-                    <div className="stamp">
-                      <span className="tag-mini">index</span>
-                    </div>
-                    <h5>All posts</h5>
-                    <p className="ex">
-                      Browse all engineering posts from the Opteryx team.
-                    </p>
-                  </Link>
+                  {related.map(({ post, tag }) => (
+                    <Link
+                      key={post.slug}
+                      href={`/blog/${post.slug}`}
+                      className="related-card"
+                    >
+                      <div className="stamp">
+                        <span className="tag-mini">{tag ?? "latest"}</span>
+                        {post.date && <span>{post.date}</span>}
+                      </div>
+                      <h5>{post.title}</h5>
+                      {post.description && (
+                        <p className="ex">{post.description}</p>
+                      )}
+                    </Link>
+                  ))}
                 </div>
               </div>
             )}
