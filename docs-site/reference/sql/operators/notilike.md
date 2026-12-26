@@ -23,6 +23,7 @@ Returns true when the left string does not match the SQL ILIKE pattern on the ri
 
 ```sql
 <haystack> NOT ILIKE <pattern>
+<haystack> NOT ILIKE <pattern> ESCAPE '<character>'
 ```
 
 ## Parameters
@@ -60,7 +61,7 @@ Earth
 
 ## Notes
 
-Case folding is ASCII-only, exactly as for ILIKE.
+Case folding is ASCII-only, exactly as for ILIKE. `ESCAPE` works as it does for ILIKE.
 
 ## See Also
 

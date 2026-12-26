@@ -79,6 +79,31 @@ The trade is deliberate. Patterns compile to a state machine before the query ru
 matching is linear in the length of the data with no backtracking — a pattern cannot make a
 query blow up in the way a backtracking engine can.
 
+### Matching a literal `%` or `_`
+
+`LIKE` and `ILIKE` have no default escape character: a backslash in a pattern is an ordinary
+backslash. Name one with `ESCAPE`, and it makes the `%` or `_` after it ordinary text. Doubled,
+it means itself.
+
+```sql
+SELECT 'a_b' LIKE 'a!_b' ESCAPE '!',    -- true
+       'axb' LIKE 'a!_b' ESCAPE '!',    -- false
+       '100%' LIKE '100!%' ESCAPE '!',  -- true
+       'a!b' LIKE 'a!!%' ESCAPE '!';    -- true
+```
+
+`ESCAPE` also works with `NOT LIKE`, `NOT ILIKE`, `LIKE ANY` and `NOT LIKE ALL`. These forms are
+rejected with an error when the query is planned:
+
+| Rejected | What to do instead |
+|----------|--------------------|
+| An escape that is not exactly one character | Name a single character |
+| The escape character before anything but `%`, `_` or itself, or at the end of the pattern | Double it to match it literally |
+| A pattern that is not a literal, such as a column | To find a column's text anywhere in the value, use `POSITION(text, value) > 0` |
+| `_` as a wildcard in the same pattern, or list of patterns, as an escaped `%` or `_` | Use `RLIKE` |
+| An escaped `%` or `_` in `LIKE ALL`, or in a list containing `NULL` | Write separate `LIKE` conditions |
+| An escaped `%` or `_` in an `ILIKE` pattern with non-ASCII characters | Use `LIKE` |
+
 ### `REGEXP_REPLACE` only extracts, it does not replace
 
 The one supported form is whole-match extraction — a pattern that matches the entire value,

@@ -23,6 +23,7 @@ Returns true when the left string matches the SQL LIKE pattern on the right.
 
 ```sql
 <haystack> LIKE <pattern>
+<haystack> LIKE <pattern> ESCAPE '<character>'
 ```
 
 ## Parameters
@@ -52,6 +53,14 @@ SELECT 'abc' LIKE 'a_c', 'abcd' LIKE 'a_c';
 true | false
 ```
 
+```sql
+SELECT 'a_b' LIKE 'a!_b' ESCAPE '!', 'axb' LIKE 'a!_b' ESCAPE '!';
+```
+
+```
+true | false
+```
+
 ## Signatures
 
 - `nvarchar LIKE nvarchar` → boolean
@@ -66,7 +75,7 @@ true | false
 
 ## Notes
 
-Matching is case-sensitive; ILIKE is the case-insensitive form. A NULL on either side is not matched.
+Matching is case-sensitive; ILIKE is the case-insensitive form. A NULL on either side is not matched. There is no default escape character: a backslash is an ordinary character. `ESCAPE` names one, which makes the `%` or `_` after it ordinary text and, doubled, means itself. With `ESCAPE` the pattern must be a literal. A pattern that escapes a `%` or `_` cannot also use `_` as a wildcard; use RLIKE for that.
 
 ## See Also
 

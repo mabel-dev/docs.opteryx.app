@@ -23,6 +23,7 @@ Returns true when the left string matches the SQL ILIKE pattern on the right wit
 
 ```sql
 <haystack> ILIKE <pattern>
+<haystack> ILIKE <pattern> ESCAPE '<character>'
 ```
 
 ## Parameters
@@ -66,7 +67,7 @@ true | false
 
 ## Notes
 
-Case folding is ASCII-only: `'ABC' ILIKE 'abc'` is true, but `'ÉCOLE' ILIKE 'école'` is FALSE - accented and other non-ASCII letters are compared as written. Where that matters, fold explicitly with a function instead.
+Case folding is ASCII-only: `'ABC' ILIKE 'abc'` is true, but `'ÉCOLE' ILIKE 'école'` is FALSE - accented and other non-ASCII letters are compared as written. Where that matters, fold explicitly with a function instead. `ESCAPE` works as it does for LIKE, except that a pattern with non-ASCII letters cannot escape a `%` or `_`.
 
 ## See Also
 

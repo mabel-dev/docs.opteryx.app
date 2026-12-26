@@ -23,6 +23,7 @@ Returns true when the left string does not match the SQL LIKE pattern on the rig
 
 ```sql
 <haystack> NOT LIKE <pattern>
+<haystack> NOT LIKE <pattern> ESCAPE '<character>'
 ```
 
 ## Parameters
@@ -60,7 +61,7 @@ Earth
 
 ## Notes
 
-Case-sensitive, like `LIKE` itself. NOT ILIKE is the case-insensitive form.
+Case-sensitive, like `LIKE` itself. NOT ILIKE is the case-insensitive form. `ESCAPE` works as it does for LIKE.
 
 ## See Also
 

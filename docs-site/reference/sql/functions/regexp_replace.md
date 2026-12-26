@@ -28,11 +28,11 @@ REGEXP_REPLACE(string, pattern, replacement)
 - **pattern** `varchar` [constant]
     Regular expression pattern to match in the input string. Must be a constant expression.
 - **replacement** `varchar` [constant]
-    The text each match is replaced with. `\0` is the whole match and `\1` to `\9` are capture groups; any other backslash sequence is refused. Must be a constant expression.
+    The text each match is replaced with. `\0` is the whole match and `\1` to `\9` are capture groups, `\\` is a backslash; any other backslash sequence is refused. Must be a constant expression.
 
 ## Returns
 
-**VARCHAR** — Returns the computed result as `VARCHAR`.
+**same as `string`** — Returns a value with the same type as `string`.
 
 ## Examples
 
