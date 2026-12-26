@@ -76,7 +76,7 @@ was to give the optimizer a better signal than one number for every column.
 ### The first test
 
 We ran each estimator against 50 scenarios on roughly 350,000 rows from the
-NVD vulnerability database: CVE identifiers, prose descriptions, and CVSS
+[NVD vulnerability database](https://opteryx.app/datasets/security/nvd_vulnerabilities.html): CVE identifiers, prose descriptions, and CVSS
 vectors. For each scenario, we compared the estimate with the actual fraction
 of rows matching the needle.
 

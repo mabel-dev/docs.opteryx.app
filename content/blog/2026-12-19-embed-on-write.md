@@ -19,7 +19,7 @@ tags:
 * Two weeks ago our agent's memory, **tarchia**, [moved into Opteryx](/blog/2026-12-04-agent-memory-in-opteryx), and Parquet gained a [vector type we now write](/blog/2026-12-06-parquet-finite-vector). This post covers the piece that joins them: an **embedding index** that stores a vector beside each row of text when the row is written, so a search only has to embed the question.
 * We swapped the model behind it. **all-MiniLM-L6-v2** (22M parameters, 384 dimensions) is out. **Qwen3-Embedding-0.6B** (600M parameters, 1,024 dimensions) is in. On tarchia's 124 test questions, top-5 recall went from **0.84 to 0.92**.
 * The price is speed. On a CPU, Qwen3 is roughly **45× slower** than MiniLM. A 16-vCPU Arm machine embeds about **5 chunks of text a second**.
-* So, honestly: **don't bulk-embed a large table with Opteryx today.** Rebuilding the biggest tarchia store took 35 minutes for 10,844 chunks. The GPU we planned for bulk rebuilds wasn't available anywhere we tried, so our NVD dataset is still on the old model.
+* So, honestly: **don't bulk-embed a large table with Opteryx today.** Rebuilding the biggest tarchia store took 35 minutes for 10,844 chunks. The GPU we planned for bulk rebuilds wasn't available anywhere we tried, so our [NVD dataset](https://opteryx.app/datasets/security/nvd_vulnerabilities.html) is still on the old model.
 * What it *is* good for is what tarchia does all day: **a few new facts at a time.** Each write embeds only the text that's new. Unchanged rows keep their vectors.
 
 ## Where we left off
