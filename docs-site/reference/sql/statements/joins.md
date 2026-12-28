@@ -10,7 +10,7 @@ Joins allow you to combine data from multiple relations (tables or datasets) int
 | Join Type | Purpose |
 |-----------|---------|
 | [`CROSS JOIN`](#cross-join) | Cartesian product of two relations |
-| [`CROSS JOIN UNNEST`](#cross-join-unnest) | Expand an array or CIDR block into rows |
+| [`CROSS JOIN UNNEST`](#cross-join-unnest) | Expand an array, JSON list or CIDR block into rows |
 | [`INNER JOIN`](#inner-join) | Rows matching in both relations |
 | [`NATURAL JOIN`](#natural-join) | Inner join with implicit, name-matched conditions |
 | [`LEFT JOIN`](#left-join) | All rows from the left relation, matched where possible |
@@ -27,7 +27,7 @@ Joins allow you to combine data from multiple relations (tables or datasets) int
 ~~~sql
 FROM <left_relation> CROSS JOIN <right_relation>
 
-FROM <relation> CROSS JOIN { UNNEST(<array_expr>) | CIDR_UNNEST(<cidr_expr>) } AS <alias>
+FROM <relation> CROSS JOIN { UNNEST(<array_expr>) | UNNEST(<json_expr>) | CIDR_UNNEST(<cidr_expr>) } AS <alias>
 
 FROM <left_relation> [ INNER ] JOIN <right_relation> { ON <condition> | USING (<column>) }
 
@@ -168,10 +168,10 @@ SELECT *
 ## CROSS JOIN UNNEST
 
 ~~~sql
-FROM <relation> CROSS JOIN { UNNEST(<array_expr>) | CIDR_UNNEST(<cidr_expr>) } AS <alias>
+FROM <relation> CROSS JOIN { UNNEST(<array_expr>) | UNNEST(<json_expr>) | CIDR_UNNEST(<cidr_expr>) } AS <alias>
 ~~~
 
-A `CROSS JOIN` against an **expansion function** instead of a relation. Each input row is paired with the rows produced from that row's own value, so one input row becomes many. A row whose value expands to nothing — a `NULL` or an empty array — contributes no output rows at all, so the result can be smaller than the input.
+A `CROSS JOIN` against an **expansion function** instead of a relation. Each input row is paired with the rows produced from that row's own value, so one input row becomes many. A row whose value expands to nothing — a `NULL`, an empty array or an empty JSON list — contributes no output rows at all, so the result can be smaller than the input.
 
 Unlike a plain `CROSS JOIN`, the result size is not the product of two relations; it is the sum, over input rows, of what each row expands to.
 
@@ -180,6 +180,7 @@ Only `CROSS JOIN` is supported for these forms — there is nothing to write an 
 ### Parameters
 
 - **`UNNEST(<array_expr>)`** — expand an array column or literal into one row per element.
+- **`UNNEST(<json_expr>)`** — expand a `VARIANT` holding a JSON list into one row per item. This is what `->` returns, so `UNNEST(doc->'items')` works whether `doc` is a `VARIANT` or JSON text. `->>` returns plain text, which can't be expanded.
 - **`CIDR_UNNEST(<cidr_expr>)`** — expand a CIDR block into one row per address it covers.
 - **`AS <alias>`** — required, because the produced column has no name of its own.
 
@@ -201,6 +202,26 @@ SELECT a
   FROM (SELECT 1) AS t
  CROSS JOIN UNNEST(('x', 'y', 'z')) AS a;
 -- three rows: x, y, z
+~~~
+
+#### UNNEST — Expand a JSON List
+Each item of the list becomes a row, and the produced column is a `VARIANT`, so `->` and `->>` read into it:
+
+~~~sql
+SELECT item->>'sku' AS sku, item->>'qty' AS qty
+  FROM (SELECT '{"items": [{"sku": "A1", "qty": 2}, {"sku": "B7", "qty": 1}]}' AS doc) AS o
+ CROSS JOIN UNNEST(o.doc->'items') AS item;
+-- two rows: A1, 2 and B7, 1
+~~~
+
+An AWS CloudTrail file is one JSON document holding a list of events. Read each file whole, then expand the list to get one row per event:
+
+~~~sql
+SELECT event->>'eventTime' AS at, event->>'eventName' AS action
+  FROM READ_JSONL('s3://your-bucket/AWSLogs/123456789012/CloudTrail/us-east-1/2026/03/*',
+                  as_variant => 'file',
+                  credentials => 'my_workspace.audit_logs')
+ CROSS JOIN UNNEST(file->'Records') AS event;
 ~~~
 
 #### CIDR_UNNEST — Expand a CIDR Block
@@ -229,6 +250,8 @@ SELECT l.*
 ### Notes
 
 - Expansion is **streamed**, so memory does not grow with the prefix length — but the row count does. A `/16` is 65,536 rows, a `/8` is 16,777,216, and a `/0` is 4,294,967,296. There is no minimum prefix length; bound the result with a `WHERE` clause or `LIMIT` when exploring.
+- A JSON `null` in a list gives a row whose value is `NULL`. An item that isn't an object keeps its JSON form, so the string `"x"` keeps its quotes.
+- A JSON value that isn't a list fails the query and says what it found, such as `a VARIANT value is not a JSON list, it is a JSON object`. A missing key gives no rows.
 - Block parsing is strict: shorthand forms and leading zeros raise rather than being reinterpreted, because an access list and a parser disagreeing about what `010.1` means is a known source of security bugs. A `NULL` block contributes no rows.
 - See [Working with IPs](/docs/reference/sql/advanced/adv-working-with-ips) for the full IPv4 surface, including `CIDR_AGG`, which is the inverse of this.
 

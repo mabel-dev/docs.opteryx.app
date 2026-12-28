@@ -109,6 +109,7 @@ If an Iceberg REST catalog manages your tables, connect the catalog instead, and
 
 ## Next Steps
 
+- [Query Archived Audit Logs](/docs/guides/query-archived-audit-logs): ask who did what in Google Cloud and AWS CloudTrail logs.
 - [Secret Management](/docs/reference/sql/advanced/adv-secret-management): how `SCOPE`, permissions and rotating a credential work.
 - [READ_PARQUET](/docs/reference/sql/statements/read-parquet): every option and its limits.
 - [Your First Table](your-first-table): more on building tables in your workspace.

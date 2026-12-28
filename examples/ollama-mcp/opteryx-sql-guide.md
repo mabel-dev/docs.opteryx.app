@@ -512,6 +512,14 @@ Read a value out of JSON text:
 SELECT '{"planet": "Mars", "moons": 2}'->>'planet' AS planet;
 ```
 
+Turn a list inside JSON into rows. Use `->` inside `UNNEST`, not `->>`:
+
+```sql
+SELECT item->>'sku' AS sku
+  FROM (SELECT '{"items": [{"sku": "A1"}, {"sku": "B7"}]}' AS doc) AS o
+ CROSS JOIN UNNEST(o.doc->'items') AS item;
+```
+
 See the plan without running the query:
 
 ```sql

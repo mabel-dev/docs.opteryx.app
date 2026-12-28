@@ -157,7 +157,20 @@ neither `doc -> 'items' -> 0` nor `(doc -> 'items')[0]` works — the first is a
 error, the second is refused because subscripting a JSON value is ambiguous (it might hold an
 array or a string, and which it is can differ per row).
 
-Cast it to a real array first, then subscript that:
+To get **one row per item**, expand the list with
+[`CROSS JOIN UNNEST`](/docs/reference/sql/statements/joins#cross-join-unnest). It works on
+lists of objects, and each item can be read with `->` and `->>`:
+
+```sql
+-- doc holds {"items": [{"sku": "A1", "qty": 2}, {"sku": "B7", "qty": 1}]}
+SELECT item ->> 'sku' AS sku, item ->> 'qty' AS qty
+  FROM records
+ CROSS JOIN UNNEST(doc -> 'items') AS item;
+```
+
+Use `->` inside `UNNEST`, not `->>`, which returns plain text.
+
+To get **one item by position**, cast the list to a real array first, then subscript that:
 
 ```sql
 -- doc holds {"scores": [10, 20, 30]}
@@ -201,7 +214,7 @@ To compare a single field, extract it first: `config ->> 'mode' = 'strict'`.
 
 - There is no native struct type — nested data is JSON text, and there is nothing to declare or cast to
 - Key access requires the `->` or `->>` operators; square-bracket subscript (`doc['key']`) is for integer-indexed arrays, not JSON keys
-- A JSON array cannot be subscripted in place — cast it to `ARRAY<type>` first, see [JSON Arrays](#json-arrays)
+- A JSON array cannot be subscripted in place — expand it with `UNNEST`, or cast it to `ARRAY<type>` first, see [JSON Arrays](#json-arrays)
 - `@?` requires a literal path — it is resolved when the query is planned, so a per-row path is not supported, see [Key Existence](#key-existence)
 - `JSONB_OBJECT_KEYS` is projection-only; it cannot be filtered on
 - JSON values are opaque to the query planner — predicates on JSON fields cannot use row-group pruning or bloom filters, so they are evaluated over every row that reaches the filter

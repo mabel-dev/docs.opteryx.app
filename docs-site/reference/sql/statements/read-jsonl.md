@@ -70,6 +70,17 @@ SELECT data->'user'->>'name' AS name
   FROM READ_JSONL('data/events.jsonl', as_variant => 'data');
 ~~~
 
+### Read a File That Is One JSON Document
+Some systems write a whole file as one JSON document with the records in a list, such as
+AWS CloudTrail's `{"Records": [...]}`. If the document is on one line, read it whole and
+expand the list with [`CROSS JOIN UNNEST`](joins#cross-join-unnest):
+
+~~~sql
+SELECT event->>'eventTime' AS at, event->>'eventName' AS action
+  FROM READ_JSONL('data/cloudtrail/*.json.gz', as_variant => 'file')
+ CROSS JOIN UNNEST(file->'Records') AS event;
+~~~
+
 ### Read a Private Bucket with a Stored Secret
 ~~~sql
 SELECT *
@@ -104,6 +115,7 @@ SELECT *
 
 ## See Also
 
+- [Query Archived Audit Logs](/docs/guides/query-archived-audit-logs)
 - [CREATE SECRET](create-secret)
 - [Secret Management](/docs/reference/sql/advanced/adv-secret-management)
 - [READ_CSV](read-csv)

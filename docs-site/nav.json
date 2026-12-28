@@ -69,6 +69,9 @@
             "Tasks and triggers": "guides/tasks-and-triggers.md"
           },
           {
+            "Query archived audit logs": "guides/query-archived-audit-logs.md"
+          },
+          {
             "Exploring a dataset": "guides/exploring-a-dataset.md"
           },
           {

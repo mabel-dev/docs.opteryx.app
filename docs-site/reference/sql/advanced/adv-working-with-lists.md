@@ -178,6 +178,19 @@ SELECT *
   FROM UNNEST(('Mercury', 'Gemini', 'Apollo')) AS program;
 ```
 
+To expand an array column, or a list held as JSON, use
+[`CROSS JOIN UNNEST`](/docs/reference/sql/statements/joins#cross-join-unnest). Each row is
+repeated once for every item in its own list:
+
+```sql
+SELECT name, mission
+  FROM testdata.astronauts
+ CROSS JOIN UNNEST(missions) AS mission;
+```
+
+For a list of JSON objects there is no need to cast to an array first; see
+[Working with JSON Strings](adv-working-with-structs#json-arrays).
+
 ## Casting to Array
 
 Cast a value to a typed array:
