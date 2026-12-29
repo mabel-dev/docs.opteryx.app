@@ -324,6 +324,49 @@ in the column's own type instead. `date_added ge 2025-01-01` is right;
 `cast(date_added, Edm.String) ge '2025-01-01'` happens to work for ISO dates but
 compares text, and can't skip files using their stored min/max.
 
+### Reading JSON with `json_value()`
+
+`json_value(column, 'path')` reads one value out of JSON held in a text or JSON
+column. It's an Opteryx extension, not part of standard OData, so other OData
+services won't accept it. If `details` holds
+`{"request": {"status": "failed", "bytes": 2048}}`, this returns the rows where
+the request failed:
+
+```bash
+curl -G 'https://odata.opteryx.app/api/v4/<workspace>/<collection>/<dataset>' \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  --data-urlencode "\$filter=json_value(details, '\$.request.status') eq 'failed'"
+```
+
+| Path | Reads |
+| --- | --- |
+| `'$.node'` | the key `node` |
+| `'$.hops[0].ip'` | `ip` in the first item of the array `hops` |
+| `'$["commit-sha"]'` | a key that isn't a plain name |
+
+Every path starts at `$` and names at least one key or position. Wildcards and
+negative positions aren't supported, and return a 400 that says where the path
+went wrong.
+
+The result is always text. To compare it as a number or a date, cast it:
+`cast(json_value(details, '$.request.bytes'), Edm.Int64) gt 1000`. Without the
+cast, comparing it with a number returns a 400.
+
+A missing key, a JSON `null`, a null column and text that isn't JSON all give
+`null`, so one bad row doesn't fail the query.
+
+`$orderby` and `groupby` take column names, not functions. Give the value a name
+first, with `$compute`, or with `compute` inside `$apply`:
+
+```text
+$compute=json_value(details, '$.request.status') as Status&$orderby=Status
+$apply=compute(json_value(details, '$.request.status') as Status)/groupby((Status), aggregate($count as Count))
+```
+
+`json_value()` reads and parses the whole column, and stored file statistics
+can't skip data for it. If an ordinary column can narrow the rows, such as a
+date, filter on that as well.
+
 ### Aggregating with `$apply`
 
 `$apply` groups and aggregates server-side, so you don't have to pull every row back to count or deduplicate it. `$count`, `sum`, `average`, `min` and `max` are available:

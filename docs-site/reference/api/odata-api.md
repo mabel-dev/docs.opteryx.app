@@ -36,6 +36,10 @@ OData service discovery, metadata, and dataset query endpoints for compatible cl
       <td class="ep-doc"><a href="#read-a-jobs-results">View</a></td>
     </tr>
     <tr>
+      <td><span class="ep-name">Describe a job&#x27;s results</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>$metadata</code></td>
+      <td class="ep-doc"><a href="#describe-a-jobs-results">View</a></td>
+    </tr>
+    <tr>
       <td><span class="ep-name">Query dataset rows</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}</code></td>
       <td class="ep-doc"><a href="#query-dataset-rows">View</a></td>
     </tr>
@@ -224,7 +228,7 @@ Read the results of a job you submitted, with the same query options and formats
 - **$top** `integer | null` [query; optional]
   Maximum rows to return.
 - **$skip** `integer | null` [query; optional]
-  Rows to skip.
+  Rows to skip, as on the dataset row route.
 - **$count** `string | null` [query; optional]
   'true' to include the total row count.
 - **$compute** `string | null` [query; optional]
@@ -303,6 +307,65 @@ Read the results of a job you submitted, with the same query options and formats
   </div>
 </details>
 
+## Describe a job's results
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>$metadata</code>
+
+**Tags:** OData v4
+
+The OData `$metadata` (EDMX) document for the results of a job you submitted: each column's type, and the number of rows. Free: it reads the result's description, not its rows. Same access and status codes as the rows route.
+
+### Path Parameters
+
+- **job_id** `string` [path; required]
+
+### Responses
+
+- **200** — EDMX metadata document returned as XML (`application/json` `object`)
+- **401** — Missing or invalid authentication
+- **404** — No such job, or not one you submitted
+- **409** — The job has not finished, or it finished without results
+- **410** — The job's results are past their retention and have been deleted
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}/$metadata" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/job/{job_id}/$metadata</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">job_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="job_id" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
 ## Query dataset rows
 
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}</code>
@@ -320,11 +383,11 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 ### Query Parameters
 
 - **$filter** `string | null` [query; optional]
-  Row filter, e.g. `vendor eq 'Oracle' and price gt 100`. Comparison (`eq`, `ne`, `lt`, `le`, `gt`, `ge`), logical (`and`, `or`, `not`) and string (`contains`, `startswith`, `endswith`) operators, plus `cast()`, date functions, `now()` with durations for rolling windows, and the Opteryx extension `in_subnet(src_addr, '192.168.4.0/24')` for IPv4 columns. Case-sensitive; date literals are unquoted (`shipped_date gt 2024-01-01`). See [Querying via OData](/docs/guides/querying-via-odata#querying-a-dataset) for the full syntax.
+  Row filter, e.g. `vendor eq 'Oracle' and price gt 100`. Comparison (`eq`, `ne`, `lt`, `le`, `gt`, `ge`), logical (`and`, `or`, `not`) and string (`contains`, `startswith`, `endswith`) operators, plus `cast()`, date functions, `now()` with durations for rolling windows, and the Opteryx extensions `in_subnet(src_addr, '192.168.4.0/24')` for IPv4 columns and `json_value(details, '$.request.status')` for JSON held in a column. Case-sensitive; date literals are unquoted (`shipped_date gt 2024-01-01`). See [Querying via OData](/docs/guides/querying-via-odata#querying-a-dataset) for the full syntax.
 - **$top** `integer | null` [query; optional]
   Limit result rows (0-25000, default 100). Value 0 with $count=true returns count only. Returns @odata.nextLink if result is truncated.
 - **$skip** `integer | null` [query; optional]
-  Skip N rows for pagination (server-driven). Requires $orderby, or $search (which ranks the rows): without a deterministic row order, paging duplicates some rows and drops others. Example: &$orderby=id asc&$skip=100 to fetch rows 101+. Combine with $top for paging.
+  Skip N rows for pagination (server-driven). Rows $orderby leaves tied, or all of them without it, are returned in a fixed order the service chooses, so pages fit together. Example: &$orderby=id asc&$skip=100 to fetch rows 101+. Combine with $top for paging, or follow @odata.nextLink, which also keeps every page on the same version of the data.
 - **$orderby** `string | null` [query; optional]
   Sort by column(s): 'col1 asc, col2 desc'. Default ascending. Example: &$orderby=created_date desc
 - **$count** `string | null` [query; optional]
@@ -343,7 +406,7 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 ### Responses
 
 - **200** — Query succeeded; returns rows and pagination metadata (`application/json` `object`)
-- **400** — Invalid query: malformed $filter, unsupported $top value (not 0-25000), negative $skip, $skip without $orderby, invalid $count value, invalid $apply expression, invalid $compute expression, $compute combined with $apply, OData-MaxVersion below 4.0, or a malformed @{label} version selector
+- **400** — Invalid query: malformed $filter, unsupported $top value (not 0-25000), negative $skip, $skip over rows that cannot be put in a fixed order, invalid $count value, invalid $apply expression, invalid $compute expression, $compute combined with $apply, OData-MaxVersion below 4.0, or a malformed @{label} version selector
 - **401** — Missing or invalid authentication (no bearer token or basic auth)
 - **403** — Forbidden: authenticated but no permission for dataset
 - **404** — Dataset not found, or the @{label} version selector names a tag/snapshot/previous version that does not exist
