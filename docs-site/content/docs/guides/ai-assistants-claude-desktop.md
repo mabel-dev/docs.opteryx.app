@@ -55,7 +55,7 @@ Then reopen Claude Desktop.
 
 ## Using It
 
-In a chat, open the **+** / tools menu in the message box. **opteryx** is listed with its seven tools, and you can turn it on or off for each chat. Then ask about your data:
+In a chat, open the **+** / tools menu in the message box. **opteryx** is listed with its twelve tools, and you can turn it on or off for each chat. Then ask about your data:
 
 > Which of my datasets have customer emails in them?
 

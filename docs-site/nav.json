@@ -235,6 +235,9 @@
           },
           {
             "Grok": "guides/ai-assistants-grok.md"
+          },
+          {
+            "llama.cpp": "guides/ai-assistants-llama-cpp.md"
           }
         ]
       }

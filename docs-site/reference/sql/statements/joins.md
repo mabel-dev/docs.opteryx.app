@@ -44,6 +44,7 @@ FROM <left_relation> LEFT SEMI JOIN <right_relation> ON <condition>
 FROM <left_relation> LEFT ANTI JOIN <right_relation> ON <condition>
 
 FROM <left_relation> ASOF JOIN <right_relation> MATCH_CONDITION( <condition> )
+     [ ON <left_column> = <right_column> [ AND ... ] ]
 ~~~
 
 ## CROSS JOIN
@@ -654,15 +655,19 @@ Opteryx does not support `RIGHT ANTI JOIN`. Use a `LEFT ANTI JOIN` with the rela
 
 ~~~sql
 FROM <left_relation> ASOF JOIN <right_relation> MATCH_CONDITION( <condition> )
+     [ ON <left_column> = <right_column> [ AND ... ] ]
 ~~~
 
 An `ASOF JOIN` matches each row from the left relation to the closest row in the right relation based on an inequality condition. It is useful for aligning time-series or ordered data where exact matches are rarely available — for example, joining events to the most recent price or state that was valid at the time of the event.
 
 ### Parameters
 
-- **`MATCH_CONDITION( <condition> )`** — used instead of `ON`. The condition must be a single
+- **`MATCH_CONDITION( <condition> )`** — required. The condition must be a single
   inequality comparing one column from each relation. `>`, `>=`, `<` and `<=` are supported;
   equality (`=`) and not-equal (`!=`) are not.
+- **`ON <left_column> = <right_column>`** — optional, and written after `MATCH_CONDITION`. Limits the
+  match to right rows with the same key. Use only equalities between a column from each relation,
+  joined with `AND`. `USING` is not supported.
 
 Both sides of the condition must be plain columns carried by their relation — an expression
 (`e.ts >= p.ts + INTERVAL '1' MINUTE`) or a constant is not supported. Compute the value in a
@@ -673,25 +678,31 @@ including where the left value is `NULL` — the right columns are null-extended
 in a `LEFT JOIN`. `LEFT ASOF JOIN` is not accepted as syntax; the join is already outer in this
 sense.
 
-Where several right rows tie on the match column, one of them is chosen arbitrarily. If ties
-matter, deduplicate the right relation in a subquery before joining.
+Where several right rows tie on the match column, the last one in the right relation's order is
+used. A table's order is the order its rows are stored in, `READ_PARQUET` reads its files in path
+order, and a subquery with `ORDER BY` has the order it asks for. Any other right relation — a join,
+a `GROUP BY`, a `UNION`, a CTE used more than once, or files in another format — has no fixed
+order, so which tied row is used is unspecified and can change between runs. If ties matter there,
+add an `ORDER BY` or deduplicate the right relation in a subquery before joining.
 
-### No partitioning key
+### Matching within a key
 
-`ASOF JOIN` has no `PARTITION BY`, and `ON` or `USING` cannot be combined with
-`MATCH_CONDITION`. The nearest match is taken across the whole right relation, so a per-key
-series — per symbol, per device, per tenant — needs both sides filtered to one key first:
+Without `ON`, the nearest match is taken across the whole right relation. For a per-key series —
+per symbol, per device, per tenant — add the key as an equality in `ON`, after `MATCH_CONDITION`:
 
 ~~~sql
-SELECT e.event_time, p.price
-  FROM (SELECT * FROM events WHERE symbol = 'AAA') AS e
-  ASOF JOIN (SELECT * FROM prices WHERE symbol = 'AAA') AS p
-    MATCH_CONDITION(e.event_time >= p.priced_at);
+SELECT e.event_time, e.symbol, p.price
+  FROM events AS e
+  ASOF JOIN prices AS p
+    MATCH_CONDITION(e.event_time >= p.priced_at)
+    ON e.symbol = p.symbol;
 ~~~
 
-Joining first and filtering with `WHERE e.symbol = p.symbol` afterwards does **not** give the same
-answer. The nearest match is chosen ignoring the key, so a left row whose nearest match belongs to
-another key is discarded by the filter rather than matched against its own series.
+A left row with no match for its own key is kept, with `NULL` in the right columns.
+
+Joining without the key and filtering with `WHERE e.symbol = p.symbol` afterwards does **not** give
+the same answer. The nearest match is chosen ignoring the key, so a left row whose nearest match
+belongs to another key is discarded by the filter rather than matched against its own series.
 
 ### Examples
 
@@ -704,14 +715,15 @@ SELECT p.name, p2.name AS match_name
 ~~~
 
 #### Value in Effect at the Time of an Event
-The typical time-series shape — each event carries the most recent price at or before it, and an
-event earlier than every price row returns `NULL`:
+The typical time-series shape — each event carries the most recent price for its symbol at or before
+it, and an event earlier than every price for that symbol returns `NULL`:
 
 ~~~sql
 SELECT e.event_time, e.symbol, p.price
   FROM events AS e
   ASOF JOIN prices AS p
-    MATCH_CONDITION(e.event_time >= p.priced_at);
+    MATCH_CONDITION(e.event_time >= p.priced_at)
+    ON e.symbol = p.symbol;
 ~~~
 
 Use `>` instead of `>=` to exclude an exactly-equal timestamp, or `<=` / `<` to match forward in
@@ -732,7 +744,7 @@ SELECT p.name, p2.name AS match_name
 ## Notes
 
 - Opteryx does not support `RIGHT SEMI JOIN` or `RIGHT ANTI JOIN`; swap the relations and use `LEFT SEMI JOIN` / `LEFT ANTI JOIN` instead.
-- `ON` and `USING` are supported for equality-style joins; `ASOF JOIN` uses `MATCH_CONDITION(...)` instead of `ON`.
+- `ON` and `USING` are supported for equality-style joins; `ASOF JOIN` requires `MATCH_CONDITION(...)` and takes optional equality keys in `ON`, not `USING`.
 - `CROSS JOIN UNNEST` and `CROSS JOIN CIDR_UNNEST` join against an expansion of each row's own value, not against a second relation — see [CROSS JOIN UNNEST](#cross-join-unnest).
 
 ## See Also

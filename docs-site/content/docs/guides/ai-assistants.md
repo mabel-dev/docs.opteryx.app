@@ -23,10 +23,11 @@ By the end of this page you'll be able to:
 
 ## What Your Assistant Gets
 
-Once connected, your assistant has seven tools. Every call runs as you, against the datasets you can see. It never runs under a shared or elevated account.
+Once connected, your assistant has twelve tools. Every call runs as you, against the datasets you can see. It never runs under a shared or elevated account.
 
 | Tool | What it does |
 | --- | --- |
+| `list_datasets` | List the datasets you can see, a page at a time |
 | `search_datasets` | Find datasets by name or by column name |
 | `get_dataset_schema` | Columns, types, statistics and a few sample rows |
 | `query_dataset` | Run an [OData](/docs/guides/querying-via-odata) query and return the rows |
@@ -34,11 +35,16 @@ Once connected, your assistant has seven tools. Every call runs as you, against 
 | `lookup_sql_syntax` | Confirm a function or statement exists in Opteryx SQL |
 | `validate_sql` | Check a SQL statement against the dialect and your schemas, without running it |
 | `search_docs` | Search this documentation |
+| `list_fieldnotes` | List a workspace's [fieldnotes](/docs/guides/fieldnotes) |
+| `get_fieldnote` | Read a saved fieldnote |
+| `validate_fieldnote` | Check a draft fieldnote for errors, without saving it |
+| `update_fieldnote` | Change a saved fieldnote and publish the result |
 
 A few limits shape how the tools behave:
 
 - **Reads are capped at 200 rows.** The assistant answers aggregate questions by aggregating on the server, and it should say when an answer rests on a read that hit the cap.
-- **It reads, it doesn't write.** `query_dataset` uses OData, not SQL. The assistant can *write* SQL for you and check it with `validate_sql`, but nothing it writes is run. You run it.
+- **It can't change your data.** `query_dataset` uses OData, not SQL. The assistant can write SQL for you and check it with `validate_sql`, but it can't run it. You run it.
+- **It can change saved fieldnotes.** `update_fieldnote` is the only tool that changes anything, and readers see the change straight away. A change can be undone, and the tool can't create or delete a fieldnote. If you don't want your assistant to change fieldnotes, turn this tool off in your AI tool's settings.
 - **It uses your tool's model.** Questions and results go to the model your tool uses, under that tool's terms. Opteryx doesn't add a model of its own.
 
 ## Set Up
@@ -61,7 +67,7 @@ Use the user your token belongs to. On macOS, `login` stores the token in the Ke
 
 ```
 Connected to https://agent.opteryx.app/mcp/ as <user>.
-7 tools: search_datasets, get_dataset_schema, query_dataset, profile_column, lookup_sql_syntax, search_docs, validate_sql
+12 tools: list_datasets, search_datasets, get_dataset_schema, query_dataset, profile_column, lookup_sql_syntax, search_docs, validate_sql, list_fieldnotes, get_fieldnote, validate_fieldnote, update_fieldnote
 ```
 
 On Windows and Linux, set the token as `OPTERYX_TOKEN` in your tool's config instead (the setup guides show where).
@@ -72,6 +78,7 @@ On Windows and Linux, set the token as `OPTERYX_TOKEN` in your tool's config ins
 - [Claude Code, Cursor and other MCP clients](/docs/guides/ai-assistants-other-clients)
 - [ChatGPT](/docs/guides/ai-assistants-chatgpt), which signs in with your Opteryx account and doesn't need any of the steps above
 - [Grok](/docs/guides/ai-assistants-grok), which connects to the server directly and doesn't need steps 2 or 3
+- [llama.cpp](/docs/guides/ai-assistants-llama-cpp), for a model on your own hardware, which also connects directly and doesn't need steps 2 or 3
 
 ## When Your Token Expires
 

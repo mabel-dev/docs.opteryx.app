@@ -439,9 +439,10 @@ SELECT e.event_time, p.price
 `MATCH_CONDITION` takes exactly one inequality between a plain column from each relation. Every
 left row is kept; where nothing satisfies the condition the right columns come back `NULL`.
 
-There is no partitioning key, so the nearest match is taken across the whole right relation. When
-the series are per-symbol, per-device or per-tenant, filter both sides to one key first - joining
-first and filtering in `WHERE` afterwards discards rows rather than matching within each key.
+On its own, `MATCH_CONDITION` takes the nearest match across the whole right relation. When the
+series are per-symbol, per-device or per-tenant, add the key after it as an equality, such as
+`ON e.symbol = p.symbol`. Filtering in `WHERE` afterwards instead discards rows rather than matching
+within each key.
 
 See [ASOF JOIN](/docs/reference/sql/statements/joins#asof-join) for the full semantics, including tie handling and
 the operators accepted.
@@ -474,7 +475,7 @@ Recognized date parts and support across functions - <img src="/images/square-ch
 - EXTRACT does not accept `WEEK`, `DOW` or `DOY`
 - TIME_BUCKET takes a literal positive integer magnitude - a column or an expression is refused
 - TIME_BUCKET buckets are anchored to a fixed origin, so multi-unit buckets do not align to the calendar period of the same size
-- ASOF JOIN matches on a single inequality and has no partitioning key
+- ASOF JOIN matches on a single inequality, plus optional equality keys in `ON`
 - `CAST ... FORMAT` has numeric elements only - no month or day names, no `AM`/`PM`, no timezone
 - All timestamps are stored and compared in UTC
 
