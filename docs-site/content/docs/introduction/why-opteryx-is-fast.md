@@ -121,7 +121,7 @@ The native scheduler runs operators across worker threads **with Python's interp
 
 Speed also means not having to wait before the first query.
 
-- **No load step.** Opteryx queries Parquet, JSONL and CSV where they already are. Its ClickBench entry records a load time of zero, and its JSONBench entry reads the published files directly with no schema and no index.
+- **No load step.** Opteryx queries Parquet, JSONL and CSV where they already are. Its ClickBench entry records a load time of zero, and one of its two JSONBench entries reads the JSON files directly with no schema and no index.
 - **No cluster.** It's one process. Embedded, that process is yours. Hosted at [opteryx.app](https://opteryx.app), there's nothing to provision or size.
 - **A small footprint.** Rugo, the file reader underneath, installs at 11.6 MB with no dependencies and imports in 30 ms. PyArrow is 153.7 MB and 88 ms, Polars 213.8 MB and 186 ms ([rugo.dev](https://rugo.dev), Debian 12 x86_64, CPython 3.12, measured 14 August 2026).
 
@@ -135,44 +135,37 @@ Benchmarks deserve scepticism, including ours. [Benchmarking](/docs/reference/in
 
 ### ClickBench
 
-[ClickBench](https://benchmark.clickhouse.com/) runs 43 analytical queries over a 100-million-row web-analytics table. The Opteryx entry is in the [ClickBench repository](https://github.com/ClickHouse/ClickBench/tree/main/opteryx) and reads the partitioned Parquet files directly. On ClickBench's reference machine:
+[ClickBench](https://benchmark.clickhouse.com/) runs 43 analytical queries over a 100-million-row web-analytics table. The Opteryx entry is in the [ClickBench repository](https://github.com/ClickHouse/ClickBench/tree/main/opteryx) and reads the partitioned Parquet files directly, so there's nothing to load.
 
-| Measure | Opteryx 0.9.155, c6a.4xlarge, 4 October 2026 |
-| --- | --- |
-| Queries completed | 43 of 43 |
-| Load time | 0 s (queries the Parquet files where they are) |
-| Total, first run of each query (cold) | 144.1 s |
-| Total, best warm run of each query | 41.3 s |
+Opteryx 0.10.15 completes all 43 queries on ClickBench's reference machine, a c6a.4xlarge. In the results published on 12 December 2026, the best repeat run of each query adds up to 24.5 seconds, and the first (cold) runs to 146.6 seconds.
 
 "Cold" here is strict. Before the first run of every query, the harness restarts the process and drops the operating system's page cache.
 
-**Opteryx isn't the fastest entry.** On the same machine, ClickHouse, DuckDB and DataFusion reading the same Parquet files are faster on warm runs, and DuckDB is faster cold. Use [the live comparison](https://benchmark.clickhouse.com/) to see where Opteryx lands for the machine and engines you care about.
+**Opteryx isn't the fastest entry.** As of 30 December 2026, reading the same Parquet files on the same machine, Opteryx is faster than DuckDB and DataFusion on repeat runs, and ClickHouse is faster than all three. On cold runs, ClickHouse and DuckDB are both faster than Opteryx. ClickBench also tests [Iceberg tables](https://opteryx.app/benchmarks/), where you can compare Opteryx with ten other engines query by query.
 
 ### Release Over Release
 
-[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks) reruns the suites release over release, on AWS Graviton4 with 16 CPUs, to catch regressions and track progress. As of engine 0.9.155 on 4 October 2026, across 48 recorded runs:
+[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks) reruns our benchmarks every day to catch regressions and track progress. It uses the engine build that opteryx.app runs, on a 16-CPU Arm machine (GCP n4a-standard-16). These are the times for engine 26.12.4102 on 29 December 2026, beside the slowest of the 139 runs recorded since 17 August:
 
 | Suite | Slowest recorded run | Latest run |
 | --- | --- | --- |
-| ClickBench (Parquet) | 29.44 s | 15.41 s |
-| JOB, 113 join-heavy queries | 23.02 s | 16.30 s |
-| TPC-H SF10 | 9.12 s | 4.69 s |
-| TPC-H SF100 | 67.30 s | 48.09 s |
-| Whole suite | 183.68 s | 121.69 s |
+| JOB, 113 join-heavy queries | 7.38 s | 6.35 s |
+| H2O, 15 grouping and join queries | 17.06 s | 12.77 s |
+| TPC-H SF10 | 3.29 s | 2.88 s |
+| TPC-H SF100 | 37.08 s | 29.14 s |
 
-The same harness also runs ClickBench against [Skene](/docs/reference/internals/skene), the engine's own file format, in 10.89 s. Skene is still a draft format, so treat that figure as a preview.
+Our own runs of the ClickBench queries over Parquet have gone from 27.70 seconds at their slowest to 6.65. Against [Skene](/docs/reference/internals/skene), the engine's own file format, they take 5.38 seconds. Skene is still a draft format, so treat that figure as a preview.
+
+Until 4 December 2026 these runs were on AWS Graviton4 with 16 CPUs. The two machines measured within a few percent of each other on the same engine version. The TPC-H queries are derived from TPC-H; these aren't official TPC results and can't be compared with published ones.
 
 ### JSONBench
 
-[JSONBench](https://github.com/ClickHouse/JSONBench) queries Bluesky event data stored as JSON. Opteryx reads the NDJSON files directly, with no load step, schema or index. The entry is [awaiting review](https://github.com/ClickHouse/JSONBench/pull/135); these figures are from that submission (opteryx-core 0.9.153, m6i.8xlarge):
+[JSONBench](https://benchmark.clickhouse.com/json/) runs five queries over Bluesky event data stored as JSON. Opteryx has two entries, both on an m6i.8xlarge with opteryx-core 0.10.3, published in November 2026. The times below add up the best repeat run of each query.
 
-| Documents | Warm, sum of 5 queries | Cold, sum of 5 queries |
-| --- | --- | --- |
-| 1 million | 1.38 s | 15.8 s |
-| 10 million | 2.50 s | 183.0 s |
-| 100 million | 13.76 s | 1,822.7 s |
+- **[Reading the JSON files directly](https://github.com/ClickHouse/ClickBench/tree/main/json/opteryx)**, with no table, schema or index: 0.46 seconds for 1 million documents and 1.67 seconds for 10 million. The first runs take 4.7 and 21.3 seconds.
+- **[Loading the JSON into a `VARIANT` column first](https://github.com/ClickHouse/ClickBench/tree/main/json/opteryx-variant)**: 0.18 seconds for 10 million documents, 1.29 seconds for 100 million and 17.5 seconds for 1 billion. Loading takes 15 seconds, 110 seconds and 18.5 minutes.
 
-The cold runs are limited by the benchmark's disk (a default gp3 volume, 125 MB/s), not by the engine. Nothing is loaded or cached ahead of time, so a cold query reads every byte from storage.
+Reading the files directly doesn't suit data much larger than memory. At 1 billion documents, about 480 GB of JSON, every query takes over 7 minutes, even on repeat runs.
 
 ## Where It Isn't Fast
 
