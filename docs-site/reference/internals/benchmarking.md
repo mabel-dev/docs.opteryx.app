@@ -89,7 +89,7 @@ each suite found when it was first run.
 ### Published results
 
 Summary results for several of these suites are published at
-[mabel-dev.github.io/wrenchy-bench](https://mabel-dev.github.io/wrenchy-bench/),
+[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks),
 generated from the runner's own output rather than transcribed by hand. That is
 where to look for current numbers — with the caveats in
 [Method](#method) below, and remembering that a figure is tied to the machine and
@@ -175,7 +175,7 @@ millisecond figures from one developer's laptop say nothing about anyone else's.
 ## Reproducing results
 
 Summary results are published at
-[mabel-dev.github.io/wrenchy-bench](https://mabel-dev.github.io/wrenchy-bench/).
+[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks).
 Opteryx's ClickBench configuration is published in the [ClickBench
 repository](https://github.com/ClickHouse/ClickBench/tree/main/opteryx), so the
 run can be reproduced independently rather than taken on trust. The suites
@@ -218,7 +218,7 @@ courtesy of IMDb (https://www.imdb.com). Used with permission.
 
 ## Related
 
-- [Wrenchy Bench results](https://mabel-dev.github.io/wrenchy-bench/) — published summary results
+- [Wrenchy Bench results](https://fieldnotes.opteryx.app/opteryx/benchmarks) — published summary results
 - [TPC-H notebook in Google Colab](https://colab.research.google.com/github/mabel-dev/docs.opteryx.app/blob/main/docs-site/public/notebooks/tpch-duckdb-vs-opteryx.ipynb) — run DuckDB and Opteryx side by side yourself
 - [TPC-DS notebook in Google Colab](https://colab.research.google.com/github/mabel-dev/docs.opteryx.app/blob/main/docs-site/public/notebooks/tpcds-duckdb-vs-opteryx.ipynb) — coverage and per-query timings for DuckDB and Opteryx on the 99 TPC-DS queries
 - [Why Opteryx Is Fast](/docs/introduction/why-opteryx-is-fast) — the techniques, with the published ClickBench, JSONBench and release-over-release figures

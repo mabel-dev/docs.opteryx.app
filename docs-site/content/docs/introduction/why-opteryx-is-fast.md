@@ -150,7 +150,7 @@ Benchmarks deserve scepticism, including ours. [Benchmarking](/docs/reference/in
 
 ### Release Over Release
 
-[Wrenchy Bench](https://mabel-dev.github.io/wrenchy-bench/) reruns the suites release over release, on AWS Graviton4 with 16 CPUs, to catch regressions and track progress. As of engine 0.9.155 on 4 October 2026, across 48 recorded runs:
+[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks) reruns the suites release over release, on AWS Graviton4 with 16 CPUs, to catch regressions and track progress. As of engine 0.9.155 on 4 October 2026, across 48 recorded runs:
 
 | Suite | Slowest recorded run | Latest run |
 | --- | --- | --- |

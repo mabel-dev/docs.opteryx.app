@@ -45,6 +45,9 @@
             "Running a query via the API": "guides/running-a-query-via-the-api.md"
           },
           {
+            "Downloading large results": "guides/downloading-large-results.md"
+          },
+          {
             "Querying via OData": "guides/querying-via-odata.md"
           },
           {
