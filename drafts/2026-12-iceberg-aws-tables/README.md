@@ -34,17 +34,7 @@ If you can run Opteryx yourself, [Opteryx Core reads both](/docs/guides/querying
 
 ## `docs-site/content/docs/guides/connectors.md`
 
-Replace:
-
-````text
-`OpteryxConnector` + `IcebergMetastore` |
-````
-
-with:
-
-````text
-`OpteryxConnector` + `UnrestrictedIcebergMetastore` |
-````
+The class name and install steps were corrected in the live page on 30 December 2026.
 
 Replace:
 
@@ -61,38 +51,13 @@ Tables in an Apache Iceberg catalog — REST (including AWS Glue and Amazon S3 T
 Replace:
 
 ````text
-`IcebergMetastore` catalog from the separate `opteryx-iceberg` package. That
-package is kept out of `opteryx-core` because it depends on `pyiceberg`:
+SQL, Hive and Glue catalogs, and REST catalogs that sign requests with SigV4, need
 ````
 
 with:
 
 ````text
-`UnrestrictedIcebergMetastore` catalog from the separate `opteryx-iceberg` package:
-````
-
-Replace:
-
-````text
-import IcebergMetastore
-````
-
-with:
-
-````text
-import UnrestrictedIcebergMetastore
-````
-
-Replace:
-
-````text
-catalog=IcebergMetastore,
-````
-
-with:
-
-````text
-catalog=UnrestrictedIcebergMetastore,
+SQL and Hive catalogs, and REST catalogs that sign requests with SigV4, need
 ````
 
 Replace:
@@ -108,7 +73,7 @@ with:
 ````text
 `catalog_type` is `rest`, `sql` or `hive`. AWS Glue and Amazon S3 Tables are `rest`;
 [Querying Iceberg](/docs/guides/querying-iceberg#example-amazon-s3-tables) has an example
-of each. SQL and Hive catalogs also need `pip install "opteryx-iceberg[pyiceberg]"`.
+of each.
 ````
 
 Replace:

@@ -40,13 +40,14 @@ By the end of this page you'll be able to:
 pip install opteryx-core opteryx-iceberg
 ```
 
-`opteryx-iceberg` is a separate package because Iceberg support is optional. REST catalogs need nothing more, unless they sign in through AWS or Google:
+`opteryx-iceberg` is a separate package because Iceberg support is optional. Most REST catalogs need nothing more. Some catalogs do:
 
 | Your catalog | Also install |
 |---|---|
 | AWS Glue, Amazon S3 Tables, AIStor Tables, or another that signs requests with SigV4 | `pip install "opteryx-iceberg[s3]"` |
-| BigLake, or another that uses Google sign-in | `pip install google-auth` |
-| SQL or Hive | `pip install "opteryx-iceberg[pyiceberg]"`, plus the [PyIceberg extra](https://py.iceberg.apache.org/#installation) for your catalog |
+| SQL, stored in SQLite | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy` |
+| SQL, stored in PostgreSQL | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy psycopg2-binary` |
+| Hive | `pip install "opteryx-iceberg[pyiceberg]" thrift` |
 
 ## Two Clients
 

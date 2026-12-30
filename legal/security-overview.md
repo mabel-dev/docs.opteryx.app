@@ -101,7 +101,7 @@ hosted independently of our infrastructure so it stays up when we do not.
 | Catalog and account records | Backed up daily, kept 28 days; weekly backups kept 98 days |
 | Encryption | Encrypted at rest |
 | Location | Google Cloud us-east1, the same region as the live data |
-| Testing | On 30 December 2026 we dropped a table and a whole workspace in a test workspace and recovered both in full, using the catalog's point-in-time recovery. We have not yet tested recovery from a daily backup |
+| Testing | On 30 December 2026 we dropped a table and a whole workspace in a test workspace and recovered both in full, using the catalog's point-in-time recovery. We then dropped the workspace again and recovered it in full from that day's daily backup. The test tables were small |
 
 We do not keep a separate backup of the contents of tables, or a copy in another
 region, and we do not publish recovery time or recovery point objectives.

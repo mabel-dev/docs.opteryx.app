@@ -34,15 +34,15 @@ By the end of this page you'll be able to:
 pip install opteryx-core opteryx-iceberg
 ```
 
-`opteryx-iceberg` is a separate package because it depends on PyIceberg, and `opteryx-core` has no dependencies.
+`opteryx-iceberg` is a separate package because Iceberg support is optional. Most REST catalogs need nothing more. Some catalogs do:
 
-Some catalogs need more of PyIceberg than the base install. A catalog that signs requests with SigV4, such as AIStor Tables or AWS Glue, needs boto3, which PyIceberg's `rest-sigv4` extra installs:
-
-```bash
-pip install "pyiceberg[rest-sigv4]"
-```
-
-Without it, the first query fails with `ModuleNotFoundError: No module named 'boto3'`. A catalog that uses Google authentication, such as BigLake, needs `google-auth`.
+| Your catalog | Also install |
+|---|---|
+| AIStor Tables, or another REST catalog that signs requests with SigV4 | `pip install "opteryx-iceberg[s3]"` |
+| SQL, stored in SQLite | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy` |
+| SQL, stored in PostgreSQL | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy psycopg2-binary` |
+| Hive | `pip install "opteryx-iceberg[pyiceberg]" thrift` |
+| AWS Glue | `pip install "opteryx-iceberg[pyiceberg,s3]"` |
 
 ## Two Clients
 
@@ -99,12 +99,12 @@ A `.env` file in the working directory works too. `import opteryx` loads it if `
 ```python
 from opteryx.connectors import register_workspace
 from opteryx.connectors.opteryx_connector import OpteryxConnector
-from opteryx_iceberg import IcebergMetastore
+from opteryx_iceberg import UnrestrictedIcebergMetastore
 
 register_workspace(
     "lake",
     OpteryxConnector,
-    catalog=IcebergMetastore,
+    catalog=UnrestrictedIcebergMetastore,
     catalog_type="rest",              # or "sql", "hive", "glue"
     uri="https://catalog.example.com",
     warehouse="my_warehouse",
@@ -128,7 +128,7 @@ secret_key = os.environ["AWS_SECRET_ACCESS_KEY"]
 register_workspace(
     "aistor",
     OpteryxConnector,
-    catalog=IcebergMetastore,
+    catalog=UnrestrictedIcebergMetastore,
     catalog_type="rest",
     uri=f"{endpoint}/_iceberg",
     warehouse="analytics",
@@ -272,7 +272,9 @@ A fixed in-flight cap is a trade-off. A cap that helped on a 100 Mbps link made 
 
 ## Troubleshooting
 
-**`ModuleNotFoundError: No module named 'boto3'`.** The catalog signs with SigV4. Install `pyiceberg[rest-sigv4]`.
+**`ModuleNotFoundError: No module named 'botocore'`.** The catalog signs with SigV4. Install `opteryx-iceberg[s3]`.
+
+**`ModuleNotFoundError: Iceberg catalog type ... needs pyiceberg`.** SQL, Hive and Glue catalogs need more than the base install. See [Install](#install).
 
 **`DatasetMetadataReadError: ... Iceberg properties name S3 endpoint ... but opteryx-core's S3 filesystem is configured for ... (AWS_S3_ENDPOINT)`.** The catalog's `s3.endpoint` doesn't match `AWS_S3_ENDPOINT`. Opteryx's own client reads the files, so the two have to agree. With AIStor, the catalog's value is the one AIStor advertises, not the one you passed, so make `AWS_S3_ENDPOINT` match it exactly.
 

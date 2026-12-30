@@ -62,7 +62,7 @@ for morsel in session.execute_to_morsels("SELECT * FROM warehouse.sales.orders")
 | `MabelConnector` | Mabel-partitioned datasets | |
 | `PostgresConnector` | Tables in a PostgreSQL or PostgreSQL-compatible database (experimental) | |
 | `FirestoreConnector` | Collections in a Google Cloud Firestore database | |
-| `OpteryxConnector` + `IcebergMetastore` | Tables in an Apache Iceberg catalog — REST, SQL, Hive or Glue (needs `opteryx-iceberg`) | With `access="read_write"` |
+| `OpteryxConnector` + `UnrestrictedIcebergMetastore` | Tables in an Apache Iceberg catalog — REST, SQL, Hive or Glue (needs `opteryx-iceberg`) | With `access="read_write"` |
 
 **Writable** means the connector supports DDL and DML — `CREATE TABLE`, `INSERT`,
 `DROP`, `TRUNCATE`. A statement that writes through a non-writable connector is
@@ -227,22 +227,24 @@ The connector is not writable, so every DDL and DML statement is refused.
 ### Iceberg
 
 An Apache Iceberg catalog is reached through `OpteryxConnector` with the
-`IcebergMetastore` catalog from the separate `opteryx-iceberg` package. That
-package is kept out of `opteryx-core` because it depends on `pyiceberg`:
+`UnrestrictedIcebergMetastore` catalog from the separate `opteryx-iceberg` package:
 
 ```bash
 pip install opteryx-iceberg
 ```
 
+SQL, Hive and Glue catalogs, and REST catalogs that sign requests with SigV4, need
+extra packages. See [Install](/docs/guides/querying-iceberg#install).
+
 ```python
 from opteryx.connectors import register_workspace
 from opteryx.connectors.opteryx_connector import OpteryxConnector
-from opteryx_iceberg import IcebergMetastore
+from opteryx_iceberg import UnrestrictedIcebergMetastore
 
 register_workspace(
     "lake",
     OpteryxConnector,
-    catalog=IcebergMetastore,
+    catalog=UnrestrictedIcebergMetastore,
     catalog_type="rest",
     uri="https://catalog.example.com",
     warehouse="s3://my-warehouse",
