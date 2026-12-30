@@ -98,36 +98,32 @@ SHOW ALL SNAPSHOTS FOR my_workspace.sales.orders;
 
 ## Expired Snapshots
 
-A snapshot the retention policy has retired is **tombstoned, not deleted**: the record stays
-for a recovery window (7 days) while its data files pass through the orphan quarantine and
-the bucket's own soft delete. `SHOW SNAPSHOTS FOR` does not list those rows, because they are
-not history you can read — and `SHOW ALL SNAPSHOTS FOR` is how you see them.
+When the retention policy retires a snapshot, its record is kept for 7 more days.
+`SHOW SNAPSHOTS FOR` does not list those rows, because they are not history you can read —
+and `SHOW ALL SNAPSHOTS FOR` is how you see them.
 
-An expired row is a record of what is **still restorable**, not a version:
+An expired row is a record of a snapshot that has been retired, not a version you can use:
 
 - It cannot be read. `VERSION AS OF <expired id>` resolves to nothing, and a `TIMESTAMP AS OF`
   that would have landed on it no longer does. `is_queryable` is `false` and says so.
 - It cannot be rolled back to.
-- Restoring it is an operational task, not a query — it rebuilds the snapshot into a new
-  dataset, and only while the files survive.
-- It disappears when the window closes. `expired_at` plus the recovery window is how long is
-  left to act.
+- No statement restores it, and seeing it listed doesn't mean its data can be recovered.
+- It disappears from the list 7 days after `expired_at`.
 
 A **tagged** snapshot never appears here: a tag holds its snapshot from expiry indefinitely,
 which is what makes `tags` the answer to "why is this old snapshot still here".
 
 ## Notes
 
-- **`SHOW ALL SNAPSHOTS FOR` requires `owner`.** What it adds is what the table is still
-  holding in the restore window and how long is left to act on it — a question about the
-  storage and its retention rather than about data the caller can already read, and acting on
-  the answer is the owner's to do. It is gated exactly as [SHOW MANIFEST FOR](show-manifest)
+- **`SHOW ALL SNAPSHOTS FOR` requires `owner`.** What it adds is a record of
+  retired snapshots — a question about the table's retention rather than about data the
+  caller can already read. It is gated exactly as [SHOW MANIFEST FOR](show-manifest)
   is; the plain form stays at read.
 - **Requires read access.** A snapshot row is commit metadata about a table you can already read — it exposes no file paths and no storage layout — so `SHOW SNAPSHOTS FOR` needs the same access as a `SELECT` against the table. This is deliberately weaker than [SHOW MANIFEST FOR](show-manifest), which does expose storage layout and requires the `owner` role.
 - **Catalog-backed tables only.** The history is the catalog's commit log. A table on a store that keeps no commit log reports that it has no snapshot history, rather than reporting an empty one — the two are different answers.
 - **A table with nothing committed returns no rows.** That is an empty history, not an error.
 - **Snapshots ahead of the current one are listed.** A [rollback](alter-table#rollback-to-version) moves the head backwards without deleting anything, so the snapshots it moved off stay in this history and stay readable by id — which is what makes a rollback reversible. They are not held from reclamation, though: once they age out they go, and the rollback can no longer be undone. A [tag](alter-table#create-tag) is what keeps one indefinitely.
-- **Expired snapshots are not listed by the plain form.** A snapshot retired by the retention policy leaves the history `SHOW SNAPSHOTS FOR` returns, even during the window in which it may still be recoverable: what that statement shows is the history you can read, not every commit ever made. `SHOW ALL SNAPSHOTS FOR` lists them, marked, for as long as the record survives.
+- **Expired snapshots are not listed by the plain form.** A snapshot retired by the retention policy leaves the history `SHOW SNAPSHOTS FOR` returns: what that statement shows is the history you can read, not every commit ever made. `SHOW ALL SNAPSHOTS FOR` lists them, marked, for the 7 days the record is kept.
 - **Always returns the whole history.** `SHOW` statements have no `WHERE` clause or column list, and the result is not a subquery source, so there is nothing to filter or project with at the source.
 - **Free to run.** No data files are read.
 

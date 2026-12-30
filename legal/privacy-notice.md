@@ -229,8 +229,8 @@ chance to address your concern first.
 | Support correspondence | {{SUPPORT_RETENTION}} |
 | Marketing consent records | Until consent is withdrawn, plus {{CONSENT_RECORD_RETENTION}} to evidence withdrawal |
 
-Data in backups persists until the backup rotates out of the cycle described in
-the retention policy.
+Data in backups, and in retained copies of deleted files, persists until those
+copies expire on the schedule described in the retention policy.
 
 ## 9. Security
 

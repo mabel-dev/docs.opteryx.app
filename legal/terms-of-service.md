@@ -259,10 +259,11 @@ breach of statutory duty or otherwise, is limited to the **greater of
 {{LIABILITY_FLOOR}} and the total Fees paid or payable by you in the 12 months
 immediately preceding the event giving rise to the claim**.
 
-12.4 **Backups.** You are responsible for maintaining your own copies of
-Customer Data. Our liability for loss or corruption of Customer Data is limited
-to using reasonable endeavours to restore it from our most recent available
-backup.
+12.4 **Data recovery.** You are responsible for maintaining your own copies of
+Customer Data. We do not undertake to keep a backup of it for you. Our liability
+for loss or corruption of Customer Data is limited to using reasonable endeavours
+to recover it, to the extent it can still be recovered from our systems. We do
+not guarantee that recovery will be possible.
 
 12.5 The exclusions in 12.2 and the cap in 12.3 do not apply to your obligation
 to pay Fees, or to either party's liability under Section 13.

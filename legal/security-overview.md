@@ -93,23 +93,22 @@ rotation policy.}}
 **Availability.** Operational status is published at `opteryx.statuspage.io`,
 hosted independently of our infrastructure so it stays up when we do not.
 
-## Resilience and disaster recovery
+## Resilience and recovery
 
 | | |
 | --- | --- |
-| Backup frequency | {{BACKUP_FREQUENCY}} |
-| Backup retention | {{BACKUP_RETENTION}} |
-| Backup encryption | Encrypted at rest |
-| Backup location | {{BACKUP_LOCATION}} |
-| Restore testing | {{RESTORE_TEST_FREQUENCY}} |
-| Recovery time objective (RTO) | {{RTO}} |
-| Recovery point objective (RPO) | {{RPO}} |
+| Table files | Kept for 35 days after they are deleted from live storage |
+| Catalog and account records | Backed up daily, kept 28 days; weekly backups kept 98 days |
+| Encryption | Encrypted at rest |
+| Location | Google Cloud us-east1, the same region as the live data |
+| Testing | On 30 December 2026 we dropped a table and a whole workspace in a test workspace and recovered both in full, using the catalog's point-in-time recovery. We have not yet tested recovery from a daily backup |
 
-Backups serve disaster recovery, not customer-facing restore. Customers should
-maintain independent copies of data they cannot afford to lose.
+We do not keep a separate backup of the contents of tables, or a copy in another
+region, and we do not publish recovery time or recovery point objectives.
 
-{{DR_TEST_STATEMENT — state when the disaster recovery plan was last exercised,
-or remove this section's claim to testing.}}
+These measures help us recover from faults; they are not a customer-facing
+restore service. Customers should maintain independent copies of data they cannot
+afford to lose.
 
 ## Corporate security
 

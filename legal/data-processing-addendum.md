@@ -114,8 +114,8 @@ you ask us to or we are required to.
 4.8 **Delete or return data.** At the end of the Service, delete or return
 Customer Personal Data at your choice, in accordance with the
 [Data Retention and Deletion Policy](./data-retention-and-deletion.md), and
-delete existing copies unless required by law to retain them. Backups are
-deleted in the ordinary course of the backup rotation described in that policy.
+delete existing copies unless required by law to retain them. Catalog backups and
+retained copies of deleted files expire on the schedule described in that policy.
 
 4.9 **Demonstrate compliance.** Make available the information reasonably
 necessary to demonstrate compliance with Article 28, and allow for and
@@ -210,8 +210,8 @@ service.
 in the Data Retention and Deletion Policy.
 
 **Nature of the processing.** Receiving, storing, indexing, compacting,
-versioning, retrieving, querying, transforming, transmitting, backing up and
-deleting Customer Data; and hosting and administering the Service.
+versioning, retrieving, querying, transforming, transmitting, retaining for
+recovery and deleting Customer Data; and hosting and administering the Service.
 
 **Purpose.** To provide the Service in accordance with the Terms of Service and
 your configuration and queries.
@@ -286,9 +286,11 @@ contact you notify to us.
 
 **Resilience and recovery**
 
-- Backups taken {{BACKUP_FREQUENCY}}, retained {{BACKUP_RETENTION}}, restore
-  tested {{RESTORE_TEST_FREQUENCY}}.
-- Recovery objectives: RTO {{RTO}}, RPO {{RPO}}.
+- Table files retained for 35 days after they are deleted from live storage.
+- Catalog and account records backed up daily, retained for 28 days, with weekly
+  backups retained for 98 days.
+- No separate backup of the contents of tables is kept. You are responsible for
+  maintaining your own copies (Section 12.4 of the Terms of Service).
 
 **Organisational**
 

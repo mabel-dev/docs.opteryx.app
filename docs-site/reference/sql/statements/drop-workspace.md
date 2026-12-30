@@ -9,8 +9,12 @@ The `DROP WORKSPACE` statement permanently deletes a workspace and **everything
 in it** — every materialized view, dataset, view, and collection, their storage,
 and the access grants issued on the workspace — then the workspace itself.
 
-There is no grace period and no restore. Nothing is left in the catalog or on
-disk after it returns.
+There is no grace period, and you can't undo it. The workspace is gone from
+Opteryx at once. Copies in our recovery systems are removed later.
+
+If you drop a workspace by accident, [contact us straight away](/docs/support/getting-help#if-you-dropped-something-by-accident).
+We may be able to recover it, but we can't guarantee it: automated jobs reclaim
+the storage, which may limit the options.
 
 ## Syntax
 

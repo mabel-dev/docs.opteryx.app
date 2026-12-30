@@ -145,16 +145,16 @@ Opteryx 0.10.15 completes all 43 queries on ClickBench's reference machine, a c6
 
 ### Release Over Release
 
-[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks) reruns our benchmarks every day to catch regressions and track progress. It uses the engine build that opteryx.app runs, on a 16-CPU Arm machine (GCP n4a-standard-16). These are the times for engine 26.12.4102 on 29 December 2026, beside the slowest run since 21 October, when these suites moved to their current file format:
+[Wrenchy Bench](https://fieldnotes.opteryx.app/opteryx/benchmarks) reruns our benchmarks every day to catch regressions and track progress. It uses the engine build that opteryx.app runs, on a 16-CPU Arm machine (GCP n4a-standard-16). These are the times for engine 26.12.4102 on 29 December 2026, beside the slowest run since 17 August:
 
 | Suite | Slowest recorded run | Latest run |
 | --- | --- | --- |
-| JOB, 113 join-heavy queries | 7.38 s | 6.35 s |
-| H2O, 15 grouping and join queries | 17.06 s | 12.77 s |
-| TPC-H SF10 | 3.29 s | 2.88 s |
-| TPC-H SF100 | 37.08 s | 29.14 s |
+| JOB, 113 join-heavy queries | 25.57 s | 6.35 s |
+| H2O, 15 grouping and join queries | 35.63 s | 12.77 s |
+| TPC-H SF10 | 7.94 s | 2.88 s |
+| TPC-H SF100 | 66.19 s | 29.14 s |
 
-Our own runs of the ClickBench queries over Parquet go back to August, and have gone from 27.70 seconds at their slowest to 6.65. Against [Skene](/docs/reference/internals/skene), the engine's own file format, they take 5.38 seconds. Skene is still a draft format, so treat that figure as a preview.
+Our own runs of the ClickBench queries over Parquet have gone from 27.70 seconds at their slowest to 6.65. Against [Skene](/docs/reference/internals/skene), the engine's own file format, they take 5.38 seconds. Skene is still a draft format, so treat that figure as a preview.
 
 Until 4 December 2026 these runs were on AWS Graviton4 with 16 CPUs. The two machines measured within a few percent of each other on the same engine version. The TPC-H queries are derived from TPC-H; these aren't official TPC results and can't be compared with published ones.
 

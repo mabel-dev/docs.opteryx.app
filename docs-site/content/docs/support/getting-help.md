@@ -65,6 +65,18 @@ goes:
 > for them, and a GitHub issue is public. If you have already posted one, rotate
 > it immediately.
 
+## If you dropped something by accident
+
+You can't undo a dropped table or workspace yourself, but contact us as soon as
+you notice. [Open an issue](https://github.com/mabel-dev/opteryx.app/issues/new/choose)
+with the **Ask for help** template and tell us the table or workspace name, and
+roughly when it was dropped, with a timezone.
+
+We may be able to recover it, but we can't guarantee it. Automated jobs reclaim
+the storage behind dropped data, which may limit what we can recover, so the
+sooner you tell us, the better. Keep your own copy of anything you can't afford
+to lose.
+
 ## Reporting a security vulnerability
 
 Please do **not** open a public issue for a security problem. Report it privately

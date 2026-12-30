@@ -385,6 +385,9 @@ Get recent user queries.
 ### Query Parameters
 
 - **filter** `string | null` [query; optional]
+- **channel** `string | null` [query; optional]
+- **since** `string | null` [query; optional]
+- **before** `string | null` [query; optional]
 
 ### Responses
 
@@ -410,6 +413,12 @@ Get recent user queries.
       <div class="t-params">
         <div class="t-pname">filter<span>string | null · optional</span></div>
         <input type="text" class="t-query" data-name="filter" placeholder="string | null">
+        <div class="t-pname">channel<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="channel" placeholder="string | null">
+        <div class="t-pname">since<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="since" placeholder="string | null">
+        <div class="t-pname">before<span>string | null · optional</span></div>
+        <input type="text" class="t-query" data-name="before" placeholder="string | null">
       </div>
     </div>
     <div class="t-actions">

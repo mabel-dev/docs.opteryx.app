@@ -394,14 +394,14 @@ Returns:
 - **Content-Type:** `application/json`
   Schema: `RegisterFederatedCredentialRequest`
   - **provider** `string` [optional]
-    The OIDC provider the workload authenticates with: 'github' or 'google'.
+    The OIDC provider the workload authenticates with: 'github' (one repository), 'github-org' (every repository one GitHub organization or user owns) or 'google'.
     Default: `github`
   - **subject** `string` [required]
-    The provider's immutable identifier for the workload. For 'github', the numeric repository id (the `repository_id` claim) - not `owner/name`. For 'google', the service account's numeric unique id (its `sub` claim) - not its email. Names are recycled after a rename, transfer, or a delete and recreate; these ids are not.
+    The provider's immutable identifier for the workload. For 'github', the numeric repository id (the `repository_id` claim) - not `owner/name`. For 'github-org', the numeric organization or user id (the `repository_owner_id` claim) - not its login. For 'google', the service account's numeric unique id (its `sub` claim) - not its email. Names are recycled after a rename, transfer, or a delete and recreate; these ids are not.
   - **label** `string | null` [optional]
-    The readable name this id belongs to - `owner/name`, or the service account email. Recorded so a human reading the credential list can tell what it is; never used for matching.
+    The readable name this id belongs to - `owner/name`, the organization login, or the service account email. Recorded so a human reading the credential list can tell what it is; never used for matching.
   - **constraints** `object` [optional]
-    Claims to pin exactly, narrowing the binding further. For 'github': `job_workflow_ref` (one workflow file on one ref), `ref`, `environment`. For 'google': `email`. Pinning a claim the provider does not issue is rejected rather than silently never matching.
+    Claims to pin exactly, narrowing the binding further. For 'github' and 'github-org': `job_workflow_ref` (one workflow file on one ref), `ref`, `environment`; an org binding should usually pin `ref`. For 'google': `email`. Pinning a claim the provider does not issue is rejected rather than silently never matching.
   - **audience** `string | null` [optional]
     Optional audience this binding additionally requires, for a deployment that accepts more than one.
   - **expires_in_days** `integer | null` [optional]
@@ -473,7 +473,7 @@ Returns:
 
 **Tags:** authentication
 
-Returns the JSON Web Key Set used to verify access tokens issued by this service.
+Returns the JSON Web Key Set used to verify access tokens issued by this service: the last three days' keys.
 
 ### Responses
 
@@ -606,7 +606,7 @@ Creates a machine principal on the caller's billing account. Requires an active 
 - **Content-Type:** `application/json`
   Schema: `CreateServiceAccountRequest`
   - **client_id** `string` [required]
-    The name, which becomes the principal string policies are written against. Shares one namespace with every other account, so it is first-come and case-insensitive: 4-64 characters, starting with a letter, then letters, digits or underscores. Stored lowercase.
+    The name, which becomes the principal string policies are written against. Shares one namespace with every other account, so it is first-come and case-insensitive: 4-64 characters, starting with a letter, then letters, digits or underscores. Stored lowercase. A name that starts with a workspace's name and an underscore is kept for that workspace's owners.
   - **description** `string | null` [optional]
     Free text, for your own benefit. Not used for anything.
 

@@ -96,6 +96,14 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
       <td class="ep-doc"><a href="#get-invoice">View</a></td>
     </tr>
     <tr>
+      <td><span class="ep-name">Start Leaving</span><span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>leaving</code></td>
+      <td class="ep-doc"><a href="#start-leaving">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Cancel Leaving</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>leaving</code></td>
+      <td class="ep-doc"><a href="#cancel-leaving">View</a></td>
+    </tr>
+    <tr>
       <td><span class="ep-name">List Members</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>members</code></td>
       <td class="ep-doc"><a href="#list-members">View</a></td>
     </tr>
@@ -250,6 +258,14 @@ Billing accounts and membership, payment methods and invoices, workspace lifecyc
     <tr>
       <td><span class="ep-name">Delete Fieldnote</span><span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}</code></td>
       <td class="ep-doc"><a href="#delete-fieldnote">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">List Fieldnote History</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>history</code></td>
+      <td class="ep-doc"><a href="#list-fieldnote-history">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Get Fieldnote Version</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>history/<wbr>{version}</code></td>
+      <td class="ep-doc"><a href="#get-fieldnote-version">View</a></td>
     </tr>
     <tr>
       <td><span class="ep-name">List Fieldnotes (old /notebooks path)</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>notebooks</code></td>
@@ -1661,6 +1677,120 @@ One invoice with its per-day lines: the inputs to every charge on it.
         <input type="text" class="t-path" data-name="account_id" placeholder="string">
         <div class="t-pname">period<span>string · required</span></div>
         <input type="text" class="t-path" data-name="period" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Start Leaving
+
+**Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>leaving</code>
+
+**Tags:** Accounts
+
+Mark the account as leaving. Only billing_admins may call this.
+
+For 30 days, exporting the account's own tables is free, and no unpaid invoice,
+spending cap or daily allowance stops it. Storage and other queries are charged
+as normal. Nothing is deleted or closed. 409 if it was already used in the last year.
+
+### Path Parameters
+
+- **account_id** `string` [path; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="POST" data-base="https://control.opteryx.app" data-path="/v1/accounts/{account_id}/leaving" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--post">post</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/accounts/{account_id}/leaving</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">account_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="account_id" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Cancel Leaving
+
+**Request:** <span class="ep-verb ep-verb--delete">delete</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>leaving</code>
+
+**Tags:** Accounts
+
+Stop leaving. Exports are charged and limited as normal again.
+
+### Path Parameters
+
+- **account_id** `string` [path; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="DELETE" data-base="https://control.opteryx.app" data-path="/v1/accounts/{account_id}/leaving" data-auth-docs="/docs/reference/api/authentication-api" data-destructive="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--delete">delete</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/accounts/{account_id}/leaving</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">account_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="account_id" placeholder="string">
       </div>
     </div>
     <div class="t-actions">
@@ -3270,10 +3400,9 @@ that says *which billing account holds this name*, it is where
 `scripts/reserve_workspace_names.py` records a hold, and it is durable
 before either of the other writes - so a retry after a crash at any point
 can tell "my own half-finished attempt" from "someone else's name", which
-is exactly what the code could not do before (see billing-test-suite/
-STATUS.md: a genesis timeout stranded a workspace name permanently, because
-nothing durable recorded the claim until after genesis had already
-committed).
+is exactly what the code could not do before (a genesis timeout
+stranded a workspace name permanently, because nothing durable recorded the
+claim until after genesis had already committed).
 
 Failure modes, all recoverable by re-issuing the same PUT:
   - (1) fails: 504, nothing else written, name still free.
@@ -3282,7 +3411,7 @@ Failure modes, all recoverable by re-issuing the same PUT:
   - (3) fails: the workspace is visible in the account listing and can be
     deleted, and a retry re-attempts genesis - a 409 then means the
     earlier attempt's grants already landed, which is success. This is the
-    trade named in STATUS.md: a workspace briefly without grants, rather
+    trade being made: a workspace briefly without grants, rather
     than a name permanently without recourse. It carries no charge
     (billing is metered off usage events, and an empty workspace produces
     none).
@@ -3304,6 +3433,8 @@ no genesis bootstrap attempted.
   - **billing_account** `string` [required]
   - **members** `array<WorkspaceMemberGrant>` [required]
   - **catalog** `CatalogBindingRequest | null` [optional]
+  - **template** `string | null` [optional]
+  - **template_version** `integer | null` [optional]
 
 ### Responses
 
@@ -3336,7 +3467,9 @@ no genesis bootstrap attempted.
       <textarea class="t-body" spellcheck="false">{
   "billing_account": "",
   "members": [],
-  "catalog": {}
+  "catalog": {},
+  "template": "",
+  "template_version": 0
 }</textarea>
     </div>
     <div class="t-actions">
@@ -4079,6 +4212,9 @@ One fieldnote's definition.
 
 Create or replace a fieldnote.
 
+With `base_version` (the `version` it was read as), a 409 if it has
+changed since. What a save replaces is kept: see its history.
+
 ### Path Parameters
 
 - **workspace** `string` [path; required]
@@ -4089,6 +4225,7 @@ Create or replace a fieldnote.
 - **Content-Type:** `application/json`
   Schema: `FieldnoteBody`
   - **document** `object` [required]
+  - **base_version** `string | null` [optional]
 
 ### Responses
 
@@ -4121,7 +4258,8 @@ Create or replace a fieldnote.
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · FieldnoteBody</span></div>
       <textarea class="t-body" spellcheck="false">{
-  "document": {}
+  "document": {},
+  "base_version": ""
 }</textarea>
     </div>
     <div class="t-actions">
@@ -4180,6 +4318,125 @@ Delete a fieldnote. Idempotent.
         <input type="text" class="t-path" data-name="workspace" placeholder="string">
         <div class="t-pname">name<span>string · required</span></div>
         <input type="text" class="t-path" data-name="name" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## List Fieldnote History
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>history</code>
+
+**Tags:** Fieldnotes
+
+The versions of a fieldnote that later saves replaced, newest first.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+- **name** `string` [path; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}/history" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}/history</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Get Fieldnote Version
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>workspaces/<wbr>{workspace}/<wbr>fieldnotes/<wbr>{name}/<wbr>history/<wbr>{version}</code>
+
+**Tags:** Fieldnotes
+
+One earlier version's definition. Save it again to go back to it.
+
+### Path Parameters
+
+- **workspace** `string` [path; required]
+- **name** `string` [path; required]
+- **version** `string` [path; required]
+
+### Responses
+
+- **200** — Successful Response (`application/json` `object`)
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://control.opteryx.app" data-path="/v1/workspaces/{workspace}/fieldnotes/{name}/history/{version}" data-auth-docs="/docs/reference/api/authentication-api">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://control.opteryx.app</span>/v1/workspaces/{workspace}/fieldnotes/{name}/history/{version}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">required</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">workspace<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="workspace" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
+        <div class="t-pname">version<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="version" placeholder="string">
       </div>
     </div>
     <div class="t-actions">
@@ -4322,6 +4579,9 @@ One fieldnote's definition.
 
 Create or replace a fieldnote.
 
+With `base_version` (the `version` it was read as), a 409 if it has
+changed since. What a save replaces is kept: see its history.
+
 ### Path Parameters
 
 - **workspace** `string` [path; required]
@@ -4332,6 +4592,7 @@ Create or replace a fieldnote.
 - **Content-Type:** `application/json`
   Schema: `FieldnoteBody`
   - **document** `object` [required]
+  - **base_version** `string | null` [optional]
 
 ### Responses
 
@@ -4364,7 +4625,8 @@ Create or replace a fieldnote.
     <div class="t-field">
       <div class="t-label">Request body <span class="t-opt">application/json · FieldnoteBody</span></div>
       <textarea class="t-body" spellcheck="false">{
-  "document": {}
+  "document": {},
+  "base_version": ""
 }</textarea>
     </div>
     <div class="t-actions">

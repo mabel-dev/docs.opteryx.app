@@ -414,6 +414,56 @@
               ],
               "title": "Filter"
             }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
           }
         ],
         "responses": {
@@ -1373,6 +1423,11 @@
             "type": "object",
             "title": "Worker Timings"
           },
+          "worker_host": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Worker Host"
+          },
           "io_scan_diagnostics": {
             "items": {
               "additionalProperties": true,
@@ -1417,6 +1472,11 @@
             "type": "integer",
             "title": "Total Rows",
             "default": 0
+          },
+          "has_results": {
+            "type": "boolean",
+            "title": "Has Results",
+            "default": true
           },
           "total_size_estimate": {
             "type": "integer",
@@ -1866,6 +1926,19 @@
           "execution_id": {
             "type": "string",
             "title": "Execution Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
           },
           "finished_at": {
             "anyOf": [

@@ -255,6 +255,104 @@
         ]
       }
     },
+    "/v1/accounts/{account_id}/leaving": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Start Leaving",
+        "description": "Mark the account as leaving. Only billing_admins may call this.\n\nFor 30 days, exporting the account's own tables is free, and no unpaid invoice,\nspending cap or daily allowance stops it. Storage and other queries are charged\nas normal. Nothing is deleted or closed. 409 if it was already used in the last year.",
+        "operationId": "start_leaving_v1_accounts__account_id__leaving_post",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Account Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Start Leaving V1 Accounts  Account Id  Leaving Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Cancel Leaving",
+        "description": "Stop leaving. Exports are charged and limited as normal again.",
+        "operationId": "cancel_leaving_v1_accounts__account_id__leaving_delete",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Account Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Cancel Leaving V1 Accounts  Account Id  Leaving Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
     "/v1/accounts/{account_id}/members": {
       "post": {
         "tags": [
@@ -1189,7 +1287,7 @@
           "Workspaces"
         ],
         "summary": "Create Workspace",
-        "description": "Idempotent create. Caller must be an active `billing_admin` on\n`body.billing_account`.\n\nA workspace exists in THREE places, and all three are written here, in a\ndeliberate order:\n\n  1. `catalogs/{name}/$properties` - the catalog namespace, stamped with\n     `billing-account-id`. This is what `opteryx_catalog` means by a\n     workspace; without it every `CREATE TABLE` in the workspace fails\n     with `WorkspaceNotFound` no matter what the other two say.\n  2. `workspaces/{name}` in this service's own database - billing_account\n     and members.\n  3. The genesis access grants, bootstrapped in-process via\n     `_bootstrap_genesis_policies` (this was an HTTP call to\n     policy.opteryx before that service merged into this one).\n\nORDERING. (3) is a one-way door: this service cannot revoke a grant it\ncaused, genesis refuses a self-revoke, and it answers 409 for the rest of\ntime once any policy exists on the name. (1) and (2) are local documents\nthis service can re-read and overwrite. So both reversible writes run\nfirst and the irreversible one runs last, and a failure anywhere leaves a\nstate a retry can recognize and finish.\n\n(1) comes first because it is also the claim record. It is the one document\nthat says *which billing account holds this name*, it is where\n`scripts/reserve_workspace_names.py` records a hold, and it is durable\nbefore either of the other writes - so a retry after a crash at any point\ncan tell \"my own half-finished attempt\" from \"someone else's name\", which\nis exactly what the code could not do before (see billing-test-suite/\nSTATUS.md: a genesis timeout stranded a workspace name permanently, because\nnothing durable recorded the claim until after genesis had already\ncommitted).\n\nFailure modes, all recoverable by re-issuing the same PUT:\n  - (1) fails: 504, nothing else written, name still free.\n  - (2) fails: the namespace is claimed by this billing account and no\n    grants exist. A retry adopts it; another account's PUT is refused.\n  - (3) fails: the workspace is visible in the account listing and can be\n    deleted, and a retry re-attempts genesis - a 409 then means the\n    earlier attempt's grants already landed, which is success. This is the\n    trade named in STATUS.md: a workspace briefly without grants, rather\n    than a name permanently without recourse. It carries no charge\n    (billing is metered off usage events, and an empty workspace produces\n    none).\n\nIdempotency: if `workspaces/{name}` already exists with the *same*\n`billing_account`/`members` as requested, this is treated as a retry and\nthe existing doc is returned rather than erroring. If the doc exists with\n*different* `billing_account`/`members`, that's a real name conflict: 409,\nno genesis bootstrap attempted.",
+        "description": "Idempotent create. Caller must be an active `billing_admin` on\n`body.billing_account`.\n\nA workspace exists in THREE places, and all three are written here, in a\ndeliberate order:\n\n  1. `catalogs/{name}/$properties` - the catalog namespace, stamped with\n     `billing-account-id`. This is what `opteryx_catalog` means by a\n     workspace; without it every `CREATE TABLE` in the workspace fails\n     with `WorkspaceNotFound` no matter what the other two say.\n  2. `workspaces/{name}` in this service's own database - billing_account\n     and members.\n  3. The genesis access grants, bootstrapped in-process via\n     `_bootstrap_genesis_policies` (this was an HTTP call to\n     policy.opteryx before that service merged into this one).\n\nORDERING. (3) is a one-way door: this service cannot revoke a grant it\ncaused, genesis refuses a self-revoke, and it answers 409 for the rest of\ntime once any policy exists on the name. (1) and (2) are local documents\nthis service can re-read and overwrite. So both reversible writes run\nfirst and the irreversible one runs last, and a failure anywhere leaves a\nstate a retry can recognize and finish.\n\n(1) comes first because it is also the claim record. It is the one document\nthat says *which billing account holds this name*, it is where\n`scripts/reserve_workspace_names.py` records a hold, and it is durable\nbefore either of the other writes - so a retry after a crash at any point\ncan tell \"my own half-finished attempt\" from \"someone else's name\", which\nis exactly what the code could not do before (a genesis timeout\nstranded a workspace name permanently, because nothing durable recorded the\nclaim until after genesis had already committed).\n\nFailure modes, all recoverable by re-issuing the same PUT:\n  - (1) fails: 504, nothing else written, name still free.\n  - (2) fails: the namespace is claimed by this billing account and no\n    grants exist. A retry adopts it; another account's PUT is refused.\n  - (3) fails: the workspace is visible in the account listing and can be\n    deleted, and a retry re-attempts genesis - a 409 then means the\n    earlier attempt's grants already landed, which is success. This is the\n    trade being made: a workspace briefly without grants, rather\n    than a name permanently without recourse. It carries no charge\n    (billing is metered off usage events, and an empty workspace produces\n    none).\n\nIdempotency: if `workspaces/{name}` already exists with the *same*\n`billing_account`/`members` as requested, this is treated as a retry and\nthe existing doc is returned rather than erroring. If the doc exists with\n*different* `billing_account`/`members`, that's a real name conflict: 409,\nno genesis bootstrap attempted.",
         "operationId": "create_workspace_v1_workspaces__name__put",
         "parameters": [
           {
@@ -3037,7 +3135,7 @@
           "Fieldnotes"
         ],
         "summary": "Put Fieldnote",
-        "description": "Create or replace a fieldnote.",
+        "description": "Create or replace a fieldnote.\n\nWith `base_version` (the `version` it was read as), a 409 if it has\nchanged since. What a save replaces is kept: see its history.",
         "operationId": "put_fieldnote_v1_workspaces__workspace__fieldnotes__name__put",
         "parameters": [
           {
@@ -3213,7 +3311,7 @@
           "Fieldnotes"
         ],
         "summary": "Put Fieldnote (old /notebooks path)",
-        "description": "Create or replace a fieldnote.",
+        "description": "Create or replace a fieldnote.\n\nWith `base_version` (the `version` it was read as), a 409 if it has\nchanged since. What a save replaces is kept: see its history.",
         "operationId": "put_fieldnote_v1_workspaces__workspace__notebooks__name__put",
         "deprecated": true,
         "parameters": [
@@ -3307,6 +3405,133 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace}/fieldnotes/{name}/history": {
+      "get": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "List Fieldnote History",
+        "description": "The versions of a fieldnote that later saves replaced, newest first.",
+        "operationId": "list_fieldnote_history_v1_workspaces__workspace__fieldnotes__name__history_get",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response List Fieldnote History V1 Workspaces  Workspace  Fieldnotes  Name  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/workspaces/{workspace}/fieldnotes/{name}/history/{version}": {
+      "get": {
+        "tags": [
+          "Fieldnotes"
+        ],
+        "summary": "Get Fieldnote Version",
+        "description": "One earlier version's definition. Save it again to go back to it.",
+        "operationId": "get_fieldnote_version_v1_workspaces__workspace__fieldnotes__name__history__version__get",
+        "parameters": [
+          {
+            "name": "workspace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Workspace"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Fieldnote Version V1 Workspaces  Workspace  Fieldnotes  Name  History  Version  Get"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -3676,6 +3901,17 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Document"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
           }
         },
         "type": "object",
@@ -4014,6 +4250,28 @@
                 "type": "null"
               }
             ]
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template"
+          },
+          "template_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Version"
           }
         },
         "type": "object",

@@ -40,6 +40,14 @@ OData service discovery, metadata, and dataset query endpoints for compatible cl
       <td class="ep-doc"><a href="#describe-a-jobs-results">View</a></td>
     </tr>
     <tr>
+      <td><span class="ep-name">List a job&#x27;s result files</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>files</code></td>
+      <td class="ep-doc"><a href="#list-a-jobs-result-files">View</a></td>
+    </tr>
+    <tr>
+      <td><span class="ep-name">Get a link to one result file</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>files/<wbr>{name}</code></td>
+      <td class="ep-doc"><a href="#get-a-link-to-one-result-file">View</a></td>
+    </tr>
+    <tr>
       <td><span class="ep-name">Query dataset rows</span><span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>{workstream}/<wbr>{collection}/<wbr>{dataset}</code></td>
       <td class="ep-doc"><a href="#query-dataset-rows">View</a></td>
     </tr>
@@ -347,6 +355,132 @@ The OData `$metadata` (EDMX) document for the results of a job you submitted: ea
       <div class="t-params">
         <div class="t-pname">job_id<span>string · required</span></div>
         <input type="text" class="t-path" data-name="job_id" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## List a job's result files
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>files</code>
+
+**Tags:** OData v4
+
+The Parquet files that hold the complete result of a job you submitted, in order, with each file's rows, size and checksums. Use this to download a result of any size: ask for a link to each file with `/job/{job_id}/files/{name}`. Free.
+
+### Path Parameters
+
+- **job_id** `string` [path; required]
+
+### Responses
+
+- **200** — The files (`application/json` `object`)
+- **401** — Missing or invalid authentication
+- **403** — You can no longer read the data these results came from
+- **404** — No such job or file, or not a job you submitted
+- **409** — The job has not finished, or it finished without results
+- **410** — The job's results are past their retention and have been deleted
+- **503** — The job's record or its files could not be read
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}/files" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/job/{job_id}/files</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">job_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="job_id" placeholder="string">
+      </div>
+    </div>
+    <div class="t-actions">
+      <button type="button" class="t-btn t-send">Send request</button>
+      <button type="button" class="t-btn t-curl">Copy as cURL</button>
+      <button type="button" class="t-btn t-python">Copy as Python</button>
+    </div>
+  </div>
+  <div class="t-resp">
+    <div class="t-resp__bar">
+      <span class="t-pill"></span>
+      <span class="t-meta"></span>
+      <button type="button" class="t-btn t-copy-resp" hidden>Copy</button>
+    </div>
+    <pre class="t-pre"></pre>
+    <div class="t-note"></div>
+  </div>
+</details>
+
+## Get a link to one result file
+
+**Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>api/<wbr>v4/<wbr>job/<wbr>{job_id}/<wbr>files/<wbr>{name}</code>
+
+**Tags:** OData v4
+
+A link that downloads one of the files `/job/{job_id}/files` lists. It works for 15 minutes, supports range requests, and works for anyone who has it, so do not share it. Ask again for a new one. Each file can be linked to 3 times.
+
+### Path Parameters
+
+- **job_id** `string` [path; required]
+- **name** `string` [path; required]
+
+### Responses
+
+- **200** — The link (`application/json` `object`)
+- **429** — This file has already been linked to 3 times
+- **401** — Missing or invalid authentication
+- **403** — You can no longer read the data these results came from
+- **404** — No such job or file, or not a job you submitted
+- **409** — The job has not finished, or it finished without results
+- **410** — The job's results are past their retention and have been deleted
+- **503** — The job's record or its files could not be read
+- **422** — Validation Error (`application/json` `HTTPValidationError`)
+
+### Try it live
+
+<details class="api-tryit" data-method="GET" data-base="https://odata.opteryx.app" data-path="/api/v4/job/{job_id}/files/{name}" data-auth-docs="/docs/reference/api/authentication-api" data-token-optional="1">
+  <summary class="api-tryit__bar">
+    <span class="t-verb t-verb--get">get</span>
+    <span class="t-url"><span class="t-host">https://odata.opteryx.app</span>/api/v4/job/{job_id}/files/{name}</span>
+    <span class="t-open"></span>
+  </summary>
+  <div class="api-tryit__body">
+    <div class="t-field">
+      <div class="t-label">Bearer token <span class="t-opt">optional</span></div>
+      <input type="password" class="t-token" autocomplete="off" placeholder="paste a token from the Authentication API">
+      <div class="t-hint">Leave blank to read the public workspace, which needs no token. Held in this tab only — never stored or logged. See the <a href="/docs/reference/api/authentication-api">Authentication API</a> for how to get one.</div>
+    </div>
+    <div class="t-field">
+      <div class="t-label">Path parameters</div>
+      <div class="t-params">
+        <div class="t-pname">job_id<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="job_id" placeholder="string">
+        <div class="t-pname">name<span>string · required</span></div>
+        <input type="text" class="t-path" data-name="name" placeholder="string">
       </div>
     </div>
     <div class="t-actions">

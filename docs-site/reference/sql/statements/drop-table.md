@@ -50,7 +50,8 @@ DROP TABLE IF EXISTS workspace.collection.staging_data;
 - Requires the `owner` role on the table, and a connector that supports dropping — not every backend does.
 - `CASCADE`, `RESTRICT` and `PURGE` are **not supported** and are rejected when the query is planned rather than accepted and ignored.
 - `DROP TABLE` against a materialized view is rejected and points you to [DROP MATERIALIZED VIEW](drop-materialized-view) — its backing table cannot be dropped out from under it.
-- Dropping a table removes the data it holds; this cannot be undone.
+- Dropping a table removes the data it holds; you can't undo this.
+- If you drop a table by accident, [contact us straight away](/docs/support/getting-help#if-you-dropped-something-by-accident). We may be able to recover it, but we can't guarantee it: automated jobs reclaim the storage, which may limit the options.
 
 ## See Also
 

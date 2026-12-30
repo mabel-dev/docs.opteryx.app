@@ -61,12 +61,13 @@ manual expiry only, or a support request}}.
 | --- | --- |
 | Removed from query results | Immediately on completion of the statement |
 | Underlying storage reclaimed | {{STORAGE_RECLAIM_PERIOD}} |
-| Removed from backups | On expiry of the backup cycle — up to {{BACKUP_RETENTION}} |
+| Deleted files removed from our recovery systems | 35 days after the storage is reclaimed |
+| Catalog records removed from backups | Up to 98 days after deletion |
 
-Data persists in backups until those backups rotate out. We do not selectively
-delete individual records from backups; where a deletion request is satisfied by
-a live-system deletion, the backup copy expires on the ordinary schedule and is
-not restored into production in the interim.
+Section 5 explains what each of these holds. We do not selectively delete
+individual records from them; where a deletion request is satisfied by a
+live-system deletion, the remaining copies expire on the ordinary schedule and
+are not restored into production in the interim.
 
 ## 2. Closing your account
 
@@ -75,11 +76,11 @@ not restored into production in the interim.
 | Closure requested | Day 0 | Access ends. Workspaces are locked. Data is retained but not queryable. |
 | Grace period | {{GRACE_PERIOD}} | You may ask us to reinstate the account and recover your data. Storage charges {{GRACE_BILLING — continue to accrue / are suspended}}. |
 | Deletion | End of grace period | Customer Data is deleted from live systems. |
-| Backup expiry | + {{BACKUP_RETENTION}} | Backup copies expire on the ordinary rotation. |
+| Recovery copies expire | + 35 days for files, up to 98 days for catalog records | The copies described in Section 5 expire on the ordinary schedule. |
 
 **Export before you close.** You are responsible for exporting Customer Data
-before closure. After the grace period, we cannot recover it. Export options are
-described in the Documentation.
+before closure. After the grace period, assume it cannot be recovered. Export
+options are described in the Documentation.
 
 **Immediate deletion.** You may request deletion without waiting out the grace
 period by writing to {{PRIVACY_EMAIL}} from the billing account contact address.
@@ -120,16 +121,21 @@ Query text may contain personal data if you write values into predicates —
 `WHERE email = 'someone@example.com'` puts an email address in the log. Bind
 values through parameters where your client supports it if this concerns you.
 
-## 5. Backups
+## 5. Recovery copies
 
-- **Frequency:** {{BACKUP_FREQUENCY}}
-- **Retention:** {{BACKUP_RETENTION}}
-- **Encryption:** encrypted at rest
-- **Location:** {{BACKUP_LOCATION}}
-- **Restore testing:** {{RESTORE_TEST_FREQUENCY}}
+We do not keep a separate backup of the contents of your tables. We keep two
+things that can help us recover from a fault or a mistake:
 
-Backups exist for disaster recovery, not as a customer-facing recovery service.
-We do not restore individual datasets from backup on request except as a
+| | What it holds | Kept for |
+| --- | --- | --- |
+| Deleted files | Table files, after they are deleted from live storage | 35 days |
+| Catalog backups | Catalog records, such as table definitions, views, permissions and fieldnotes, and account records. Not the contents of tables | Daily backups for 28 days; weekly backups for 98 days |
+
+Both are encrypted at rest. Both are held in the same Google Cloud region as the
+live data (us-east1), so they do not protect against the loss of that region.
+
+These periods say how long copies persist. They are not a period in which we
+promise recovery. We do not recover individual datasets on request except as a
 goodwill measure, and cannot guarantee it. **Maintain your own copies of data
 you cannot afford to lose** — see Section 12.4 of the Terms of Service.
 

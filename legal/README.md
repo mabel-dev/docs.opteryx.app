@@ -151,10 +151,13 @@ tidy. The privacy notice and the retention policy have to agree.
 queryable through `TIMESTAMP AS OF` and keep accruing storage charges, so how
 and when they expire determines whether "delete" means anything.
 
-### Backup and DR
+### Backup and recovery
 
-`BACKUP_FREQUENCY`, `BACKUP_RETENTION`, `BACKUP_LOCATION`,
-`RESTORE_TEST_FREQUENCY`, `RTO`, `RPO`, `DR_TEST_STATEMENT`.
+**Resolved 2026-12-30** from the live settings: deleted files kept 35 days,
+catalog and account backups kept 28 days (daily) and 98 days (weekly), all in
+us-east1. There is no separate backup of table contents and no RTO or RPO. If a
+setting changes, update the retention policy, the security overview and Annex 2
+of the DPA together.
 
 ### Commercial terms
 

@@ -390,6 +390,158 @@
         ]
       }
     },
+    "/api/v4/job/{job_id}/files": {
+      "get": {
+        "tags": [
+          "OData v4"
+        ],
+        "summary": "List a job's result files",
+        "description": "The Parquet files that hold the complete result of a job you submitted, in order, with each file's rows, size and checksums. Use this to download a result of any size: ask for a link to each file with `/job/{job_id}/files/{name}`. Free.",
+        "operationId": "list_job_files_api_v4_job__job_id__files_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response List Job Files Api V4 Job  Job Id  Files Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "You can no longer read the data these results came from"
+          },
+          "404": {
+            "description": "No such job or file, or not a job you submitted"
+          },
+          "409": {
+            "description": "The job has not finished, or it finished without results"
+          },
+          "410": {
+            "description": "The job's results are past their retention and have been deleted"
+          },
+          "503": {
+            "description": "The job's record or its files could not be read"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BasicAuth": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v4/job/{job_id}/files/{name}": {
+      "get": {
+        "tags": [
+          "OData v4"
+        ],
+        "summary": "Get a link to one result file",
+        "description": "A link that downloads one of the files `/job/{job_id}/files` lists. It works for 15 minutes, supports range requests, and works for anyone who has it, so do not share it. Ask again for a new one. Each file can be linked to 3 times.",
+        "operationId": "link_job_file_api_v4_job__job_id__files__name__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Link Job File Api V4 Job  Job Id  Files  Name  Get"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This file has already been linked to 3 times"
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "You can no longer read the data these results came from"
+          },
+          "404": {
+            "description": "No such job or file, or not a job you submitted"
+          },
+          "409": {
+            "description": "The job has not finished, or it finished without results"
+          },
+          "410": {
+            "description": "The job's results are past their retention and have been deleted"
+          },
+          "503": {
+            "description": "The job's record or its files could not be read"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "BasicAuth": []
+          },
+          {}
+        ]
+      }
+    },
     "/api/v4/$translate": {
       "post": {
         "tags": [
