@@ -69,8 +69,8 @@ will normally decline.
 
 ## Limitations
 
-- **`OPTIMIZE TABLE <table>` is the only form.** ClickHouse's `ON CLUSTER`, `PARTITION`,
-  `FINAL` and `DEDUPLICATE`, and Databricks's `WHERE` and `ZORDER BY`, all parse but are
+- **Clauses from other engines are not supported.** ClickHouse's `ON CLUSTER`, `PARTITION`
+  and `DEDUPLICATE`, and Databricks's `WHERE` and `ZORDER BY`, all parse but are
   **rejected** at plan time — there is no equivalent behaviour, so accepting and ignoring
   them would imply one.
 - **One table per statement.**

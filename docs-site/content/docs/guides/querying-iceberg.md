@@ -219,16 +219,18 @@ A connected Iceberg catalog is read-only unless you allow writes ([below](#allow
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` |
-| `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, when writes are allowed | Writes to partitioned tables or nested columns |
-| File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with merge-on-read delete files |
-| Iceberg v1 and v2 tables, partitioned or not | A few nested column shapes (below) |
+| `SELECT`, joins, aggregates, `EXPLAIN` | `ALTER TABLE` |
+| `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, and `UPDATE`, `DELETE`, `MERGE` through a REST catalog, when writes are allowed | Writes to partitioned tables or nested columns |
+| File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with position or equality delete files |
+| Iceberg v1, v2 and v3 tables, partitioned or not, with v3 deletion vectors on Parquet files | A few nested column shapes (below) |
 | Parquet, Avro and ORC data files | Iceberg views, and vended credentials |
 | Time travel, `SHOW SNAPSHOTS`, `SHOW MANIFEST`, `information_schema` | |
 | Schema evolution across snapshots | |
 | Nested `struct`, `map` and `list` columns | |
 
-A table with merge-on-read delete files is **refused rather than read**, because reading it without applying the deletes would return deleted rows. PyIceberg never writes them. Spark, Flink and Trino can, so this is the limitation you're most likely to meet on a table they wrote.
+A table with position or equality delete files is **refused rather than read**, because reading it without applying the deletes would return deleted rows. PyIceberg never writes them. Spark, Flink and Trino can, so this is the limitation you're most likely to meet on a table they wrote. Deletion vectors, which version 3 tables use instead of position delete files, are applied. A version 3 table can still be refused: Flink upserts write equality delete files to those too.
+
+The first `UPDATE`, `DELETE` or `MERGE` that removes a row upgrades a format-version 2 table to version 3. **Iceberg can't undo that**, so check first that every other engine using the table can read version 3.
 
 A `struct`, a `map`, and a list of structs or maps are read as JSON text. A list of booleans, numbers or strings is read as an array. Three shapes aren't read: a `map` whose keys aren't strings, a list of lists, and a list of any other type, such as dates. A table with one of those columns can't be read, even by a query that touches only its other columns.
 
@@ -286,7 +288,7 @@ A fixed in-flight cap is a trade-off. A cap that helped on a 100 Mbps link made 
 
 **`DatasetNotFound` for a table you can see in the catalog.** With a SQL catalog, check that the workspace prefix matches the catalog name (see the warning above). Otherwise, check the namespace.
 
-**A table is refused with `NotImplementedError`.** It has merge-on-read delete files or a nested column. Compact the table to apply the deletes, or rewrite it with copy-on-write deletes.
+**A table is refused with `NotImplementedError`.** It has position or equality delete files, or a nested column that isn't supported. Compact the table to apply the deletes, or rewrite it with copy-on-write deletes.
 
 **TLS errors.** Check the scheme in `AWS_S3_ENDPOINT`. For a private CA, set `SSL_CERT_FILE`.
 

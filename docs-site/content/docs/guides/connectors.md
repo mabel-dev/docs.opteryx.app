@@ -259,7 +259,7 @@ Reads are supported, including time travel (`VERSION AS OF`, `TIMESTAMP AS OF`),
 `SHOW SNAPSHOTS` and pruning from manifest bounds. Writes are refused unless you
 add `access="read_write"`; see
 [What's Supported](/docs/guides/querying-iceberg#whats-supported). A table with
-merge-on-read delete files is refused rather than read, because reading it would
+position or equality delete files is refused rather than read, because reading it would
 return deleted rows. Spark, Flink and Trino can all write delete files. A table
 with any nested column (struct, map or list) can't be read yet.
 

@@ -25,8 +25,8 @@ Connected catalogs are **read-only by default**. An owner can [allow writes](#al
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` |
-| `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Writes to partitioned tables or nested columns |
+| `SELECT`, joins, aggregates, `EXPLAIN` | `ALTER TABLE` |
+| `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `TRUNCATE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Writes to partitioned tables or nested columns |
 | Predicate pushdown and file pruning from Iceberg statistics | Materialized views, triggers, webhooks on these tables |
 | Datasets listed in Studio and over [OData](/docs/guides/querying-via-odata) | Iceberg views |
 | Cross-workspace joins against your Opteryx-hosted data | A few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
@@ -132,10 +132,12 @@ With writes on, these statements work on your Iceberg tables:
 
 - `CREATE SCHEMA` and `DROP SCHEMA`
 - `CREATE TABLE`, `CREATE TABLE … AS SELECT` and `CREATE OR REPLACE TABLE … AS SELECT`
-- `INSERT INTO`
+- `INSERT INTO`, `UPDATE`, `DELETE` and `MERGE`
 - `TRUNCATE TABLE` and `DROP TABLE`
 
-`UPDATE`, `DELETE`, `MERGE`, `ALTER TABLE` and materialized views don't work on Iceberg tables, and neither do writes to partitioned tables or nested columns.
+The first `UPDATE`, `DELETE` or `MERGE` that removes a row upgrades a format-version 2 table to version 3. **Iceberg can't undo that**, so check first that every other engine using the table can read version 3.
+
+`ALTER TABLE` and materialized views don't work on Iceberg tables, and neither do writes to partitioned tables, nested columns or version 1 tables.
 
 Turning writes on isn't the only thing a write needs:
 
@@ -220,9 +222,9 @@ Amazon S3 Tables does expose an Iceberg REST endpoint, so it looks like it shoul
 1. **It authenticates with AWS SigV4**, which signs every request with an access key ID *and* a secret access key. A binding stores exactly one secret, so there is nowhere to put the pair.
 2. **Ambient mode is a Google identity.** Opteryx's engine runs on Google Cloud and its ambient credential is a Google service account — there is nothing for an AWS account to grant it.
 
-Reading the data is not the obstacle: Opteryx reads `s3://` files as readily as Google Cloud Storage ones. It is the catalog handshake that has no answer.
+S3 Tables has a further obstacle: it refuses the presigned URLs Opteryx uses to read private `s3://` files.
 
-AWS Glue is a different protocol again — not a REST-spec catalog — and is not one of the catalog types Opteryx offers.
+AWS Glue has an Iceberg REST endpoint too, and it is signed with SigV4 in the same way, so the same two reasons apply.
 
 What *does* work today is any Iceberg REST catalog that authenticates with a bearer token or OAuth2 client credentials, over a warehouse Opteryx's identity can read. If AWS support matters to you, [tell us](/docs/support/getting-help) — the credential model and the catalog-type list are both designed to grow, and demand is what orders them.
 
