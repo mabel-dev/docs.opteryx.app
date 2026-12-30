@@ -149,7 +149,9 @@ Split on the column the table is clustered on, or one that follows the order the
 
 ## If You Are Leaving
 
-We don't charge you to leave. A billing admin can mark the account as leaving:
+There's no lock-in. Your tables export as Parquet, which other tools can read, and the engine is [open source](/docs/getting-started/installation), so you can keep running your queries without us. We don't charge you to leave.
+
+A billing admin can mark the account as leaving:
 
 ```bash
 curl -X POST https://control.opteryx.app/v1/accounts/YOUR_ACCOUNT_ID/leaving \

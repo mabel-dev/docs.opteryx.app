@@ -93,6 +93,7 @@ exactly what they read.
 - Statements that change things — creating, altering or dropping tables and
   views, granting access, `ANALYZE` — count at least 10 MB.
 - `EXPLAIN`, `SHOW` and `SET` are free.
+- Exporting your own tables is free for 30 days [if you are leaving](/docs/guides/downloading-large-results#if-you-are-leaving).
 
 Query details in Studio show **Data billed**, which counts against your
 allowance, and — when the minimum applied — **Data read**, what the query

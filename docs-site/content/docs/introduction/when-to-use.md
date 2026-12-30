@@ -8,7 +8,7 @@
 - **Embedded analytics inside a Python process** — `pip install opteryx-core` gets you a full SQL engine in-process, with no server to run and no cluster to operate. See [Embedding in a Service](/docs/guides/embedding-in-a-service).
 - **Read-heavy, analytical workloads** — wide scans, filters, joins, and aggregations over columnar data, where the win comes from reading less data rather than from a distributed shuffle. The engine is built around pushing predicates and projections into the scan; see [Troubleshooting Queries](/docs/guides/troubleshooting) for what that looks like in practice.
 - **A dataset that fits on one machine** — the design target is up to hundreds of millions of rows on a single node, not a cluster-scale table.
-- **Hosted, multi-tenant querying without embedding anything** — [opteryx.app](https://opteryx.app) runs the same engine as a service, reached through the [Jobs API](/docs/reference/api/jobs-api), [OData](/docs/guides/querying-via-odata), or [Arrow Flight SQL](/docs/guides/connecting-via-flight-sql), if you'd rather not run the engine yourself.
+- **Hosted, multi-tenant querying without embedding anything** — [opteryx.app](https://opteryx.app) runs the same engine as a service, reached through the [Jobs API](/docs/reference/api/jobs-api), [OData](/docs/guides/querying-via-odata), or [Arrow Flight SQL](/docs/guides/connecting-via-flight-sql), if you'd rather not run the engine yourself. There's no lock-in: you can [export your tables as Parquet](/docs/guides/downloading-large-results), free of charge if you're leaving.
 
 ## Not a good fit
 

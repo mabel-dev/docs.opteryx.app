@@ -49,6 +49,12 @@ A newly created billing admin cannot create workspaces for the first 24 hours. T
 
 There is one exception. During those 24 hours a new account can create a single workspace from a product template, such as Optyk's, provided it is the account's only workspace, you are its only member, and it uses Opteryx storage. Nobody else can be granted access to that workspace until the 24 hours are up. Every other workspace still waits.
 
+## No lock-in
+
+You can take your data and go. Tables export as Parquet, and we don't charge you to leave: a billing admin can mark the account as leaving, and exporting its own tables is then free for 30 days. See [If you are leaving](/docs/guides/downloading-large-results#if-you-are-leaving).
+
 ## Closing an account
+
+Export anything you want to keep first.
 
 An account can only be closed once no workspaces are billed to it. Each one has to be deleted or reassigned to another billing account first. Closing removes the account and every membership on it; it does not delete data, because by that point there is no workspace left attached to delete.
