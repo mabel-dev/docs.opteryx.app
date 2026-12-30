@@ -13,7 +13,7 @@
       "Pull Opteryx data into Excel or Power BI over OData"
     ],
     "prerequisites": [
-      "An account on opteryx.app. Any Google, Microsoft or GitHub login works.",
+      "An account on opteryx.app. Any Google or GitHub login works.",
       "Some SQL. The path teaches the Opteryx dialect, not SQL from scratch."
     ],
     "steps": [

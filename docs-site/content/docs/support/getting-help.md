@@ -69,7 +69,7 @@ goes:
 
 Please do **not** open a public issue for a security problem. Report it privately
 through
-[GitHub's private vulnerability reporting](https://github.com/mabel-dev/opteryx.app/security/advisories/new),
+[GitHub's private vulnerability reporting](https://github.com/mabel-dev/opteryx/security/advisories/new),
 so it can be fixed before it is made public.
 
 Include what you found, how to reproduce it, and what an attacker could do with

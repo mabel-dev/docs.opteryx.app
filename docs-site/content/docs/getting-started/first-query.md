@@ -17,7 +17,7 @@ Pick whichever way in suits you. Each one ends with a real result on screen in a
 
 ### 1. Sign in
 
-Go to [opteryx.app](https://opteryx.app) and sign in with Google, Microsoft or GitHub. There's no card to enter, and the free quota covers everything on this page. See [Logging In](registration) if you get stuck.
+Go to [opteryx.app](https://opteryx.app) and sign in with Google or GitHub. There's no card to enter, and the free quota covers everything on this page. See [Logging In](registration) if you get stuck.
 
 ### 2. Run the example query
 

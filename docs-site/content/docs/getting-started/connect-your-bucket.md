@@ -19,7 +19,7 @@ By the end of this page you'll be able to:
 
 ## Before You Start
 
-- **An opteryx.app account.** Sign in with Google, Microsoft or GitHub; see [Logging In](registration). The free plan is enough for public files.
+- **An opteryx.app account.** Sign in with Google or GitHub; see [Logging In](registration). The free plan is enough for public files.
 - **Files in Parquet, CSV or JSON Lines.** Parquet is the easiest place to start: its schema travels inside the file, so there's nothing to configure.
 
 ## A Public File: One Line

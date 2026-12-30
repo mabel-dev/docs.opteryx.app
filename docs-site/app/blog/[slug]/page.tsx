@@ -356,7 +356,7 @@ export default async function Page({ params }: Props) {
             <div className="lbl">Try it · free, no card</div>
             <h2>You&rsquo;re seconds away from your first query.</h2>
             <p>
-              Sign in to opteryx.app with Google, Microsoft or GitHub and Studio
+              Sign in to opteryx.app with Google or GitHub and Studio
               opens with a query ready to run. Prefer your own machine?{" "}
               <code>pip install opteryx-core</code> and query from Python.
             </p>
