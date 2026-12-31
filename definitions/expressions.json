@@ -212,8 +212,8 @@
         "implementation": "opteryx.planner.logical_planner.logical_planner_builders.in_unnest",
         "lowering": "AnyOpEq (negated: AllOpNotEq)",
         "node_type": "COMPARISON_OPERATOR",
-        "notes": "The positive form runs. The NEGATED form lowers to AllOpNotEq, which has no kernel, so `NOT IN UNNEST(...)` fails at execution - see the ALL entry.",
-        "status": "partial",
+        "notes": "The value must be a literal when the array is a column - see the ANY entry.",
+        "status": "active",
         "summary": "Array-element membership test.",
         "syntax_forms": [
             "expr IN UNNEST(array)",
@@ -268,15 +268,17 @@
             "MatchAgainst"
         ],
         "category": "pattern",
-        "documentation": "Similarity match of a column against a query string.",
+        "documentation": "Search a column by the index it has. Over a text index, true when the row holds any of the words; over an embedding index, true when the text is similar in meaning.",
         "implementation": "opteryx.planner.logical_planner.logical_planner_builders.match_against",
         "lowering": "the _MATCH_AGAINST function",
         "node_type": "FUNCTION",
-        "notes": "Matching is by embedding cosine similarity, tuned with `SET match_threshold` - NOT MySQL full-text search. Exactly one column is accepted, and MySQL's search modifiers are refused rather than ignored.",
+        "notes": "The column needs a text index (CREATE TEXT INDEX) or an embedding index (CREATE EMBEDDING INDEX). The modes are for a text index only: IN NATURAL LANGUAGE MODE is the default, and IN BOOLEAN MODE takes `+word` (must be there) and `-word` (must not be). An embedding match is tuned with `SET match_threshold`. Exactly one column is accepted, and WITH QUERY EXPANSION is refused.",
         "status": "active",
-        "summary": "Embedding similarity match.",
+        "summary": "Search a column by its text or embedding index.",
         "syntax_forms": [
-            "MATCH (column) AGAINST ('text')"
+            "MATCH (column) AGAINST ('text')",
+            "MATCH (column) AGAINST ('text' IN NATURAL LANGUAGE MODE)",
+            "MATCH (column) AGAINST ('text' IN BOOLEAN MODE)"
         ]
     },
     "NESTED": {
@@ -354,8 +356,8 @@
         "implementation": "opteryx.planner.logical_planner.logical_planner_builders.all_op",
         "lowering": "COMPARISON_OPERATOR named 'AllOp' + the comparison, e.g. AllOpNotEq",
         "node_type": "COMPARISON_OPERATOR",
-        "notes": "The PATTERN forms run natively (draken_like_any): `LIKE ALL` requires every pattern to match, and `NOT LIKE ALL` requires none of them to - the latter is the De Morgan dual of `LIKE ANY`, NOT the negation of `LIKE ALL`. The COMPARISON forms plan but do not run: the ordering comparisons are rejected as unknown operators, and AllOpEq/AllOpNotEq are rejected as outside the c-native predicate set. `NOT IN UNNEST(...)` lowers here and inherits that gap. The patterns must be bracketed.",
-        "status": "partial",
+        "notes": "The PATTERN forms run natively (draken_like_any): `LIKE ALL` requires every pattern to match, and `NOT LIKE ALL` requires none of them to - the latter is the De Morgan dual of `LIKE ANY`, NOT the negation of `LIKE ALL`. The patterns must be bracketed literals. The COMPARISON forms compare a literal with an array column (draken_array_compare); over a literal array only `<> ALL` runs. NULL elements are skipped, a NULL array is NULL and an empty array is TRUE.",
+        "status": "active",
         "summary": "Universally-quantified comparison.",
         "syntax_forms": [
             "expr = ALL(array)",
@@ -376,7 +378,7 @@
         "implementation": "opteryx.planner.logical_planner.logical_planner_builders.any_op",
         "lowering": "COMPARISON_OPERATOR named 'AnyOp' + the comparison, e.g. AnyOpEq",
         "node_type": "COMPARISON_OPERATOR",
-        "notes": "The pattern operators take the quantifier too - `name LIKE ANY ('a%', 'b%')` builds AnyOpLike. The patterns must be bracketed. `NOT LIKE ANY` and `NOT ILIKE ANY` are REFUSED: they decompose to `NOT(a AND b)`, which is true unless every pattern matches, and that is almost never what is meant. Write `NOT LIKE ALL (patterns)` for rows matching none of the patterns, or `NOT (LIKE ALL (patterns))` for the literal reading.",
+        "notes": "The pattern operators take the quantifier too - `name LIKE ANY ('a%', 'b%')` builds AnyOpLike. The patterns must be bracketed literals. The COMPARISON forms compare a literal with an array column (draken_array_compare); over a literal array only `= ANY` runs. NULL elements are skipped, a NULL array is NULL and an empty array is FALSE. `NOT LIKE ANY` and `NOT ILIKE ANY` are REFUSED: they decompose to `NOT(a AND b)`, which is true unless every pattern matches, and that is almost never what is meant. Write `NOT LIKE ALL (patterns)` for rows matching none of the patterns, or `NOT (LIKE ALL (patterns))` for the literal reading.",
         "status": "active",
         "summary": "Existentially-quantified comparison.",
         "syntax_forms": [

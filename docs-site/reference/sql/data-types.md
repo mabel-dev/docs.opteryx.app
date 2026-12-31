@@ -45,7 +45,7 @@ The following data types are supported by Opteryx.  Click a name for details.
 ## Collection types
 
 - [ARRAY](types/array) — An ordered sequence of elements, all of the same type. Array columns appear when reading Parquet or JSONL files that contain repeated/array fields. The element type is declared as `ARRAY<type>` (e.g. `ARRAY<INTEGER>`, `ARRAY<VARCHAR>`).
-- [VARIANT](types/variant) — A semi-structured type produced exclusively by the `->` operator when extracting a JSON field from a VARCHAR/NVARCHAR/VARBINARY column. Use `->` to extract a field as VARIANT (a JSON value), or `->>` to extract the same field as NVARCHAR (JSON strings unquoted to plain text).
+- [VARIANT](types/variant) — A semi-structured type holding a JSON value: made from JSON text with CAST, or by the `->` operator when extracting a JSON field. Use `->` to extract a field as VARIANT (a JSON value), or `->>` to extract the same field as NVARCHAR (JSON strings unquoted to plain text).
 
 ## Network types
 

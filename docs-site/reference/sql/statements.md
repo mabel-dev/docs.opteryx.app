@@ -173,6 +173,18 @@ Manage tables, table properties, and statistics:
 | [DROP STATISTICS](statements/drop-statistics) | Discard statistics collected by `ANALYZE TABLE` |
 | [COMMENT](statements/comment) | Add descriptive comments to tables and views |
 
+## Search Indexes
+
+Make a text column searchable with `MATCH ... AGAINST`:
+
+| Statement | Purpose |
+|-----------|---------|
+| [CREATE TEXT INDEX](statements/create-text-index) | Index a column's words, to search for exact words and codes |
+| [CREATE EMBEDDING INDEX](statements/create-embedding-index) | Index a column's meaning, to search for similar text |
+| [DROP INDEX](statements/drop-index) | Remove a text or embedding index |
+
+See [Choosing an index](advanced/adv-choosing-an-index) for which to use.
+
 ## Forks
 
 Create a dataset from another one without copying its data:

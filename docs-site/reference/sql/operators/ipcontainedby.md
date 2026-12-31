@@ -50,7 +50,7 @@ true
 
 ## Notes
 
-Spelling follows PostgreSQL, CockroachDB and DuckDB's inet extension. A NULL address is not contained by any network and yields false. An invalid or prefix-less CIDR raises rather than matching nothing.
+Spelling follows PostgreSQL, CockroachDB and DuckDB's inet extension. A NULL address or network gives NULL. An invalid or prefix-less CIDR raises rather than matching nothing.
 
 ## See Also
 

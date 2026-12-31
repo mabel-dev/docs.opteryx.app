@@ -1,6 +1,6 @@
 ---
 title: MATCH — Opteryx Function
-description: True when the cosine similarity of the column's stored embeddings and the query's >= the `match_threshold` session variable (default 0.5). The column must have an embedding index (CREATE EMBEDDING INDEX); its vectors are read, and only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no vector (NULL or empty text) never matches.
+description: The column must have a search index. Over a text index (CREATE TEXT INDEX), true when the row holds any of the words; IN BOOLEAN MODE takes `+word` (must be there) and `-word` (must not be). Only the first 16 characters of a word are indexed and searched. Over an embedding index (CREATE EMBEDDING INDEX), true when the cosine similarity of the stored embedding and the query's >= the `match_threshold` session variable (default 0.5); only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no text never matches.
 ---
 
 <!-- GENERATED FILE - DO NOT EDIT.
@@ -11,7 +11,7 @@ description: True when the cosine similarity of the column's stored embeddings a
 
 # MATCH
 
-True when the cosine similarity of the column's stored embeddings and the query's >= the `match_threshold` session variable (default 0.5). The column must have an embedding index (CREATE EMBEDDING INDEX); its vectors are read, and only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no vector (NULL or empty text) never matches.
+The column must have a search index. Over a text index (CREATE TEXT INDEX), true when the row holds any of the words; IN BOOLEAN MODE takes `+word` (must be there) and `-word` (must not be). Only the first 16 characters of a word are indexed and searched. Over an embedding index (CREATE EMBEDDING INDEX), true when the cosine similarity of the stored embedding and the query's >= the `match_threshold` session variable (default 0.5); only the query is embedded, by the installed embedder, which must be the one the index was built with. A row with no text never matches.
 
 **Category:** String Functions
 
@@ -27,6 +27,8 @@ MATCH(str) AGAINST(pattern)
     Input value of type `vector`.
 - **query** `varchar`
     String input value.
+- **found** `boolean`
+    Boolean input value.
 
 ## Returns
 

@@ -182,13 +182,14 @@ The pattern operators (`LIKE`, `ILIKE`, `RLIKE`) take the quantifier too. The pa
 
 ### MATCH ... AGAINST
 
-`MATCH` scores a column against a query string by embedding cosine similarity — it is not MySQL-style full-text search.
+`MATCH` searches a text column by its index. Over a text index, it keeps the rows that hold any of the words; over an embedding index, the rows whose text has a similar meaning. A column without an index is refused.
 
 ~~~sql
-SELECT * FROM $planets WHERE MATCH (name) AGAINST ('Earth');
+SELECT * FROM acme.support.tickets WHERE MATCH (body) AGAINST ('password reset');
+SELECT * FROM acme.support.tickets WHERE MATCH (body) AGAINST ('+password -billing' IN BOOLEAN MODE);
 ~~~
 
-Exactly one column may be matched at a time. The threshold is set with `SET match_threshold`. MySQL's search modifiers (`IN NATURAL LANGUAGE MODE` and friends) are rejected rather than accepted and ignored.
+Exactly one column may be matched at a time. `IN BOOLEAN MODE` and `IN NATURAL LANGUAGE MODE` need a text index; `WITH QUERY EXPANSION` is refused. `SET match_threshold` tunes an embedding match. See [Choosing an index](advanced/adv-choosing-an-index).
 
 ## Literals
 

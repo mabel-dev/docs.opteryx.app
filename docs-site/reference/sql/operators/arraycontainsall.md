@@ -58,7 +58,7 @@ false
 
 ## Notes
 
-`@>>` is ALL, `@>` is ANY.
+`@>>` is ALL, `@>` is ANY. A NULL array gives NULL.
 
 ## See Also
 

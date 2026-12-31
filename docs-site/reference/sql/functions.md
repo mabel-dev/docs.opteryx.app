@@ -78,6 +78,7 @@ The following functions are supported by Opteryx.  Click a name for details.
 
 ## String Functions
 
+- [BM25](functions/bm25) — Rank rows by how well a column matches some words, by its text index.
 - [CONCAT](functions/concat) — Concatenate strings.
 - [CONCAT_WS](functions/concat_ws) — Concatenate strings with separator.
 - [INITCAP](functions/initcap) — Capitalize first letter of each word.
@@ -87,7 +88,7 @@ The following functions are supported by Opteryx.  Click a name for details.
 - [LOWER](functions/lower) — Convert string to lowercase.
 - [LPAD](functions/lpad) — Left-pad string to width.
 - [LTRIM](functions/ltrim) — Remove leading whitespace.
-- [MATCH](functions/match) — Text matching by embedding cosine similarity.
+- [MATCH](functions/match) — Search a column by its text index or its embedding index.
 - [OCTET_LENGTH](functions/octet_length) — Return the number of bytes in a string, regardless of string type.
 - [POSITION](functions/position) — Find position of substring.
 - [REGEXP_COUNT](functions/regexp_count) — Count regex matches.

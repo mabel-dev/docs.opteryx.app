@@ -308,6 +308,9 @@
               "CREATE COLLECTION": "reference/sql/statements/create-collection.md"
             },
             {
+              "CREATE EMBEDDING INDEX": "reference/sql/statements/create-embedding-index.md"
+            },
+            {
               "CREATE MATERIALIZED VIEW": "reference/sql/statements/create-materialized-view.md"
             },
             {
@@ -326,6 +329,9 @@
               "CREATE TASK": "reference/sql/statements/create-task.md"
             },
             {
+              "CREATE TEXT INDEX": "reference/sql/statements/create-text-index.md"
+            },
+            {
               "CREATE TRIGGER": "reference/sql/statements/create-trigger.md"
             },
             {
@@ -339,6 +345,9 @@
             },
             {
               "DROP COLLECTION": "reference/sql/statements/drop-collection.md"
+            },
+            {
+              "DROP INDEX": "reference/sql/statements/drop-index.md"
             },
             {
               "DROP MATERIALIZED VIEW": "reference/sql/statements/drop-materialized-view.md"
@@ -674,6 +683,9 @@
             {
               "String": {
                 "items": [
+                  {
+                    "BM25": "reference/sql/functions/bm25.md"
+                  },
                   {
                     "CONCAT": "reference/sql/functions/concat.md"
                   },
@@ -1026,6 +1038,9 @@
       },
       {
         "Advanced topics": [
+          {
+            "Choosing an index": "reference/sql/advanced/adv-choosing-an-index.md"
+          },
           {
             "Engine configuration": "reference/sql/advanced/adv-engine-configuration.md"
           },

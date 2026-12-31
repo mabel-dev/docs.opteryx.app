@@ -23,7 +23,7 @@ Aggregates combine multiple rows into single summary values and are typically us
   - Notes: Uses a sketch-based estimator instead of exact deduplication.
 
   ```sql
-  SELECT APPROX_COUNT_DISTINCT(name) FROM $planets;
+  SELECT APPROX_COUNT_DISTINCT(id) FROM $planets;
   ```
 
   ```

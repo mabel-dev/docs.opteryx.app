@@ -28,7 +28,7 @@ JSONB_OBJECT_KEYS(json)
 
 ## Returns
 
-**ARRAY<VARIANT>** — Returns the computed result as `ARRAY<VARIANT>`.
+**ARRAY<NVARCHAR>** — Returns the computed result as `ARRAY<NVARCHAR>`.
 
 ## Examples
 

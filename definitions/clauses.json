@@ -208,6 +208,18 @@
         "documentation": "The SQL rewriter turns this into CREATE SCHEMA, which the parser has a grammar for; CREATE SCHEMA spelled directly lands on the same builder.",
         "notes": "The name is always two parts, workspace.collection; a bare or three-part name is rejected at plan time. Creating a collection is optional - one comes into existence with the first relation placed in it."
     },
+    "create_embedding_index": {
+        "canonical_name": "CREATE EMBEDDING INDEX",
+        "planner_entry": "plan_alter_table",
+        "scope": "statement",
+        "status": "supported",
+        "syntax_forms": [
+            "CREATE EMBEDDING INDEX index_name ON table_name (column_name)"
+        ],
+        "summary": "Index a text column so it can be searched by meaning.",
+        "documentation": "Adds an invisible column called index_name holding an embedding of each row's text, left out of SELECT * and filled as rows are written. Search it with MATCH ... AGAINST.",
+        "notes": "Requires ALTER on the table. The column must be VARCHAR or NVARCHAR. A table has one embedding index, and a column has one search index, of either type. The index keeps the embedder it was created with. Rows written before the index are not embedded until their text is written again; OPTIMIZE TABLE does not embed them. There is no IF NOT EXISTS."
+    },
     "create_materialized_view": {
         "canonical_name": "CREATE MATERIALIZED VIEW",
         "planner_entry": "plan_create_view",
@@ -269,6 +281,18 @@
         "summary": "Register a statement the platform runs on its own.",
         "documentation": "Synthesized by the planner's pre-parse interception - sqlparser has no TASK object type at all. A task is stored SQL and carries no identity of its own: EXECUTE runs it as the invoker, and an unattended run carries the trigger's pinned owner. ON table_name additionally creates a commit trigger on that table in the same statement, the way CREATE MATERIALIZED VIEW does; omit it and the task is defined but nothing fires it, which is what a backfill or a replay is - EXECUTE by hand, on purpose.",
         "notes": "OR REPLACE and IF NOT EXISTS are alternatives, never combined - the first always redefines, the second only ever no-ops. The statement is parsed but not planned at creation time (its :name placeholders bind only at EXECUTE), so a task that is not valid SQL is refused now, but one that reads or writes the author does not have grants for is checked on every registration - see ALTER TASK for redefining the statement without touching the trigger."
+    },
+    "create_text_index": {
+        "canonical_name": "CREATE TEXT INDEX",
+        "planner_entry": "plan_alter_table",
+        "scope": "statement",
+        "status": "supported",
+        "syntax_forms": [
+            "CREATE TEXT INDEX index_name ON table_name (column_name)"
+        ],
+        "summary": "Index a text column so its words can be searched.",
+        "documentation": "Adds an invisible column called index_name holding each row's words, left out of SELECT * and filled as rows are written. Search it with MATCH ... AGAINST and rank with BM25.",
+        "notes": "Requires ALTER on the table. The column must be VARCHAR or NVARCHAR, and a column has one search index, of either type. Only the first 16 characters of a word are indexed and searched. Rows written before the index, and uploaded files, are not found until OPTIMIZE TABLE fills them in. There is no IF NOT EXISTS."
     },
     "create_trigger": {
         "canonical_name": "CREATE TRIGGER",
@@ -344,6 +368,20 @@
         "summary": "Drop an empty collection.",
         "documentation": "The SQL rewriter turns this into DROP SCHEMA; plan_drop routes the Schema object type to a DropCollection node.",
         "notes": "The collection must already be empty - the drop never cascades. CASCADE, RESTRICT and PURGE are rejected rather than accepted and ignored."
+    },
+    "drop_index": {
+        "canonical_name": "DROP INDEX",
+        "planner_entry": "plan_alter_table",
+        "scope": "statement",
+        "status": "supported",
+        "syntax_forms": [
+            "DROP INDEX index_name ON table_name",
+            "DROP EMBEDDING INDEX index_name ON table_name",
+            "DROP TEXT INDEX index_name ON table_name"
+        ],
+        "summary": "Drop a search index.",
+        "documentation": "Removes the index and its invisible column. The text it was made from is kept.",
+        "notes": "Requires ALTER on the table. Naming the type is optional; when it is named, the index must be of that type. There is no IF EXISTS."
     },
     "drop_materialized_view": {
         "canonical_name": "DROP MATERIALIZED VIEW",
