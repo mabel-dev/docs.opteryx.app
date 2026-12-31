@@ -1,6 +1,6 @@
 # Billing Accounts
 
-A billing account is who pays. Every workspace is registered to exactly one, and all usage in that workspace - storage, queries, queried data, AI requests - is charged to it. See the [Cost Model](/docs/core-concepts/cost-model) for what those units cost.
+A billing account is who pays. Every workspace is registered to exactly one, and all usage in that workspace - storage, queries and queried data - is charged to it. We don't charge for AI requests: you use your own AI provider, and they bill you directly. See the [Cost Model](/docs/core-concepts/cost-model) for what those units cost.
 
 A billing account is a separate thing from a workspace, and membership of one grants no access to data. Being a member of the billing account that pays for a workspace does not let you query anything in that workspace; that needs a grant, covered in [Security & Permissions](/docs/core-concepts/access-and-permissions).
 

@@ -218,7 +218,24 @@ register_workspace(
 
 AIStor's catalog also sends its own `s3.endpoint` to the client, and that value replaces the one you pass. So `AWS_S3_ENDPOINT` has to match the endpoint AIStor advertises, written the same way, because Opteryx's client does the actual reading. If you reach AIStor through a different hostname or a proxy, the reads are refused (see [Troubleshooting](#troubleshooting)).
 
-> Warning: With `catalog_type="sql"`, PyIceberg stores the catalog's name in its metadata rows, and the workspace prefix becomes that name. The prefix you register must match the catalog name the tables were written under. Otherwise every table is reported as not found. REST and Hive catalogs don't have this problem.
+### Example: a SQL catalog
+
+This reads a catalog that PyIceberg keeps in a SQLite file, with the tables on local disk:
+
+```python
+register_workspace(
+    "lake",
+    OpteryxConnector,
+    catalog=UnrestrictedIcebergMetastore,
+    catalog_type="sql",
+    uri="sqlite:////data/iceberg/catalog.db",
+    warehouse="file:///data/iceberg/warehouse",
+)
+```
+
+`uri` is the database's SQLAlchemy URL. For PostgreSQL that's `postgresql+psycopg2://user:password@host/database`.
+
+> Warning: With `catalog_type="sql"`, PyIceberg stores the catalog's name in its metadata rows, and the workspace prefix becomes that name. The prefix you register must match the catalog name the tables were written under. That's the first argument of the `SqlCatalog("lake", ...)` or `load_catalog("lake", ...)` call that wrote them. Otherwise every table is reported as not found. REST and Hive catalogs don't have this problem.
 
 ## Query It
 

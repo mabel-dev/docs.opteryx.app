@@ -81,8 +81,8 @@ Replace:
 ````text
 A table with
 position or equality delete files is refused rather than read, because reading it would
-return deleted rows. Spark, Flink and Trino can all write delete files. A table
-with any nested column (struct, map or list) can't be read yet.
+return deleted rows. Spark, Flink and Trino can all write delete files. Most
+nested columns (struct, map and list) can be read.
 ````
 
 with:
@@ -90,5 +90,5 @@ with:
 ````text
 A table with
 equality delete files, which Flink upserts write, is refused rather than read, because
-reading it would return deleted rows.
+reading it would return deleted rows. Most nested columns (struct, map and list) can be read.
 ````

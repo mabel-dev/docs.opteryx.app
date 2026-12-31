@@ -262,8 +262,8 @@ Reads are supported, including time travel (`VERSION AS OF`, `TIMESTAMP AS OF`),
 add `access="read_write"`; see
 [What's Supported](/docs/guides/querying-iceberg#whats-supported). A table with
 position or equality delete files is refused rather than read, because reading it would
-return deleted rows. Spark, Flink and Trino can all write delete files. A table
-with any nested column (struct, map or list) can't be read yet.
+return deleted rows. Spark, Flink and Trino can all write delete files. Most
+nested columns (struct, map and list) can be read.
 
 On the hosted service, Iceberg catalogs are connected from Studio instead — see
 [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).
