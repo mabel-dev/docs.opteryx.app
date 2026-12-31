@@ -37,9 +37,9 @@ CREATE COLLECTION personal.alice CLONE samples.tpch_sf1;
 
 That one statement forks every table in `samples.tpch_sf1` into your personal collection —
 `personal.alice` here, with `alice` standing in for your username. No data is copied: each
-new table's first snapshot lists the same files its source's current snapshot lists. The
-fork occupies no storage of its own until you write to it, and you are billed only for what
-you add.
+new table's first snapshot lists the same files its source's current snapshot lists. Making
+the clone is free. From then on each fork is billed like any other table, for its full size
+and for the queries you run on it.
 
 If your collection already holds a table with any of the incoming names, the whole clone is
 refused before anything is created, so you are never left with half a copy.
@@ -141,18 +141,20 @@ ALTER TABLE personal.alice.lineitem DETACH;
 ```
 
 This is the one statement in this guide that **moves data**: the files the fork's current
-snapshot borrowed are copied into its own storage, and are stored and billed as yours from
-then on. Only the current snapshot is copied, so the fork's older snapshots may stop resolving
+snapshot borrowed are copied into its own storage. Only the current snapshot is copied, so the fork's older snapshots may stop resolving
 once the source moves on.
 
 ## What It Costs
 
-- **A clone** costs nothing until you write to it. You pay for the files your writes add.
+- **A clone** is free to make. Once made, it is billed like any other table: storage on its
+  full size, including the files it borrows, and the queries you run on it. Drop a clone you
+  no longer need to stop paying for its storage.
 - **A tag** keeps its snapshot's files from being reclaimed, and those files are billed to the
   table's workspace for as long as the tag exists. Dropping the tag is how you stop paying,
   and how you agree to lose that snapshot.
 - **A rollback** and **a resync** move a pointer. Neither stores anything new.
-- **A detach** copies the borrowed files, and they are billed as yours from then on.
+- **A detach** copies the borrowed files. The fork was already billed for its full size, so
+  its storage bill does not change.
 
 ## What This Is Not
 

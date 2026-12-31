@@ -787,7 +787,8 @@ ALTER TABLE personal.alice.lineitem DETACH;
 - Only the **current** snapshot's files are copied. Older snapshots of the fork keep
   naming the source's paths and may stop resolving once the source moves on. That is
   the trade `DETACH` makes, and the reason it is not automatic.
-- The copied bytes are stored — and billed — as yours from then on.
+- The copied files are stored as yours from then on. The fork was already billed for its
+  full size, so its storage bill does not change.
 - Requires the `owner` role.
 
 ## Materialized Views

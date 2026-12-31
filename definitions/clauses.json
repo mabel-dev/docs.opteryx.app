@@ -318,7 +318,7 @@
         ],
         "summary": "Turn a fork into an ordinary dataset by copying what it borrowed.",
         "documentation": "The one fork statement that moves data: every file the fork borrowed is copied into its own storage, its manifest is rewritten to name the copies, and the relationship ends. Afterwards it is an ordinary dataset and its former source owes it nothing - which is what lets that source be renamed or dropped.",
-        "notes": "Only the current snapshot's files are copied. Older snapshots of the fork keep naming the source's paths and may stop resolving once the source moves on, which is the trade DETACH makes. The copied bytes are stored - and billed - as the caller's own from then on."
+        "notes": "Only the current snapshot's files are copied. Older snapshots of the fork keep naming the source's paths and may stop resolving once the source moves on, which is the trade DETACH makes. The copied files are stored as the caller's own from then on; the fork was already billed for its full size, so its storage bill does not change."
     },
     "distinct": {
         "canonical_name": "DISTINCT",

@@ -83,8 +83,8 @@ are every other fork of it.
   see [ALTER TABLE](alter-table#detach).
 - A fork of a fork is allowed, and inherits its parent's obligations: every dataset in
   the chain keeps the snapshot the fork below it rests on.
-- The fork occupies no storage of its own until you write to it, and you are billed for
-  only what you add.
+- Making the clone is free. Once made, the fork is billed like any other dataset: storage
+  on its full size, including the files it borrows, and the queries you run on it.
 
 ## See Also
 

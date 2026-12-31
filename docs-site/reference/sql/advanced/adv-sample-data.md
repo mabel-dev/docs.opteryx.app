@@ -36,8 +36,9 @@ CREATE TABLE personal.alice.lineitem CLONE samples.tpch_sf1.lineitem;
 
 Nothing is copied: the new dataset borrows the original's files, so the statement costs
 the same whether the source holds a megabyte or a terabyte. Unlike the `$` relations,
-what you get is an ordinary dataset — you can write to it, time-travel it and drop it,
-and it occupies no storage of your own until you change it.
+what you get is an ordinary dataset — you can write to it, time-travel it and drop it.
+Making the clone is free; after that it is billed like any other dataset, for its full
+size and for the queries you run on it.
 
 Use [ALTER TABLE ... RESYNC](../statements/alter-table#resync) to pick up changes the
 source has made since, and [ALTER TABLE ... DETACH](../statements/alter-table#detach) to
