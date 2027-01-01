@@ -195,7 +195,7 @@ Exactly one column may be matched at a time. `IN BOOLEAN MODE` and `IN NATURAL L
 
 Literal            | Example                  | Notes
 :----------------- | :----------------------- | :----
-String             | `'text'`                 | Double quotes also delimit a string, not an identifier
+String             | `'text'`                 | Single quotes only. Double quotes and backticks name a column: `"Earth"` is a column called `Earth`
 Number             | `1`, `1.5`, `-1`         | An exact integer takes the narrowest type that holds it
 Boolean            | `TRUE`, `FALSE`          |
 Null               | `NULL`                   |
