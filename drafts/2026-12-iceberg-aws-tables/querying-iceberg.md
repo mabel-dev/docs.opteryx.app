@@ -79,7 +79,7 @@ Opteryx's S3 client doesn't use boto3. Its native HTTP client signs each request
 
 When `AWS_S3_ENDPOINT` is set, requests use **path-style addressing** (`https://host:9000/bucket/key`), which is what AIStor recommends.
 
-Without keys in the environment, Opteryx works through the usual AWS credential chain: web identity, then the shared credentials file, then container credentials, then the instance metadata service. One endpoint, one region and one identity apply to every `s3://` read in the process.
+Without keys in the environment, Opteryx looks for credentials in this order: web identity, then the shared credentials file, then container credentials, then the instance metadata service. One endpoint, one region and one identity apply to every `s3://` read in the process.
 
 ```python
 import os
@@ -306,7 +306,8 @@ A connected Iceberg catalog is read-only unless you allow writes ([below](#allow
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `ALTER TABLE` |
+| `SELECT`, joins, aggregates, `EXPLAIN` | Partition columns that are missing from the data files: they read as `NULL` |
+| `ALTER TABLE` and `OPTIMIZE TABLE`, when writes are allowed | Materialized views, tasks and triggers, unless the workspace also has an Opteryx catalog |
 | `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, and `UPDATE`, `DELETE`, `MERGE` through a REST catalog, when writes are allowed | Writes to partitioned tables or nested columns |
 | File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with equality delete files |
 | Iceberg v1, v2 and v3 tables, partitioned or not, with position delete files and v3 deletion vectors on Parquet data files | A few nested column shapes (below) |

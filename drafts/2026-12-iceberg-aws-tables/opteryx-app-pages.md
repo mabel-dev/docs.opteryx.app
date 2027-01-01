@@ -52,7 +52,7 @@ AWS Glue, Amazon S3 Tables, Apache Polaris and Google BigLake catalogs work. Glu
 Replace, in both places:
 
 ````text
-It applies v3 deletion vectors, but refuses tables with position or equality delete files. If you allow writes, it can create unpartitioned tables, and insert, update, delete and merge their rows.
+It applies position delete files and v3 deletion vectors, but refuses tables with equality delete files. If you allow writes, it can create unpartitioned tables, and insert, update, delete and merge their rows.
 ````
 
 with:
@@ -78,18 +78,6 @@ Create a workspace that points at AWS Glue, Amazon S3 Tables or another REST cat
 Replace:
 
 ````text
-including v3 deletion vectors on Parquet files.
-````
-
-with:
-
-````text
-including position delete files and v3 deletion vectors on Parquet files.
-````
-
-Replace:
-
-````text
 if you allow writes. Catalogs are read-only until you do.
 ````
 
@@ -109,18 +97,6 @@ with:
 
 ````text
 <li><strong>Writes to AWS Glue and S3 Tables</strong> from the hosted service.</li>
-````
-
-Replace:
-
-````text
-<strong>Tables with position or equality delete files.</strong> Spark, Flink and Trino can write these when they delete or update rows.
-````
-
-with:
-
-````text
-<strong>Tables with equality delete files.</strong> Flink upserts write these.
 ````
 
 Replace:
@@ -254,7 +230,7 @@ you already use DuckDB, need to write to AWS Glue or S3 Tables, or need
 Replace:
 
 ````text
-Iceberg REST catalogs, including Polaris and BigLake, read-only unless you allow writes. AWS Glue, S3 Tables, tables with files in S3, and tables with position or equality delete files don&rsquo;t work today
+Iceberg REST catalogs, including Polaris and BigLake, read-only unless you allow writes. AWS Glue, S3 Tables, tables with files in S3, and tables with equality delete files don&rsquo;t work today
 ````
 
 with:
@@ -304,7 +280,7 @@ Both do. MotherDuck reads and writes them. The hosted Opteryx service only reads
 Replace:
 
 ````text
-Iceberg REST catalogs, including Polaris and BigLake, read-only unless you allow writes. AWS Glue, S3 Tables, tables with files in S3, and tables with position or equality delete files don&rsquo;t work today
+Iceberg REST catalogs, including Polaris and BigLake, read-only unless you allow writes. AWS Glue, S3 Tables, tables with files in S3, and tables with equality delete files don&rsquo;t work today
 ````
 
 with:
@@ -316,7 +292,7 @@ AWS Glue and S3 Tables, read-only, with an access key. Other Iceberg REST catalo
 Replace:
 
 ````text
-<strong>Your Iceberg tables are in AWS Glue, or have delete files.</strong> ClickHouse can read both. Hosted Opteryx can&rsquo;t today.
+<strong>Your Iceberg tables are in AWS Glue, or have equality delete files.</strong> ClickHouse can read both. Hosted Opteryx can&rsquo;t today.
 ````
 
 with:

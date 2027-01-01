@@ -6,9 +6,9 @@ There are two releases: **Opteryx Core**, then **the hosted service**.
 
 **The live pages changed on 1 January 2027, after these drafts were written.** Merge the drafts into them; don't copy a draft over a live page, or those corrections are lost. Before using them:
 
-- Take out of the drafts what is no longer true: that `ALTER TABLE` and materialized views don't work, and that the AWS credential order is the "usual" one.
-- Keep the live pages' text on missing partition columns, and on the one Google identity used for all customers, unless the code has changed.
-- These replacements no longer match, because the live text was corrected: in `connecting-an-iceberg-catalog.md`, the presigned URL sentence (already deleted); in `connectors.md`, the `catalog_type` and delete file paragraphs; in `opteryx-app-pages.md`, the delete file items for `query-iceberg-without-spark` and `clickhouse-cloud`.
+- Corrected in the drafts on 1 January 2027: `ALTER TABLE`, `OPTIMIZE TABLE`, materialized views, missing partition columns, the AWS credential order, and the one Google identity used for all customers. Check these again if the code has changed.
+- `querying-iceberg.md` here is still missing other corrections made to the live page. Start from the live page and add the AWS parts.
+- These replacements in this file no longer match, because the live text was corrected: in `connecting-an-iceberg-catalog.md`, the presigned URL sentence (already deleted); in `connectors.md`, the `catalog_type` and delete file paragraphs.
 
 # 1. Opteryx Core
 

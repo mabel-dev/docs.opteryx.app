@@ -25,9 +25,10 @@ Connected catalogs are **read-only by default**. An owner can [allow writes](#al
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `ALTER TABLE` |
-| `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `TRUNCATE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Writes to partitioned tables or nested columns |
-| Predicate pushdown and file pruning from Iceberg statistics | Materialized views, triggers, webhooks on these tables |
+| `SELECT`, joins, aggregates, `EXPLAIN` | Writes to partitioned tables or nested columns |
+| `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `TRUNCATE`, `ALTER TABLE`, `OPTIMIZE TABLE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Webhooks on these tables |
+| Materialized views and commit triggers, once an owner allows writes — see [below](#materialized-views-tasks-and-triggers) | Scheduled or signalled tasks that take a window over one of these tables |
+| Predicate pushdown and file pruning from Iceberg statistics | `ALTER TABLE` for foreign keys, tags, rollback and table properties |
 | Datasets listed in Studio and over [OData](/docs/guides/querying-via-odata) | Iceberg views |
 | Cross-workspace joins against your Opteryx-hosted data | Tables with equality delete files, and a few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
 
@@ -141,10 +142,13 @@ With writes on, these statements work on your Iceberg tables:
 - `CREATE TABLE`, `CREATE TABLE … AS SELECT` and `CREATE OR REPLACE TABLE … AS SELECT`
 - `INSERT INTO`, `UPDATE`, `DELETE` and `MERGE`
 - `TRUNCATE TABLE` and `DROP TABLE`
+- `ALTER TABLE`, to add, drop, rename or widen columns, set a sort order with `CLUSTER BY`, or rename the table. `ADD COLUMN` doesn't accept a default value, and a table with triggers can't be renamed.
+- `OPTIMIZE TABLE`, which merges small data files and removes deleted rows from them
+- `CREATE MATERIALIZED VIEW`, `CREATE TASK` and `CREATE TRIGGER`
 
 The first `UPDATE`, `DELETE` or `MERGE` that removes a row upgrades a format-version 2 table to version 3. **Iceberg can't undo that**, so check first that every other engine using the table can read version 3.
 
-`ALTER TABLE` and materialized views don't work on Iceberg tables, and neither do writes to partitioned tables, nested columns or version 1 tables.
+Writes to partitioned tables, nested columns or version 1 tables don't work.
 
 Turning writes on isn't the only thing a write needs:
 
@@ -153,6 +157,22 @@ Turning writes on isn't the only thing a write needs:
 - **Opteryx's own identity needs write access to the storage**, because it writes the data files itself.
 
 With writes off, a write fails before its query runs, and the error gives an owner the statement to run.
+
+### Materialized Views, Tasks and Triggers
+
+An Iceberg catalog has nowhere to keep these definitions, so Opteryx keeps them with your workspace. A materialized view's rows are an ordinary Iceberg table in your catalog.
+
+**Only commits made through Opteryx fire a trigger or refresh a materialized view.** Opteryx doesn't watch your catalog, so a commit from Spark or another engine fires nothing. Its rows are picked up by the next run that something else starts. If other engines write to a table, use a scheduled task that doesn't take a window.
+
+### Expiring Old Snapshots
+
+Each change leaves the files it replaced in your storage, so that earlier snapshots can still be read. To have Opteryx remove old snapshots, an owner can turn on a second setting:
+
+```sql
+ALTER WORKSPACE polaris_test SET expire_snapshots TO ON;
+```
+
+Each `OPTIMIZE TABLE` then also removes the table's expired snapshots and deletes the files only they used, and Opteryx runs one on each table about once a day. **This can't be undone.** [`expire_snapshots`](/docs/reference/sql/statements/alter-workspace#expire-snapshots) covers what expires.
 
 ## Example: Apache Polaris
 

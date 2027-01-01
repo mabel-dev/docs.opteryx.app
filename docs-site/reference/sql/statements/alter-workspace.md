@@ -1,6 +1,6 @@
 ---
 title: ALTER WORKSPACE Statement — Opteryx Reference
-description: SQL ALTER WORKSPACE statement syntax and examples for setting workspace-level properties such as deletion_protection, egress_protection, maintenance, listed and writes in Opteryx
+description: SQL ALTER WORKSPACE statement syntax and examples for setting workspace-level properties such as deletion_protection, egress_protection, maintenance, listed, writes and expire_snapshots in Opteryx
 ---
 
 # ALTER WORKSPACE
@@ -30,11 +30,12 @@ ALTER WORKSPACE <source> DROP SECURE <object>;
 | `maintenance` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `ON` | Let the platform keep this workspace's data compacted (Opteryx storage only) |
 | `listed` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `ON` | Show this workspace in dataset listings — the catalog tree, pickers, `$metadata` |
 | `writes` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `OFF` | Let Opteryx write to the Iceberg catalog this workspace is connected to (Iceberg workspaces only) |
+| `expire_snapshots` | `ON` / `OFF` (also `TRUE` / `FALSE`) | `OFF` | Let `OPTIMIZE TABLE` delete the expired snapshots of the Iceberg tables in this workspace (Iceberg workspaces only) |
 
 Only the properties listed above can be set. Any other name is rejected when the query is
 planned, so a typo cannot quietly become a new, meaningless property.
 
-Two of the five are **protections, and both default to `ON`**. That is deliberate and
+Two of the six are **protections, and both default to `ON`**. That is deliberate and
 uniform: every workspace property named `..._protection` is safe when on, so you can scan a
 workspace's settings for `OFF` without having to reason about which way each one points. A
 workspace you have never configured is protected on both counts.
@@ -201,7 +202,8 @@ It is on by default and applies to every table in the workspace.
 Tables in a connected Iceberg catalog are read-only too, unless an owner turns on
 [`writes`](#writes). Opteryx can then rewrite them, so if you want to keep a catalog's files
 exactly as they are, leave `writes` off: this setting doesn't protect them. The statement is
-still accepted there; it simply turns nothing on. In
+still accepted there, and turns nothing on unless
+[`expire_snapshots`](#expire-snapshots) and `writes` are both on. In
 the web app it is a setting of **Opteryx storage** specifically, shown inside that card and
 absent for a workspace backed by anything else.
 
@@ -288,6 +290,38 @@ The setting belongs to the workspace, not to the connection settings, so changin
 settings leaves it as it was. In the web app it is the **Allow writes** switch on the
 workspace's Metastore card. Owners can change it; everyone else who can see the workspace
 can see whether it is on.
+
+## Expire Snapshots
+
+Every change to an Iceberg table leaves a snapshot behind, and the files it used stay in
+your storage. `expire_snapshots` lets Opteryx remove the old ones. It is `OFF` until an
+owner turns it on, and does nothing unless [`writes`](#writes) is on too.
+
+~~~sql
+ALTER WORKSPACE lake SET expire_snapshots TO ON;    -- remove expired snapshots
+ALTER WORKSPACE lake SET expire_snapshots TO OFF;   -- keep them all
+~~~
+
+While both are on, each [OPTIMIZE TABLE](optimize-table) also removes the table's expired
+snapshots and deletes the files only they used. **This can't be undone**: an expired
+snapshot can no longer be queried.
+
+The platform also runs `OPTIMIZE TABLE` on each table about once a day, as long as
+[`maintenance`](#maintenance) is on, which it is by default. It finds tables through the
+workspace's dataset list, so
+[refresh that list](/docs/guides/connecting-an-iceberg-catalog#refreshing-the-dataset-list)
+after you add tables.
+
+The table's own `history.expire.max-snapshot-age-ms`, `history.expire.min-snapshots-to-keep`
+and `history.expire.max-ref-age-ms` properties decide what expires. Where a table sets
+none, snapshots more than 5 days old go. These always stay:
+
+- the current snapshot
+- any snapshot that a remaining tag or branch names
+- any snapshot less than a day old
+- every snapshot of a table with `gc.enabled` set to `false`
+
+**It applies to Iceberg workspaces only**, like `writes`.
 
 ## SECURE: The Sanctioned Exemption
 
