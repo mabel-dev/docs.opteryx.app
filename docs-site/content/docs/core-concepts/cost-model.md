@@ -45,10 +45,39 @@ you get or what you pay.
 These prices are reviewed from time to time. You get at least 30 days' notice
 before any of them change — see [Billing terms](#billing-terms).
 
+## Data transfer charges
+
+Opteryx runs on Google Cloud in `us-east1` (South Carolina, USA). When a query
+reads files in your own bucket, your cloud provider may charge you for moving
+that data to us. That charge is on your provider's bill, not ours.
+
+**For files in S3, it can be far more than the query itself.** From US East
+(N. Virginia), [AWS lists $0.09 per GB](https://aws.amazon.com/s3/pricing/) after
+the first 100 GB each month, which is about $90 per TB. For example, if your
+queries read 6 TB from S3 in a 30-day month, spread evenly, with billing set up:
+
+| | Working | Cost |
+|---|---|---|
+| Opteryx, data queried | (6,000 GB − 150 GB free) × £0.004 | £23.40 |
+| AWS, data leaving S3 | (6,000 GB − 100 GB free) × $0.09 | $531.00 |
+
+AWS counts everything that leaves S3, which can be more than your query needs.
+For example, Opteryx downloads a whole Parquet file
+[to learn its columns](/docs/getting-started/connect-your-bucket). AWS also charges
+for requests. Prices checked 1 January 2027.
+
+- **Light or selective reads from S3** suit the hosted service.
+- **Heavy, regular reads from S3** usually cost less with a query engine that runs
+  in the same AWS region as your bucket, such as Athena or
+  [Opteryx Core](/docs/getting-started/installation) on your own machine there.
+- **Files in Google Cloud Storage** avoid the AWS charge. Google may still charge
+  for transfer if your bucket is in another region.
+
 ## Estimate your cost
 
 Enter what you expect to use. Every price and allowance in this calculator is
-the one in the tables above.
+the one in the tables above. It doesn't include
+[data transfer charges](#data-transfer-charges) from your cloud provider.
 
 <div class="cost-calc"
      data-days="30"
