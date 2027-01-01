@@ -62,7 +62,7 @@ for morsel in session.execute_to_morsels("SELECT * FROM warehouse.sales.orders")
 | `MabelConnector` | Mabel-partitioned datasets | |
 | `PostgresConnector` | Tables in a PostgreSQL or PostgreSQL-compatible database (experimental) | |
 | `FirestoreConnector` | Collections in a Google Cloud Firestore database | |
-| `OpteryxConnector` + `UnrestrictedIcebergMetastore` | Tables in an Apache Iceberg catalog — REST, SQL, Hive or Glue (needs `opteryx-iceberg`) | With `access="read_write"` |
+| `OpteryxConnector` + `UnrestrictedIcebergMetastore` | Tables in an Apache Iceberg catalog — REST (including AWS Glue and Amazon S3 Tables), SQL or Hive (needs `opteryx-iceberg`) | With `access="read_write"` |
 
 **Writable** means the connector supports DDL and DML — `CREATE TABLE`, `INSERT`,
 `DROP`, `TRUNCATE`. A statement that writes through a non-writable connector is
@@ -233,8 +233,7 @@ An Apache Iceberg catalog is reached through `OpteryxConnector` with the
 pip install opteryx-iceberg
 ```
 
-SQL, Hive and Glue catalogs, and REST catalogs that sign requests with SigV4, need
-extra packages. See [Install](/docs/guides/querying-iceberg#install).
+SQL and Hive catalogs, and writes to tables with files in S3, need extra packages. See [Install](/docs/guides/querying-iceberg#install).
 
 ```python
 from opteryx.connectors import register_workspace
@@ -253,8 +252,9 @@ register_workspace(
 
 `catalog_type` is `rest`, `sql`, `hive` or `glue`. A REST catalog is read by
 `opteryx-iceberg`'s own client, which signs in with a token, OAuth2 client
-credentials, Google credentials or AWS SigV4. The other types go through PyIceberg,
-and so do their settings. Don't pass `workspace=`
+credentials, Google credentials or AWS SigV4. AWS Glue and Amazon S3 Tables are read
+as `rest` catalogs: [Querying Iceberg](/docs/guides/querying-iceberg#example-amazon-s3-tables)
+has an example of each. The other types go through PyIceberg, and so do their settings. Don't pass `workspace=`
 yourself, because the registered prefix fills it in. The table files themselves
 are read with Opteryx's own storage clients.
 
@@ -264,9 +264,7 @@ add `access="read_write"`; see
 [What's Supported](/docs/guides/querying-iceberg#whats-supported). A table with
 equality delete files, which Flink upserts write, is refused rather than read, because
 reading it would return deleted rows. Position delete files and deletion vectors are
-applied to Parquet data files. A partition column that's missing from the data files,
-as in many tables migrated from Hive, reads as `NULL`. Most nested columns (struct, map
-and list) can be read.
+applied to Parquet data files. Most nested columns (struct, map and list) can be read.
 
 On the hosted service, Iceberg catalogs are connected from Studio instead — see
 [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).

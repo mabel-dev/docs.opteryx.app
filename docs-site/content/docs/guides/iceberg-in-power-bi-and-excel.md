@@ -177,7 +177,7 @@ No. Power BI's OData connector supports Import mode only. Keep the data current 
 
 ### Which Iceberg catalogs work?
 
-Iceberg REST catalogs that sign in with a bearer token or OAuth2 client credentials, such as Apache Polaris, and Google BigLake. The tables' files must be in Google Cloud Storage. AWS Glue and Amazon S3 Tables don't work today. See [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).
+AWS Glue and Amazon S3 Tables, with an AWS access key. Google BigLake, and Iceberg REST catalogs that sign in with a bearer token or OAuth2 client credentials, such as Apache Polaris, work too if the tables' files are in Google Cloud Storage. See [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).
 
 ### Does it work in Excel?
 

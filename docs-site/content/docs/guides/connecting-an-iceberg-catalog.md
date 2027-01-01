@@ -1,6 +1,6 @@
 ---
 title: Connecting an Iceberg Catalog - Opteryx
-description: Point an Opteryx.app workspace at your own Apache Iceberg REST catalog, such as Apache Polaris or Google BigLake, with its files in Google Cloud Storage - with ambient or stored credentials, connection testing, and a dataset list you refresh on demand.
+description: Point an Opteryx.app workspace at your own Apache Iceberg REST catalog - AWS Glue, Amazon S3 Tables, Apache Polaris, Google BigLake, or any REST-spec catalog - with ambient or stored credentials, connection testing, and a dataset list you refresh on demand.
 ---
 
 # Connecting an Iceberg Catalog
@@ -17,11 +17,11 @@ By the end of this page you'll be able to:
 - create a workspace of the right kind — the choice is made at creation and can't be changed afterwards
 - configure the connection with either ambient or stored credentials, and test it
 - query the catalog's tables and refresh the dataset list on demand
-- follow a worked setup for Apache Polaris or Google BigLake, and know where AWS S3 Tables and Glue stand
+- follow a worked setup for AWS Glue, Amazon S3 Tables, Apache Polaris or Google BigLake
 
 ## What You Get, and What You Don't
 
-Connected catalogs are **read-only by default**. An owner can [allow writes](#allowing-writes).
+Connected catalogs are **read-only by default**. An owner can [allow writes](#allowing-writes), except on AWS Glue and Amazon S3 Tables, which Opteryx only reads.
 
 | Works | Doesn't |
 |---|---|
@@ -32,24 +32,26 @@ Connected catalogs are **read-only by default**. An owner can [allow writes](#al
 | Datasets listed in Studio and over [OData](/docs/guides/querying-via-odata) | Iceberg views |
 | Cross-workspace joins against your Opteryx-hosted data | Tables with equality delete files, and a few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
 
-**A partition column that's missing from the data files reads as `NULL`.** Iceberg lets a data file leave out a column the table is partitioned by, and keeps the value in the table's metadata. Tables migrated from Hive are often like this. Opteryx doesn't currently fill the value in, and there's no error: the column is `NULL` in every row from those files, so a filter on it leaves them out. Partitioned tables whose data files hold every column aren't affected.
+**A partition column inside a `struct` can read as `NULL`.** Iceberg lets a data file leave out a column the table is partitioned by, and keeps the value in the table's metadata. Opteryx fills the value in for ordinary columns, but not yet for a field inside a `struct`.
 
 Until writes are allowed, a query that writes to a connected workspace is refused when it is planned, so nothing runs half-way; it does not fall back to Opteryx storage.
 
 ## Before You Start
 
 - **An Iceberg REST catalog reachable over the public internet, on `https`.** Opteryx will not send a credential over an unencrypted connection, and it refuses addresses that resolve to private, loopback, or link-local ranges. A catalog inside your VPC with no public endpoint cannot be reached.
-- **Read access for whichever identity you choose below**, on both the catalog and the bucket holding its data files. Give it write access only if you plan to [allow writes](#allowing-writes).
-- **Table files in Google Cloud Storage.** The hosted service doesn't read Iceberg tables whose files are in S3, whichever catalog manages them.
+- **Read access for whichever identity you choose below**, on both the catalog and the object storage holding its data files. Give it write access only if you plan to [allow writes](#allowing-writes).
+- **Table files where Opteryx can read them.** For AWS Glue and Amazon S3 Tables that's S3. For any other catalog, the files must be in Google Cloud Storage.
 - **Workspace ownership.** Binding a catalog can carry a credential and redefines where a workspace's data comes from, so only a workspace *owner* can do it. Owners and admins can read the settings, test the connection, and refresh the dataset list.
 
 ## The Choice Is Made When the Workspace Is Created
 
 Where a workspace's tables live is fixed at creation. There is no convert and no revert — moving a workspace to different storage means deleting it and creating it again. The connection *settings* stay editable forever, because endpoints move and secrets rotate; the choice of storage does not.
 
-In Studio, the New workspace form asks the question directly: Opteryx storage, your own Iceberg catalog, or your own PostgreSQL server. Choosing your own catalog reveals the connection fields.
+In Studio, the New workspace form asks the question directly: Opteryx storage, your own Iceberg catalog, or your own PostgreSQL server. Choosing your own catalog asks which one it is (AWS Glue, Amazon S3 Tables or another REST catalog) and shows the fields that one needs.
 
 ## Connection Settings
+
+These are the settings for any REST catalog. For AWS Glue and Amazon S3 Tables the form asks for less, because it works out the address: see [AWS Glue](#example-aws-glue) and [Amazon S3 Tables](#example-amazon-s3-tables).
 
 | Field | What it is |
 |---|---|
@@ -61,6 +63,7 @@ In Studio, the New workspace form asks the question directly: Opteryx storage, y
 | `auth` | Google sign-in with Opteryx's own identity. It works only with [BigLake](#example-google-biglake). |
 | `header.X-Iceberg-Access-Delegation` | How the catalog gives access to its files. |
 | `header.x-goog-user-project` | The Google Cloud project to bill for catalog requests. |
+| `aws` | The region and access key ID for [AWS Glue](#example-aws-glue) or [Amazon S3 Tables](#example-amazon-s3-tables). |
 
 These are the only settings Opteryx accepts. Any other setting is refused when you save, including other [PyIceberg](https://py.iceberg.apache.org/configuration/) properties and other HTTP headers. The form shows the common settings; enter the rest in the raw JSON editor beside it.
 
@@ -72,13 +75,17 @@ Two modes, and the difference is whether Opteryx stores a secret.
 
 **Stored** — you hand over a secret. It is encrypted with envelope encryption under a KMS key before it touches storage; only the ciphertext is persisted, and it is never returned by the API or rendered back into the form — not to you either. A stored credential is write-only, so rotating a secret means typing the new one in full rather than editing the old one.
 
-A stored secret is used as the setting you choose — `token` for a bearer token, or `credential` for the OAuth2 client-credentials flow (`<client-id>:<client-secret>`). Exactly one secret is stored per binding.
+A stored secret is used as the setting you choose — `token` for a bearer token, `credential` for the OAuth2 client-credentials flow (`<client-id>:<client-secret>`), or `aws.secret-access-key` for an AWS secret access key. Exactly one secret is stored per binding.
+
+You can edit and test the other settings without entering the secret again. If you change where it's sent or whose it is, such as the catalog address or the AWS access key ID, you have to enter it again.
 
 ## Test the Connection
 
 Both the New workspace form and the Catalog settings panel have a **Test connection** button, and it is worth using before you commit — the storage choice is permanent, so the answer should arrive while the decision is still reversible.
 
-The test reports one of a fixed set of outcomes — reachable, DNS failure, TLS failure, authorization rejected, not found, timeout, blocked address. It never shows text from your catalog — a REST catalog can echo a bearer token back inside an error body, which is not something to put on a screen or in a log — so a failure gives you the category and not your catalog's own message. The detail behind an authorization rejected is in your catalog's logs.
+The test reports one of a fixed set of outcomes — reachable, DNS failure, TLS failure, authorization rejected, not found, timeout, blocked address, files refused, files in another region, no credential for the files. It never shows text from your catalog — a REST catalog can echo a bearer token back inside an error body, which is not something to put on a screen or in a log — so a failure gives you the category and not your catalog's own message. The detail behind an authorization rejected is in your catalog's logs.
+
+With a stored credential, the test also reads the start of one table's file, because a credential that can list tables can't always read them. If it finds no file it can check, such as in an empty catalog, it connects and says that file access wasn't tested.
 
 One honest caveat: an **ambient** test is reported as inconclusive. The service that runs the test and the engine that runs your queries authenticate as different identities, so a green tick proves the address is reachable and well-formed, not that the query engine may read your catalog. A stored-credential test exercises the real credential and does not carry that caveat. For an ambient binding, the thing that settles it is running a query.
 
@@ -128,7 +135,9 @@ OPTIMIZATIONS
 
 ## Allowing Writes
 
-Opteryx only reads a connected catalog until a workspace owner turns writes on:
+Opteryx can't write to AWS Glue or Amazon S3 Tables. Any statement that would change one of those catalogs is refused, whatever this setting says, and in Studio the switch reads **Not supported**.
+
+Opteryx only reads any other connected catalog until a workspace owner turns writes on:
 
 ```sql
 ALTER WORKSPACE polaris_test SET writes TO ON;
@@ -249,20 +258,90 @@ Grant access only to the bucket that holds your warehouse, not to the whole proj
 
 If your organization enforces `iam.allowedPolicyMemberDomains`, these grants are refused before IAM evaluates them, because the identity is outside your organization. Add Opteryx's customer ID to the allowed values first.
 
-## AWS S3 Tables and AWS Glue
+## Example: AWS Glue
 
-**Not supported today.** Both are worth stating plainly rather than leaving to a failed connection test.
+Opteryx reads Glue with an access key that you make for it.
 
-Amazon S3 Tables does expose an Iceberg REST endpoint, so it looks like it should drop into the settings above. It doesn't, for two reasons, each of which is on its own sufficient:
+1. In AWS, create an IAM user for Opteryx and attach the policy below. Replace the region, the account ID and the bucket name.
+2. Create an access key for that user.
+3. In Studio's New workspace form, choose your own Iceberg catalog, then **AWS Glue**.
+4. Enter the AWS region, your 12-digit AWS account ID, the access key ID and the secret access key.
+5. Press **Test connection**, then create the workspace.
 
-1. **It authenticates with AWS SigV4**, which signs every request with an access key ID *and* a secret access key. A binding stores exactly one secret, so there is nowhere to put the pair.
-2. **Ambient mode is a Google identity.** Opteryx's engine runs on Google Cloud and its ambient credential is a Google service account — there is nothing for an AWS account to grant it.
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetCatalog",
+        "glue:GetDatabase",
+        "glue:GetDatabases",
+        "glue:GetTable",
+        "glue:GetTables"
+      ],
+      "Resource": [
+        "arn:aws:glue:us-east-1:111122223333:catalog",
+        "arn:aws:glue:us-east-1:111122223333:database/*",
+        "arn:aws:glue:us-east-1:111122223333:table/*"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::YOUR-TABLE-BUCKET/*"
+    }
+  ]
+}
+```
 
-AWS Glue has an Iceberg REST endpoint too, and it is signed with SigV4 in the same way, so the same two reasons apply.
+A Glue database is the namespace in a query: `SELECT … FROM my_workspace.my_database.my_table`. Only Iceberg tables can be queried. Glue can hold other formats, and those won't open.
 
-What *does* work today is any Iceberg REST catalog that authenticates with a bearer token, OAuth2 client credentials or, for BigLake, Google sign-in, over a warehouse in Google Cloud Storage that Opteryx's identity can read. If AWS support matters to you, [tell us](/docs/support/getting-help) — the credential model and the catalog-type list are both designed to grow, and demand is what orders them.
+## Example: Amazon S3 Tables
+
+The steps are the same as for [AWS Glue](#example-aws-glue), but choose **Amazon S3 Tables** and enter the table bucket's ARN in place of the region and account ID. The ARN contains both. One workspace reads one table bucket.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3tables:GetTableBucket",
+        "s3tables:GetNamespace",
+        "s3tables:ListNamespaces",
+        "s3tables:ListTables"
+      ],
+      "Resource": "arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3tables:GetTable",
+        "s3tables:GetTableMetadataLocation",
+        "s3tables:GetTableData"
+      ],
+      "Resource": "arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket/table/*"
+    }
+  ]
+}
+```
+
+## What to Know About AWS
+
+- **AWS charges you for data that leaves AWS.** Opteryx runs on Google Cloud, so everything a query reads from your S3 bucket is billed to you as transfer out to the internet. A query fetches only the columns and row groups it needs, still compressed. AWS gives each account [100 GB a month free](https://aws.amazon.com/ec2/pricing/on-demand/). If you often scan whole large tables, it can be cheaper to run [Opteryx Core](/docs/guides/querying-iceberg) inside AWS.
+- **Opteryx only reads.** Leave write permissions out of the policy: Opteryx never uses them.
+- **The access key works until you delete it.** Use one IAM user for Opteryx and nothing else, so you can remove its access without affecting anything. Signing in with an IAM role isn't supported.
+- **One region for each workspace.** The tables' files must be in the same region as the catalog. For tables in two regions, create two workspaces, which one query can join.
+- **Commercial regions only.** AWS GovCloud and the China regions aren't supported.
+- **Files encrypted with your own KMS key** need more permissions on that key: `kms:Decrypt`, and for S3 Tables also [`kms:GenerateDataKey`](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-kms-permissions.html). We haven't tested this.
+- **AWS Lake Formation:** if it governs your tables, the IAM user needs its grants too. We haven't tested this.
 
 ## Rotating a Credential
+
+For AWS, create a second access key for the same IAM user, save its ID and secret in the Catalog settings panel, run a query, then delete the old key in AWS.
 
 Publish the new secret through the Catalog settings panel, or `PUT` the binding again. Every write bumps the binding's version, and every worker rebuilds its connection on the next query that touches the workspace — no restart, no redeploy, no window where queries fail.
 
@@ -312,6 +391,25 @@ curl -X PUT https://control.opteryx.app/v1/workspaces/analytics/catalog \
 { "workspace": "analytics", "bound": true, "kind": "iceberg", "version": 1755648000000 }
 ```
 
+For AWS Glue, the same call takes this body. For S3 Tables, use `https://s3tables.us-east-1.amazonaws.com/iceberg` and the table bucket's ARN as the `warehouse`. The address has to match `aws.region` exactly, and the secret goes in `auth`, never in `config`:
+
+```json
+{
+  "kind": "iceberg",
+  "config": {
+    "catalog_type": "rest",
+    "uri": "https://glue.us-east-1.amazonaws.com/iceberg",
+    "warehouse": "111122223333",
+    "aws": { "region": "us-east-1", "access-key-id": "AKIAIOSFODNN7EXAMPLE" }
+  },
+  "auth": {
+    "mode": "stored",
+    "secret": "SECRET_ACCESS_KEY",
+    "inject_as": "aws.secret-access-key"
+  }
+}
+```
+
 The workspace must already exist and have an owner, and the caller must be one of them.
 
 Reading it back returns the config and the auth *mode*, never the ciphertext, plus when the dataset list was last refreshed:
@@ -332,11 +430,12 @@ curl https://control.opteryx.app/v1/workspaces/analytics/catalog \
   "updated_by": "you@example.com",
   "listing_synced_at_ms": 1755648120000,
   "listing_count": 42,
-  "writes": false
+  "writes": false,
+  "writes_supported": true
 }
 ```
 
-`writes` is whether Opteryx may write to the catalog. It's reported here but not set here: a config containing `access` is refused, and [`ALTER WORKSPACE … SET writes`](/docs/reference/sql/statements/alter-workspace#writes) changes it.
+`writes_supported` is `false` for AWS Glue and Amazon S3 Tables, which Opteryx never writes to. `writes` is whether Opteryx may write to the catalog. It's reported here but not set here: a config containing `access` is refused, and [`ALTER WORKSPACE … SET writes`](/docs/reference/sql/statements/alter-workspace#writes) changes it.
 
 Refreshing the dataset list reports what changed:
 
@@ -355,7 +454,7 @@ There is no SQL for the connection itself. There is no `ALTER WORKSPACE … SET 
 
 ## Billing
 
-Query and processing charges are the same as for any workspace — see the [Cost Model](/docs/core-concepts/cost-model). Storage never appears on your bill for a connected workspace, because Opteryx stores nothing. Your catalog provider bills you for what Opteryx asks of them, which is one reason the dataset-list refresh is yours to trigger.
+Query and processing charges are the same as for any workspace — see the [Cost Model](/docs/core-concepts/cost-model). Storage never appears on your bill for a connected workspace, because Opteryx stores nothing. Your catalog provider bills you for what Opteryx asks of them, which is one reason the dataset-list refresh is yours to trigger. For files in S3, that includes [data leaving AWS](#what-to-know-about-aws).
 
 ## Troubleshooting
 
@@ -371,6 +470,16 @@ Query and processing charges are the same as for any workspace — see the [Cost
 | `Parquet pipeline error: HTTP 403` | The data files, read after the catalog. The last to clear, and usually a token that predates your grant. |
 
 **"… is connected to its Iceberg catalog read-only, so nothing was changed."** Writes are off, which is the default. A workspace owner can [allow them](#allowing-writes).
+
+**"… Opteryx reads this catalog but does not write to it, so nothing was changed."** The workspace is connected to AWS Glue or Amazon S3 Tables, which Opteryx only reads.
+
+**The connection test fails for a catalog on AWS.**
+
+| Message | What to do |
+|---|---|
+| AWS refused the access key | Check the key ID and secret, that the key is active, and that its policy allows the `glue:` or `s3tables:` actions above. |
+| The credential can't read the tables' files | Allow `s3:GetObject` on the tables' bucket, or `s3tables:GetTableData` for S3 Tables. For encrypted files, allow the KMS actions too. |
+| The tables' files are not in the region | Connect a workspace in the region that holds the files. |
 
 **"Dataset not found" on a table you know exists.** The dataset list is stale, or the table is outside the namespaces your credential can list. Refresh the dataset list; the error tells you how old it is.
 
