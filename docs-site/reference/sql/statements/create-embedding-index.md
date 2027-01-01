@@ -64,6 +64,7 @@ UPDATE acme.support.tickets SET subject = subject;
 - Rows written with SQL after the index exists are embedded as they are written. Rows that were
   already there are not, and a search can miss them. The query returns a message when that might
   have happened.
+- Uploaded files are not embedded.
 - [OPTIMIZE TABLE](optimize-table) keeps existing embeddings but doesn't create missing ones.
 - A materialized view fills its index each time it refreshes.
 - A table can have one embedding index. It can also have text indexes, on other columns.

@@ -268,7 +268,7 @@
             "MatchAgainst"
         ],
         "category": "pattern",
-        "documentation": "Search a column by the index it has. Over a text index, true when the row holds any of the words; over an embedding index, true when the text is similar in meaning.",
+        "documentation": "Search a column by the index it has. Over a text index, true when the row holds any of the words, and `word*` is any word that starts that way; over an embedding index, true when the text is similar in meaning.",
         "implementation": "opteryx.planner.logical_planner.logical_planner_builders.match_against",
         "lowering": "the _MATCH_AGAINST function",
         "node_type": "FUNCTION",

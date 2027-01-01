@@ -182,7 +182,7 @@ The pattern operators (`LIKE`, `ILIKE`, `RLIKE`) take the quantifier too. The pa
 
 ### MATCH ... AGAINST
 
-`MATCH` searches a text column by its index. Over a text index, it keeps the rows that hold any of the words; over an embedding index, the rows whose text has a similar meaning. A column without an index is refused.
+`MATCH` searches a text column by its index. Over a text index, it keeps the rows that hold any of the words, and `word*` finds any word that starts that way; over an embedding index, the rows whose text has a similar meaning. A column without an index is refused.
 
 ~~~sql
 SELECT * FROM acme.support.tickets WHERE MATCH (body) AGAINST ('password reset');

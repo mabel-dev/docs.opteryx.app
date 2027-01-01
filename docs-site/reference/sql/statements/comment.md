@@ -67,3 +67,4 @@ COMMENT ON VIEW warehouse.sales.daily_revenue IS 'Aggregated daily revenue by pr
 - [CREATE VIEW](create-view)
 - [ALTER TABLE](alter-table)
 - [ALTER VIEW](alter-view)
+- [COMMENT ON SERVICE ACCOUNT](comment-on-service-account)

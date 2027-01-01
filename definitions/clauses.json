@@ -292,7 +292,7 @@
         ],
         "summary": "Index a text column so its words can be searched.",
         "documentation": "Adds an invisible column called index_name holding each row's words, left out of SELECT * and filled as rows are written. Search it with MATCH ... AGAINST and rank with BM25.",
-        "notes": "Requires ALTER on the table. The column must be VARCHAR or NVARCHAR, and a column has one search index, of either type. Only the first 16 characters of a word are indexed and searched. Rows written before the index, and uploaded files, are not found until OPTIMIZE TABLE fills them in. There is no IF NOT EXISTS."
+        "notes": "Requires ALTER on the table. The column must be VARCHAR or NVARCHAR, and a column has one search index, of either type. Only the first 16 characters of a word are indexed and searched. Rows written before the index are not found until OPTIMIZE TABLE fills them in. There is no IF NOT EXISTS."
     },
     "create_trigger": {
         "canonical_name": "CREATE TRIGGER",

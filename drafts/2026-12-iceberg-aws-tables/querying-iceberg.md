@@ -40,11 +40,11 @@ By the end of this page you'll be able to:
 pip install opteryx-core opteryx-iceberg
 ```
 
-`opteryx-iceberg` is a separate package because Iceberg support is optional. Most REST catalogs need nothing more. Some catalogs do:
+`opteryx-iceberg` is a separate package because Iceberg support is optional. Reading from a REST catalog needs nothing more, including AWS Glue, Amazon S3 Tables and AIStor Tables. These do:
 
-| Your catalog | Also install |
+| To use | Also install |
 |---|---|
-| AWS Glue, Amazon S3 Tables, AIStor Tables, or another that signs requests with SigV4 | `pip install "opteryx-iceberg[s3]"` |
+| Writes to tables whose files are in S3 | `pip install "opteryx-iceberg[s3]"` |
 | SQL, stored in SQLite | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy` |
 | SQL, stored in PostgreSQL | `pip install "opteryx-iceberg[pyiceberg]" sqlalchemy psycopg2-binary` |
 | Hive | `pip install "opteryx-iceberg[pyiceberg]" thrift` |
@@ -120,7 +120,7 @@ register_workspace(
 
 Don't pass `workspace=` yourself, because the registered prefix fills it in.
 
-> Be Aware: `opteryx-iceberg` also has an `IcebergMetastore` class. It's for services that let other people supply the catalog settings, so it only accepts REST catalogs and a short list of settings, and refuses SigV4 signing. When the settings are your own, use `UnrestrictedIcebergMetastore`.
+> Be Aware: `opteryx-iceberg` also has an `IcebergMetastore` class. It's for services that let other people supply the catalog settings, so it only accepts REST catalogs and a short list of settings, which leaves out `rest.sigv4-enabled`. When the settings are your own, use `UnrestrictedIcebergMetastore`.
 
 ### Example: Amazon S3 Tables
 
@@ -359,7 +359,7 @@ A fixed in-flight cap is a trade-off. A cap that helped on a 100 Mbps link made 
 
 ## Troubleshooting
 
-**`ModuleNotFoundError: No module named 'botocore'`.** The catalog signs with SigV4. Install `opteryx-iceberg[s3]`.
+**`Writing Iceberg tables to S3 needs boto3`.** Install `opteryx-iceberg[s3]`.
 
 **`ValueError: ... catalog properties [...] are not allowed`**, or **`catalog type ... is not supported - only 'rest'`.** The workspace was registered with `IcebergMetastore`. Use `UnrestrictedIcebergMetastore`.
 

@@ -749,10 +749,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Search the dataset's declared search column: words and \"quoted phrases\", matched by similarity to the whole text and, without $orderby, ranked most similar first. AND/OR/NOT and parentheses are refused (400), as is a dataset with no search column.",
+              "description": "Search the dataset's indexed text. With a text index, finds rows holding any of the words (`fail*` finds words that start with `fail`), and without $orderby ranks them by BM25, best first. With only an embedding index, matches by similarity to the whole text, most similar first. \"Quoted phrases\" are read as their words. AND/OR/NOT and parentheses are refused (400), as is a dataset with neither index.",
               "title": "$Search"
             },
-            "description": "Search the dataset's declared search column: words and \"quoted phrases\", matched by similarity to the whole text and, without $orderby, ranked most similar first. AND/OR/NOT and parentheses are refused (400), as is a dataset with no search column."
+            "description": "Search the dataset's indexed text. With a text index, finds rows holding any of the words (`fail*` finds words that start with `fail`), and without $orderby ranks them by BM25, best first. With only an embedding index, matches by similarity to the whole text, most similar first. \"Quoted phrases\" are read as their words. AND/OR/NOT and parentheses are refused (400), as is a dataset with neither index."
           },
           {
             "name": "match_threshold",
@@ -767,10 +767,10 @@
                   "type": "null"
                 }
               ],
-              "description": "With $search only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches.",
+              "description": "With $search over an embedding index only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches.",
               "title": "Match Threshold"
             },
-            "description": "With $search only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches."
+            "description": "With $search over an embedding index only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches."
           },
           {
             "name": "$compute",
@@ -929,10 +929,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Search the dataset's declared search column, as on the row route.",
+              "description": "Search the dataset's indexed text, as on the row route.",
               "title": "$Search"
             },
-            "description": "Search the dataset's declared search column, as on the row route."
+            "description": "Search the dataset's indexed text, as on the row route."
           },
           {
             "name": "match_threshold",
@@ -947,10 +947,10 @@
                   "type": "null"
                 }
               ],
-              "description": "With $search only: minimum similarity (0 to 1).",
+              "description": "With $search over an embedding index only: minimum similarity (0 to 1).",
               "title": "Match Threshold"
             },
-            "description": "With $search only: minimum similarity (0 to 1)."
+            "description": "With $search over an embedding index only: minimum similarity (0 to 1)."
           }
         ],
         "responses": {

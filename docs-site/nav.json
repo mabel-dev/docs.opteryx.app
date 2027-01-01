@@ -284,6 +284,9 @@
               "ALTER MATERIALIZED VIEW": "reference/sql/statements/alter-materialized-view.md"
             },
             {
+              "ALTER SERVICE ACCOUNT": "reference/sql/statements/alter-service-account.md"
+            },
+            {
               "ALTER TABLE": "reference/sql/statements/alter-table.md"
             },
             {
@@ -305,6 +308,9 @@
               "COMMENT": "reference/sql/statements/comment.md"
             },
             {
+              "COMMENT ON SERVICE ACCOUNT": "reference/sql/statements/comment-on-service-account.md"
+            },
+            {
               "CREATE COLLECTION": "reference/sql/statements/create-collection.md"
             },
             {
@@ -318,6 +324,9 @@
             },
             {
               "CREATE SECRET": "reference/sql/statements/create-secret.md"
+            },
+            {
+              "CREATE SERVICE ACCOUNT": "reference/sql/statements/create-service-account.md"
             },
             {
               "CREATE TABLE": "reference/sql/statements/create-table.md"
@@ -357,6 +366,9 @@
             },
             {
               "DROP SECRET": "reference/sql/statements/drop-secret.md"
+            },
+            {
+              "DROP SERVICE ACCOUNT": "reference/sql/statements/drop-service-account.md"
             },
             {
               "DROP STATISTICS": "reference/sql/statements/drop-statistics.md"
@@ -446,6 +458,9 @@
               "SHOW CREATE": "reference/sql/statements/show-create.md"
             },
             {
+              "SHOW CREDENTIALS": "reference/sql/statements/show-credentials.md"
+            },
+            {
               "SHOW FUNCTIONS": "reference/sql/statements/show-functions.md"
             },
             {
@@ -462,6 +477,9 @@
             },
             {
               "SHOW SECRETS": "reference/sql/statements/show-secrets.md"
+            },
+            {
+              "SHOW SERVICE ACCOUNTS": "reference/sql/statements/show-service-accounts.md"
             },
             {
               "SHOW SNAPSHOTS FOR": "reference/sql/statements/show-snapshots.md"

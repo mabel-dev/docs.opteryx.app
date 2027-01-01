@@ -1,10 +1,14 @@
 # Iceberg on AWS: draft docs changes
 
-Drafted 30 December 2026. Not published.
+Drafted 30 December 2026, hosted service added 31 December 2026. Not published. Pushing to `main` publishes `docs-site`, so nothing here goes there early.
+
+There are two releases: **Opteryx Core**, then **the hosted service**.
+
+# 1. Opteryx Core
 
 ## Publish when
 
-1. opteryx-core and opteryx-iceberg are both released with these changes. PyPI had 26.12.4108 and 0.2.9 when this was written; neither reads S3 Tables.
+1. opteryx-core and opteryx-iceberg are both released with these changes. PyPI had 26.12.4108 and 0.2.9 when this was written; neither reads S3 Tables. The draft also says that signing catalog requests needs no extra package, which is true only of the opteryx-iceberg release with its own signer (`opteryx_iceberg/sigv4.py`).
 2. The released pair reads position delete files. The draft says it does. opteryx-iceberg imports `iceberg_position_deletes` from opteryx-core, so the opteryx-core release must include it.
 3. `opteryx-iceberg/scripts/aws_interop.py` passes against the released versions. All 8 tables should read.
 
@@ -52,12 +56,13 @@ Replace:
 
 ````text
 SQL, Hive and Glue catalogs, and REST catalogs that sign requests with SigV4, need
+extra packages.
 ````
 
 with:
 
 ````text
-SQL and Hive catalogs, and REST catalogs that sign requests with SigV4, need
+SQL and Hive catalogs, and writes to tables with files in S3, need extra packages.
 ````
 
 Replace:
@@ -92,3 +97,25 @@ A table with
 equality delete files, which Flink upserts write, is refused rather than read, because
 reading it would return deleted rows. Most nested columns (struct, map and list) can be read.
 ````
+
+# 2. The hosted service
+
+## Publish when
+
+1. The hosted live test passes for both AWS Glue and Amazon S3 Tables. `HOSTED_AWS_ICEBERG_READS_DESIGN.md` in opteryx-core says what it needs.
+2. control and the website are deployed. The guide describes the AWS form, `writes_supported`, and when a saved secret has to be entered again.
+3. The live test used the two IAM policies exactly as printed in the guide. They use wider resources than `aws_interop.py` does, and have not been run.
+4. A Polaris catalog with files in S3 has been read. If it hasn't, take out "Other Catalogs With Files in S3", the two links to it and its troubleshooting row.
+
+Then copy `connecting-an-iceberg-catalog.md` over `docs-site/content/docs/guides/connecting-an-iceberg-catalog.md` and run `node scripts/validate-docs.mjs` in `docs-site`. It was copied from the live page on 31 December 2026, so carry over anything changed there since, apart from the two changes in part 1, which it replaces.
+
+## opteryx.app pages to change at the same time
+
+These say that Glue, S3 Tables or Iceberg files in S3 don't work in the hosted service. The new claim is "AWS Glue and Amazon S3 Tables, read-only, with an access key". Some pages also repeat the text in their FAQ data for search engines.
+
+- `static/index.html`
+- `static/use/query-iceberg-without-spark/index.html`
+- `static/use/query-s3-without-athena/index.html`
+- `static/compare/athena/index.html`
+- `static/compare/motherduck/index.html`
+- `static/compare/clickhouse-cloud/index.html`

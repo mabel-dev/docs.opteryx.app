@@ -52,9 +52,13 @@ In Studio, the New workspace form asks the question directly: Opteryx storage, y
 | Catalog type | `rest` — the Iceberg REST catalog spec. It is the only type supported today. |
 | Catalog address | The REST endpoint, e.g. `https://polaris.example.com/api/catalog`. `https` only. |
 | Warehouse | The warehouse or catalog name your server expects, e.g. `opteryx_fixture` or `bl://projects/…/catalogs/…`. |
-| Anything else | Any other [PyIceberg](https://py.iceberg.apache.org/configuration/) catalog property, through the raw JSON editor. |
+| `oauth2-server-uri` | The address that exchanges an OAuth2 client credential for a token. `https` only. |
+| `scope` | The OAuth2 scope to ask for. |
+| `auth` | Google sign-in with Opteryx's own identity. It works only with [BigLake](#example-google-biglake). |
+| `header.X-Iceberg-Access-Delegation` | How the catalog gives access to its files. |
+| `header.x-goog-user-project` | The Google Cloud project to bill for catalog requests. |
 
-The form renders the common fields; the raw JSON editor beside it is the authority and accepts any property your catalog needs — `oauth2-server-uri`, `scope`, `header.<Name>` for an extra HTTP header, and so on. Three keys are refused because Opteryx sets them itself: `workspace`, `connector`, and `prefix`.
+These are the only settings Opteryx accepts. Any other setting is refused when you save, including other [PyIceberg](https://py.iceberg.apache.org/configuration/) properties and other HTTP headers. The form shows the common settings; enter the rest in the raw JSON editor beside it.
 
 ## Authentication
 
@@ -64,7 +68,7 @@ Two modes, and the difference is whether Opteryx stores a secret.
 
 **Stored** — you hand over a secret. It is encrypted with envelope encryption under a KMS key before it touches storage; only the ciphertext is persisted, and it is never returned by the API or rendered back into the form — not to you either. A stored credential is write-only, so rotating a secret means typing the new one in full rather than editing the old one.
 
-A stored secret is delivered to the catalog client at a property you choose — `token` for a bearer token, `credential` for the OAuth2 client-credentials flow (`<client-id>:<client-secret>`), or any other property path your catalog reads. Exactly one secret is stored per binding.
+A stored secret is used as the setting you choose — `token` for a bearer token, or `credential` for the OAuth2 client-credentials flow (`<client-id>:<client-secret>`). Exactly one secret is stored per binding.
 
 ## Test the Connection
 

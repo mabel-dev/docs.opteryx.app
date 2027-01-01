@@ -529,9 +529,9 @@ Retrieve data from a dataset with OData v4 query parameters ($filter, $select, $
 - **$select** `string | null` [query; optional]
   Select specific columns: 'col1,col2,col3' or '*' for all (default all). Reduces payload size.
 - **$search** `string | null` [query; optional]
-  Search the dataset's declared search column: words and "quoted phrases", matched by similarity to the whole text and, without $orderby, ranked most similar first. AND/OR/NOT and parentheses are refused (400), as is a dataset with no search column.
+  Search the dataset's indexed text. With a text index, finds rows holding any of the words (`fail*` finds words that start with `fail`), and without $orderby ranks them by BM25, best first. With only an embedding index, matches by similarity to the whole text, most similar first. "Quoted phrases" are read as their words. AND/OR/NOT and parentheses are refused (400), as is a dataset with neither index.
 - **match_threshold** `string | null` [query; optional]
-  With $search only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches.
+  With $search over an embedding index only: how similar (0 to 1) a row must be to match. Defaults to the engine's `match_threshold`; lower it for more, looser matches.
 - **$compute** `string | null` [query; optional]
   Computed columns, as comma-separated `<expression> as <name>` clauses, e.g. `price mul quantity as TotalValue`. Expressions use the same operators and functions as `$filter`, and the new name can be used in `$select`, `$orderby` and `$filter` on the same request. Can't be combined with `$apply`.
 - **$apply** `string | null` [query; optional]
@@ -634,9 +634,9 @@ The number of rows in a dataset, as a bare integer in `text/plain` (OData v4 §1
 - **$filter** `string | null` [query; optional]
   Row filter, as on the row route.
 - **$search** `string | null` [query; optional]
-  Search the dataset's declared search column, as on the row route.
+  Search the dataset's indexed text, as on the row route.
 - **match_threshold** `string | null` [query; optional]
-  With $search only: minimum similarity (0 to 1).
+  With $search over an embedding index only: minimum similarity (0 to 1).
 
 ### Responses
 

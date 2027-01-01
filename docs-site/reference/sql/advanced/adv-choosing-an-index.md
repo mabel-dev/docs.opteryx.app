@@ -12,7 +12,7 @@ things:
 |------------------|-----|
 | Rows that contain particular words, names or codes, best matches first | [Text index](#text-index) |
 | Rows that mean something similar, whatever words they use | [Embedding index](#embedding-index) |
-| Part of a word, or an exact phrase | [No index](#when-you-dont-need-an-index): `LIKE` or `ILIKE` |
+| The middle or end of a word, or an exact phrase | [No index](#when-you-dont-need-an-index): `LIKE` or `ILIKE` |
 | Rows by id, date or number | [No index](#when-you-dont-need-an-index): an ordinary `WHERE`, and perhaps `CLUSTER BY` |
 
 If you aren't sure, ask what someone will type. For `ERR-4012` or `invoice`, use a text
@@ -25,7 +25,7 @@ use an embedding index.
 |---|------------|-----------------|
 | Finds | The words you typed | Text with a similar meaning |
 | Good for | Error codes, product names, CVE numbers, log messages | Questions, descriptions, support tickets |
-| Misses | Synonyms and other forms: `fail` doesn't find `fails` | Exact codes, which it may rank below similar text |
+| Misses | Synonyms: `invoice` doesn't find `bill` | Exact codes, which it may rank below similar text |
 | Filter with | `MATCH ... AGAINST` | `MATCH ... AGAINST` |
 | Rank with | [`BM25`](/docs/reference/sql/functions/bm25) | [`COSINE_SIMILARITY`](/docs/reference/sql/functions/cosine_similarity) |
 | Long text | Every word is indexed, by its first 16 characters | Only the first 512 tokens are read, a few hundred words |
@@ -80,8 +80,9 @@ SELECT id
 ### How Words Are Matched
 
 - **Case doesn't matter.** `Login` finds `login`.
-- **Words match whole.** `fail` doesn't find `fails`. List the forms you want: `'fail fails failed'`.
-  There is no `fail*` search: `IN BOOLEAN MODE` refuses the `*`, and a plain search ignores it.
+- **Words match whole.** `fail` doesn't find `fails`.
+- **`*` finds words by how they start.** `fail*` finds `fail`, `fails`, `failed` and `failure`,
+  and also `failsafe`. It works at the end of a word only, in every mode and in `BM25`.
 - **Only the first 16 characters of a word are stored and searched.** Longer words that start
   with the same 16 characters look the same to the index.
 - **Words joined by `-`, `.` or `_` are stored whole and in parts.** `4012` finds both
@@ -122,14 +123,20 @@ SELECT id, subject
 Ranking always returns the *nearest* rows, even when none of them are relevant, so check the
 scores as well as the order. `IN BOOLEAN MODE` and `BM25` need a text index.
 
+## Search From OData
+
+[OData](/docs/guides/querying-via-odata#searching-text) `$search` uses the table's text indexes
+if it has any, and its embedding index if it doesn't. With text indexes on several columns, it
+searches all of them. Adding a text index to a table that has an embedding index therefore
+changes what `$search` finds: words rather than meaning.
+
 ## Create the Index Early
 
-Rows written with SQL after the index exists are indexed as they are written. Rows that were
-already there are not, and a search can miss them:
+Rows written with SQL after the index exists are indexed as they are written, and uploaded files
+fill text indexes too. Rows that were already there are not indexed, and a search can miss them:
 
-- **Text index:** run [`OPTIMIZE TABLE`](/docs/reference/sql/statements/optimize-table). Do
-  the same after uploading files, because uploads don't fill the index.
-- **Embedding index:** `OPTIMIZE TABLE` doesn't create embeddings. Write the text again
+- **Text index:** run [`OPTIMIZE TABLE`](/docs/reference/sql/statements/optimize-table).
+- **Embedding index:** `OPTIMIZE TABLE` and uploads don't create embeddings. Write the text again
   instead, for example `UPDATE acme.support.tickets SET subject = subject`. On a large table,
   use a `WHERE` to do it in batches.
 
@@ -140,8 +147,8 @@ index on both counts, so index only the columns people search.
 
 ## When You Don't Need an Index
 
-- **Part of a word, or a phrase.** `LIKE` and `ILIKE` work on any text column, and
-  `ILIKE '%fail%'` finds `fails` and `failed`.
+- **The middle or end of a word, or a phrase.** `LIKE` and `ILIKE` work on any text column, and
+  `ILIKE '%ware%'` finds `software` and `warehouse`.
 - **Exact values, dates and ranges.** Use `=`, `IN`, `BETWEEN` and so on. If you often filter
   a large table by the same column, sorting the table by it with
   [`ALTER TABLE ... CLUSTER BY`](/docs/reference/sql/statements/alter-table) lets queries skip

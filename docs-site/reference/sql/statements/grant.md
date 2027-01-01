@@ -63,7 +63,8 @@ the old role and `GRANT` the new one.
   command-line sessions refuse the statement rather than pretending to apply it.
 - Personal spaces cannot be granted on, and shared spaces belong to billing
   accounts — `public` and `personal` are never grantable.
-- The principal is always `TO USER` — roles and groups are not grantable.
+- The principal is always `TO USER` — roles and groups are not grantable. A
+  [service account](create-service-account) is named the same way.
 - Every applied grant is recorded in the audit log.
 - A grant affects sessions created after it is applied; a running session keeps
   the policies it connected with.

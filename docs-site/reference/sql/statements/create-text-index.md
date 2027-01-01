@@ -57,14 +57,14 @@ CREATE TEXT INDEX body_words ON acme.support.tickets (body);
 ## Notes
 
 - Requires the `owner` role on the table, as `ALTER TABLE` does.
-- Rows written with SQL after the index exists are indexed as they are written. Rows that were
-  already there, and rows from uploaded files, are not found until
-  [OPTIMIZE TABLE](optimize-table) has indexed them. One run may not reach every file of a
-  large table.
+- Rows written with SQL or uploaded after the index exists are indexed as they are written. Rows
+  that were already there are not found until [OPTIMIZE TABLE](optimize-table) has indexed them.
+  One run may not reach every file of a large table.
 - A materialized view fills its index each time it refreshes.
 - Only the first 16 characters of each word are stored and searched. A query that searches for
   a longer word returns a message saying what was searched for instead.
-- Words match whole: `fail` doesn't find `fails`, and there is no `fail*` search.
+- Words match whole: `fail` doesn't find `fails`. Search for `fail*` to find every word that
+  starts with `fail`.
 - A column can have one search index, either text or embedding. A table can have text indexes on
   several columns.
 - `SELECT *` leaves the index's column out, and you can't write to it.

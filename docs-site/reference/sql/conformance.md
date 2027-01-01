@@ -99,7 +99,7 @@ right:
 
 | Standard | Where | Position |
 |:--|:--|:--|
-| [OData v4.01](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html) (OASIS) | `odata.opteryx.app` | Query options, `$apply` aggregation, and `$metadata` are implemented. `$search` and `$expand` are recognised and return `501`. See [Querying via OData](/docs/guides/querying-via-odata). |
+| [OData v4.01](https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html) (OASIS) | `odata.opteryx.app` | Query options, `$search`, `$apply` aggregation, and `$metadata` are implemented. `$search` takes words only, without `AND`, `OR`, `NOT` or parentheses. `$expand` is recognised and returns `501`. See [Querying via OData](/docs/guides/querying-via-odata). |
 | [Arrow Flight SQL](https://arrow.apache.org/docs/format/FlightSql.html) | `flight.opteryx.app:443` | Read-only: no `DoPut` ingestion, no prepared statements, no transactions. See [Connecting via Arrow Flight SQL](/docs/guides/connecting-via-flight-sql). |
 | [Apache Parquet](https://parquet.apache.org/) | [Rugo](/docs/reference/internals/rugo) | The engine's own reader and writer — no PyArrow in the engine. |
 | [PEP 249](https://peps.python.org/pep-0249/) (Python DB-API 2.0) | Clients | Opteryx Core no longer ships a DB-API shim; its public surface is [`opteryx.session()`](/docs/guides/querying-local-data). DB-API 2.0 access to the hosted service comes from [ADBC's Flight SQL driver](/docs/guides/connecting-via-flight-sql) and the [SQLAlchemy dialect](/docs/reference/python/sqlalchemy). |

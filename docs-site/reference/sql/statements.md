@@ -136,6 +136,21 @@ Manage workspaces - the top level of the naming hierarchy:
 
 Workspaces are created through the platform, not through SQL.
 
+## Service Accounts
+
+Create identities for programs, and choose what may sign in as them:
+
+| Statement | Purpose |
+|-----------|---------|
+| [CREATE SERVICE ACCOUNT](statements/create-service-account) | Create a service account on your billing account |
+| [ALTER SERVICE ACCOUNT](statements/alter-service-account) | Add a federated credential, or revoke any credential |
+| [COMMENT ON SERVICE ACCOUNT](statements/comment-on-service-account) | Change or clear a service account's description |
+| [DROP SERVICE ACCOUNT](statements/drop-service-account) | Delete a service account and its credentials |
+| [SHOW SERVICE ACCOUNTS](statements/show-service-accounts) | List your billing account's service accounts |
+| [SHOW CREDENTIALS](statements/show-credentials) | List a service account's credentials, never their secrets |
+
+Give a service account access to data with [GRANT](statements/grant), as you would a person.
+
 ## Secrets
 
 Store credentials in a workspace, encrypted and write-only, to read private buckets with `READ_*`:

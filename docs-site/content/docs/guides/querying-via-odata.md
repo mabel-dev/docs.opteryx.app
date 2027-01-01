@@ -131,8 +131,9 @@ Supported query options:
 | `$orderby` | Sort by one or more columns, each optionally `asc` or `desc`. |
 | `$count` | With `$count=true`, adds `@odata.count` (rows matched, before `$top`). |
 | `$apply` | Group and aggregate server-side. |
+| `$search` | Find rows by the words in them. See [Searching text](#searching-text). |
 
-`$search` and `$expand` are not implemented and return `501 Not Implemented`.
+`$expand` is not implemented and returns `501 Not Implemented`.
 
 ```bash
 curl -G 'https://odata.opteryx.app/api/v4/public/geopolitics/countries' \
@@ -394,6 +395,35 @@ For a distinct list of values, group by the column without aggregating it furthe
 
 `$orderby` can name an aggregate alias, so `$orderby=country_count desc` sorts the result above by its count.
 
+### Searching Text
+
+`$search` finds rows by the words in them, best matches first:
+
+```bash
+curl -G 'https://odata.opteryx.app/api/v4/acme/support/tickets' \
+  --data-urlencode '$search=password reset' \
+  --data-urlencode '$top=10' \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+
+It works on tables whose owner has created a
+[search index](/docs/reference/sql/advanced/adv-choosing-an-index), and the kind of index decides
+what it finds:
+
+- **Text index:** rows that hold any of the words, in any indexed column, ranked by
+  [BM25](/docs/reference/sql/functions/bm25). `fail*` finds words that start with `fail`.
+- **Embedding index:** rows that mean something similar. Add `match_threshold=0.3` (from 0 to 1)
+  for more, looser matches. Used only when the table has no text index.
+
+Some things to know:
+
+- `$search` combines with `$filter`, `$select`, `$count` and paging, but not with `$apply`.
+- `$orderby` replaces the ranking.
+- Quoted phrases are read as separate words. `AND`, `OR`, `NOT` and parentheses return `400`.
+- `match_threshold` returns `400` on a table with a text index.
+- Rows with exactly the same score have no fixed order, so when paging one can repeat or be
+  missed. Add `$orderby` if you need every match exactly once.
+
 ## Try It
 
 This queries `public.geopolitics.countries` live - 250 rows, no token needed. Edit the options and the request URL updates as you type.
@@ -448,11 +478,11 @@ Errors are JSON, shaped `{"error": {"code": ..., "message": ...}}`, with the HTT
 
 | Status | Meaning |
 | --- | --- |
-| `400` | Malformed `$filter`/`$apply` syntax, a type mismatch in a comparison, `$top` above 100,000, or a malformed `@{label}` version selector |
+| `400` | Malformed `$filter`/`$apply` syntax, a `$search` on a dataset with no search index, a type mismatch in a comparison, `$top` above 100,000, or a malformed `@{label}` version selector |
 | `401` | Missing or invalid bearer token |
 | `403` | Authenticated, but not permitted to read that dataset |
 | `404` | No such dataset, or a `@{label}` version selector names a tag or previous version that doesn't exist |
-| `501` | `$search` or `$expand` - recognised by the standard, not implemented here |
+| `501` | `$expand` - recognised by the standard, not implemented here |
 | `500` | Unexpected server-side error |
 | `503` | The dataset couldn't be read from storage. An unknown `@{snapshot_id}` currently returns this too, rather than `404` |
 

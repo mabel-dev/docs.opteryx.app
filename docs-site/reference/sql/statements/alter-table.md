@@ -344,7 +344,7 @@ rather than a setting nothing reads.
 | Property | Value | Default |
 |----------|-------|---------|
 | `snapshot_retention_days` | Days of snapshots to keep for [time travel](/docs/reference/sql/advanced/adv-time-travel): a whole number from `1` to `3650` | Unset: only the current snapshot is kept |
-| `search_column` | The text column OData `$search` matches against | Unset |
+| `search_column` | No longer used. OData `$search` reads the table's [search index](/docs/reference/sql/advanced/adv-choosing-an-index#search-from-odata) instead | Unset |
 
 ### Parameters
 
