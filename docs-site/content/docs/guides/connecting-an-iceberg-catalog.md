@@ -197,6 +197,15 @@ Three settings worth explaining:
 - **`scope`** is Polaris's own principal-role scope; without it the token carries no role.
 - **`header.X-Iceberg-Access-Delegation` is deliberately empty.** It opts out of Polaris credential vending, so Polaris serves metadata only and Opteryx reads the data files with its own identity. Leave it out and the client asks for vended credentials by default.
 
+Because Opteryx reads the files itself, its identity needs access to the bucket that holds them. The principal's access in Polaris doesn't cover that. Replace `OPTERYX_IDENTITY` with the identity shown in the connection form:
+
+```bash
+gcloud storage buckets add-iam-policy-binding gs://YOUR-WAREHOUSE-BUCKET \
+  --member="OPTERYX_IDENTITY" --role="roles/storage.objectViewer"
+```
+
+Without it, queries fail with a permission error even though the catalog accepts Opteryx. Grant it only on that bucket: Opteryx reads Google Cloud Storage with one identity, which it uses for all customers. A new grant [takes time to reach Opteryx](#grants-take-time-to-reach-opteryx).
+
 Grant the principal read-only access unless you plan to [allow writes](#allowing-writes). Opteryx doesn't write to your catalog until an owner turns that on.
 
 ## Example: Google BigLake
