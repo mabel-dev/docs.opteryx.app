@@ -163,6 +163,19 @@
         ]
       },
       {
+        "Opteryx Box (Self-Hosted)": [
+          {
+            "Running Opteryx Box": "guides/opteryx-box.md"
+          },
+          {
+            "Connecting a catalog": "guides/opteryx-box-catalogs.md"
+          },
+          {
+            "Security, limits and troubleshooting": "guides/opteryx-box-security.md"
+          }
+        ]
+      },
+      {
         "File Formats": [
           {
             "Read a Parquet file": "guides/read-a-parquet-file-with-python.md"
