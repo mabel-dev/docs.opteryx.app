@@ -44,7 +44,7 @@ Run-length encoding is resolved at this boundary and never propagates further. F
 
 ## Reading from anywhere
 
-Rugo's Parquet reader fetches bytes through a lock-free IO pipeline: a pool of worker threads reads, decodes, and serialises, with results handed back over a lock-free queue. The same pipeline serves three sources behind one interface — local files via `pread`, HTTP/HTTPS via range requests, and Google Cloud Storage `gs://` paths (rewritten to HTTPS range reads). Because the workers run without the GIL, IO latency on one row group overlaps with decode work on another.
+Rugo's Parquet reader fetches bytes through a lock-free IO pipeline: a pool of worker threads reads, decodes, and serialises, with results handed back over a lock-free queue. The same pipeline serves every source behind one interface — local files via `pread`, HTTP/HTTPS via range requests, and Google Cloud Storage `gs://` and Amazon S3 `s3://` paths (rewritten to HTTP range reads). Because the workers run without the GIL, IO latency on one row group overlaps with decode work on another.
 
 The CSV and JSONL readers are built for throughput too: each uses a SIMD structural scan (NEON on ARM, AVX2 on x86, with a scalar fallback) to find record and field boundaries quickly, then applies projection and predicate pushdown before building typed columns.
 

@@ -251,9 +251,10 @@ register_workspace(
 )
 ```
 
-`catalog_type` is any catalog that pyiceberg can load: `rest`, `sql`, `hive` or
-`glue`. Every setting after `catalog=` goes to pyiceberg unchanged, including
-its own `auth`, `token` and `credential` settings. Don't pass `workspace=`
+`catalog_type` is `rest`, `sql`, `hive` or `glue`. A REST catalog is read by
+`opteryx-iceberg`'s own client, which signs in with a token, OAuth2 client
+credentials, Google credentials or AWS SigV4. The other types go through PyIceberg,
+and so do their settings. Don't pass `workspace=`
 yourself, because the registered prefix fills it in. The table files themselves
 are read with Opteryx's own storage clients.
 
@@ -261,9 +262,11 @@ Reads are supported, including time travel (`VERSION AS OF`, `TIMESTAMP AS OF`),
 `SHOW SNAPSHOTS` and pruning from manifest bounds. Writes are refused unless you
 add `access="read_write"`; see
 [What's Supported](/docs/guides/querying-iceberg#whats-supported). A table with
-position or equality delete files is refused rather than read, because reading it would
-return deleted rows. Spark, Flink and Trino can all write delete files. Most
-nested columns (struct, map and list) can be read.
+equality delete files, which Flink upserts write, is refused rather than read, because
+reading it would return deleted rows. Position delete files and deletion vectors are
+applied to Parquet data files. A partition column that's missing from the data files,
+as in many tables migrated from Hive, reads as `NULL`. Most nested columns (struct, map
+and list) can be read.
 
 On the hosted service, Iceberg catalogs are connected from Studio instead — see
 [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).

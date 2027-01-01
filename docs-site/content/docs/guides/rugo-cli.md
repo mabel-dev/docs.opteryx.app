@@ -230,7 +230,7 @@ This is the form to script against — the text tables are laid out for reading 
 
 ## Local Files Only
 
-The standalone `rugo` wheel reads and writes the local filesystem and nothing else. Opteryx's own copy of Rugo also handles `gs://` and `http(s)://` because the engine needs remote I/O; the standalone wheel leaves that out to stay thin. A remote path fails immediately rather than returning nothing.
+The standalone `rugo` wheel reads and writes the local filesystem and nothing else. Opteryx's own copy of Rugo also handles `gs://`, `s3://` and `http(s)://` because the engine needs remote I/O; the standalone wheel leaves that out to stay thin. A remote path fails immediately rather than returning nothing.
 
 `convert`, `merge` and `split` build the whole result in memory before writing it, so they are sized for files that fit in RAM. For streaming output at scale, use `open_parquet_writer` from the Python API instead — see [Using Rugo Standalone](/docs/guides/rugo-standalone).
 

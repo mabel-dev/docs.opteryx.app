@@ -4,7 +4,7 @@
 
 ## Good fits
 
-- **Ad-hoc analysis over files** — SQL directly against Parquet, JSONL, or Skene datasets on local disk, GCS, or plain HTTP(S), without an ETL step to load them somewhere first. See [Querying Local Data](/docs/guides/querying-local-data).
+- **Ad-hoc analysis over files** — SQL directly against Parquet, JSONL, or Skene datasets on local disk, GCS, S3, or plain HTTP(S), without an ETL step to load them somewhere first. See [Querying Local Data](/docs/guides/querying-local-data).
 - **Embedded analytics inside a Python process** — `pip install opteryx-core` gets you a full SQL engine in-process, with no server to run and no cluster to operate. See [Embedding in a Service](/docs/guides/embedding-in-a-service).
 - **Read-heavy, analytical workloads** — wide scans, filters, joins, and aggregations over columnar data, where the win comes from reading less data rather than from a distributed shuffle. The engine is built around pushing predicates and projections into the scan; see [Troubleshooting Queries](/docs/guides/troubleshooting) for what that looks like in practice.
 - **A dataset that fits on one machine** — the design target is up to hundreds of millions of rows on a single node, not a cluster-scale table.

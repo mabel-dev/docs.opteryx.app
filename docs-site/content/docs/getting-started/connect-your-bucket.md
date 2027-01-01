@@ -20,7 +20,7 @@ By the end of this page you'll be able to:
 ## Before You Start
 
 - **An opteryx.app account.** Sign in with Google or GitHub; see [Logging In](registration). The free plan is enough for public files.
-- **Files in Parquet, CSV or JSON Lines.** Parquet is the easiest place to start: its schema travels inside the file, so there's nothing to configure.
+- **Files in Parquet, CSV, JSON Lines, Vortex, Avro or ORC.** Parquet is the easiest place to start: its schema travels inside the file, so there's nothing to configure.
 
 ## A Public File: One Line
 
@@ -32,7 +32,9 @@ SELECT *
  LIMIT 10;
 ```
 
-Use `gs://` for Google Cloud Storage. That's the whole setup: no credential, no table to create. Your `WHERE` filters and the columns you select are pushed into the read, so Opteryx fetches only what the query needs.
+Use `gs://` for Google Cloud Storage. That's the whole setup: no credential, no table to create.
+
+Your `WHERE` filters and the columns you select are pushed into the read, but more than that is downloaded. To learn a Parquet file's columns, Opteryx downloads the whole file, or the whole of the first file when a path matches several. It then fetches only the parts the query needs. CSV and JSON Lines files are always downloaded whole. For a bucket in S3, AWS charges the bucket's owner for data that leaves AWS.
 
 CSV and JSON Lines work the same way, with [READ_CSV](/docs/reference/sql/statements/read-csv) and [READ_JSONL](/docs/reference/sql/statements/read-jsonl).
 

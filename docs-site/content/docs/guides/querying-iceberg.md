@@ -1,19 +1,19 @@
 ---
 title: Querying Iceberg with Opteryx Core - Apache Iceberg Tables over S3 and GCS
-description: Query Apache Iceberg tables with Opteryx Core through any catalog PyIceberg can load. Configure storage access, register the catalog, query with SQL and time travel, and see what the reader does to keep remote scans fast. Tested on MinIO AIStor.
+description: Query Apache Iceberg tables with Opteryx Core from a REST, SQL, Hive or Glue catalog. Configure storage access, register the catalog, query with SQL and time travel, and see what the reader does to keep remote scans fast. Tested on MinIO AIStor.
 ---
 
 # Querying Iceberg
 
 Opteryx Core queries [Apache Iceberg](https://iceberg.apache.org/) tables where they are. There's no export or loading step, and no second copy to keep in sync. You register a catalog once under a workspace prefix, and its tables are then queryable by name. They can be joined to anything else Opteryx can read.
 
-Any catalog [PyIceberg](https://py.iceberg.apache.org/) can load works: REST, SQL, Hive or Glue. The table's files can be in S3, in an S3-compatible store, in Google Cloud Storage or on local disk.
+Opteryx reads Iceberg REST catalogs with its own client. SQL, Hive and Glue catalogs go through [PyIceberg](https://py.iceberg.apache.org/). The table's files can be in S3, in an S3-compatible store, in Google Cloud Storage or on local disk.
 
 **Tested on.** Iceberg is an open specification, and it has many implementations. Catalogs, object stores and the engines that write tables each interpret the details a little differently. We test against a range of them so that Opteryx supports the format, not just one vendor's version of it.
 
 This guide has been tested end to end on [MinIO AIStor](https://www.min.io/product/aistor), whose built-in Iceberg REST catalog is called **AIStor Tables**, and the examples use it. The engine is also tested against [Apache Polaris](https://polaris.apache.org/) and [Google BigLake](https://cloud.google.com/biglake), and is regression tested against [Lakekeeper](https://lakekeeper.io/).
 
-Don't assume a catalog is unsupported because it isn't on this list. The list is what we test, not everything that works. If PyIceberg can load your catalog, Opteryx should be able to query its tables, within the limits in [What's Supported](#whats-supported). Each catalog has its own authentication and warehouse settings. The details for Polaris, BigLake and Lakekeeper aren't covered here, so check your catalog's PyIceberg documentation for them.
+Don't assume a catalog is unsupported because it isn't on this list. The list is what we test, not everything that works. A REST catalog has to use one of the [sign-in methods](#register-the-catalog) Opteryx supports, and the limits in [What's Supported](#whats-supported) apply to every catalog. Each catalog has its own authentication and warehouse settings. The details for Polaris, BigLake and Lakekeeper aren't covered here, so check your catalog's documentation for them.
 
 This guide is for [Opteryx Core](/docs/getting-started/installation), the engine running in your own Python process. To connect a catalog to the hosted service instead, see [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog).
 
@@ -34,6 +34,8 @@ By the end of this page you'll be able to:
 pip install opteryx-core opteryx-iceberg
 ```
 
+This page describes `opteryx-iceberg` 0.2.12. Upgrade if yours is older: earlier versions match Parquet columns by name, so a renamed column loses its old rows, and a new column that reuses an old name can return the old column's values.
+
 `opteryx-iceberg` is a separate package because Iceberg support is optional. Most REST catalogs need nothing more. Some catalogs do:
 
 | Your catalog | Also install |
@@ -50,30 +52,44 @@ Two clients do the reading, and it helps to know which one does what:
 
 | What's read | Who reads it | Configured by |
 |---|---|---|
-| The catalog: namespaces, tables, schemas, snapshots | PyIceberg's catalog client | The `register_workspace` settings |
+| The catalog: namespaces, tables, schemas, snapshots | `opteryx-iceberg`'s own client for a REST catalog, PyIceberg for SQL, Hive and Glue | The `register_workspace` settings |
 | Metadata files, manifest lists and manifests | Opteryx's own storage client | The process environment |
 | Data files | Opteryx's own storage client | The process environment |
 
-PyIceberg talks to the catalog, which it does well. Everything else goes through the same storage client Opteryx uses for every remote read. That's the client the rest of this page is about, and it's why reads are fast.
+The catalog client only talks to the catalog. Everything else goes through the same storage client Opteryx uses for every remote read. That's the client the rest of this page is about, and it's why reads are fast.
 
-It also means the storage identity comes from the process, not from the catalog. If the catalog's settings name a different S3 endpoint or access key, the read is refused rather than made under another identity. Vended credentials aren't supported for the same reason.
+It also means the storage identity comes from the process, not from the catalog. If the catalog's settings name a different S3 endpoint or access key, the read is refused rather than made under another identity. S3 credentials vended by the catalog aren't supported, for the same reason.
+
+The exception is a Google Cloud Storage token. If the catalog vends one for a table, that table's files are read with the token, and the table can't be written to.
 
 ## Give Opteryx Access to Storage
 
 ### S3 and S3-compatible stores
 
-Opteryx's S3 client doesn't use boto3. It signs every request as a SigV4 presigned URL and sends it through Opteryx's native HTTP client. It reads its settings from the environment:
+Opteryx's S3 client doesn't use boto3. It signs each request with SigV4 as it sends it, and doesn't use presigned URLs. It reads its settings from the environment:
 
 | Variable | What it is |
 |---|---|
 | `AWS_S3_ENDPOINT` | For an S3-compatible store, the endpoint including the scheme, such as `https://aistor.example.net:9000`. Leave it unset for AWS. |
 | `AWS_ACCESS_KEY_ID` | The access key. |
 | `AWS_SECRET_ACCESS_KEY` | The secret key. |
+| `AWS_SESSION_TOKEN` | The session token, if the keys are temporary. |
 | `AWS_REGION` | The region. For AIStor that's `us-east-1` unless you changed it. |
 
 When `AWS_S3_ENDPOINT` is set, requests use **path-style addressing** (`https://host:9000/bucket/key`), which is what AIStor recommends.
 
-Without keys in the environment, Opteryx works through the usual AWS credential chain: web identity, then the shared credentials file, then container credentials, then the instance metadata service. One endpoint and one identity apply to every `s3://` read in the process.
+Without keys in the environment, Opteryx looks for credentials in this order:
+
+1. Web identity: `AWS_WEB_IDENTITY_TOKEN_FILE` and `AWS_ROLE_ARN`.
+2. Access keys in the shared credentials file, `~/.aws/credentials`, for the profile in `AWS_PROFILE` or `default`.
+3. Container credentials.
+4. The EC2 instance metadata service.
+
+One endpoint, one region and one identity apply to every `s3://` read in the process.
+
+This is shorter than the AWS SDKs' list. AWS SSO (IAM Identity Center), profiles that use `role_arn`, and `credential_process` aren't supported.
+
+> Be Aware: If a source is set up but can't be used, Opteryx currently moves on to the next one without an error. A misspelled profile name on a machine with an instance role, for example, reads as the instance role. To be sure which identity is used, set the keys in the environment.
 
 ```python
 import os
@@ -90,11 +106,11 @@ A `.env` file in the working directory works too. `import opteryx` loads it if `
 
 ### Google Cloud Storage
 
-`gs://` files are read with [Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials). That means the service account attached to the machine, or `GOOGLE_APPLICATION_CREDENTIALS` pointing at a key file. A vended GCS token from the catalog is refused.
+`gs://` files are read with [Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials). That means the service account attached to the machine, or `GOOGLE_APPLICATION_CREDENTIALS` pointing at a key file. If the catalog vends a token for a table, that token is used instead.
 
 ## Register the Catalog
 
-`register_workspace` binds a prefix to the catalog. Every setting after `catalog=` goes to PyIceberg's `load_catalog` unchanged, so use the settings your catalog's PyIceberg documentation gives you:
+`register_workspace` binds a prefix to the catalog. The settings have the names PyIceberg uses:
 
 ```python
 from opteryx.connectors import register_workspace
@@ -108,9 +124,18 @@ register_workspace(
     catalog_type="rest",              # or "sql", "hive", "glue"
     uri="https://catalog.example.com",
     warehouse="my_warehouse",
-    # ...any other PyIceberg catalog property
+    # ...any other setting your catalog needs
 )
 ```
+
+For a REST catalog, Opteryx's own client reads the settings. It can sign in with:
+
+- a bearer token, in `token`
+- OAuth2 client credentials, in `credential`, with `oauth2-server-uri` and `scope` if your catalog needs them
+- Google credentials, in `auth`
+- AWS SigV4, with `rest.sigv4-enabled`
+
+PyIceberg's other sign-in types aren't supported for REST catalogs. For SQL, Hive and Glue catalogs, the settings go to PyIceberg's `load_catalog`.
 
 Don't pass `workspace=` yourself, because the registered prefix fills it in.
 
@@ -232,20 +257,27 @@ Look for `files pruned` in the output. A file whose min/max bounds can't match t
 
 ## What's Supported
 
+This is what works when you run Opteryx yourself, with `opteryx-iceberg` 0.2.12. For opteryx.app, see [what the hosted service supports](/docs/guides/connecting-an-iceberg-catalog#what-you-get-and-what-you-dont).
+
 A connected Iceberg catalog is read-only unless you allow writes ([below](#allowing-writes)).
 
 | Works | Doesn't |
 |---|---|
-| `SELECT`, joins, aggregates, `EXPLAIN` | `ALTER TABLE` |
+| `SELECT`, joins, aggregates, `EXPLAIN` | Partition columns that are missing from the data files: they read as `NULL` (below) |
 | `CREATE TABLE`, `INSERT`, `TRUNCATE`, `DROP TABLE`, and `UPDATE`, `DELETE`, `MERGE` through a REST catalog, when writes are allowed | Writes to partitioned tables or nested columns |
-| File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with position or equality delete files |
-| Iceberg v1, v2 and v3 tables, partitioned or not, with v3 deletion vectors on Parquet files | A few nested column shapes (below) |
-| Parquet, Avro and ORC data files | Iceberg views, and vended credentials |
-| Time travel, `SHOW SNAPSHOTS`, `SHOW MANIFEST`, `information_schema` | |
-| Schema evolution across snapshots | |
+| `ALTER TABLE` and `OPTIMIZE TABLE`, when writes are allowed (below) | Materialized views, tasks and triggers, unless the workspace also has an Opteryx catalog |
+| File pruning from manifest bounds, row-group pruning from Parquet footers | Tables with equality delete files |
+| Iceberg v1, v2 and v3 tables, partitioned or not, with position delete files and v3 deletion vectors on Parquet data files | A few nested column shapes (below) |
+| Parquet, Avro and ORC data files | Iceberg views, and vended S3 credentials |
+| Time travel, `SHOW SNAPSHOTS`, `SHOW MANIFEST`, `information_schema` | Columns added with a default value for existing rows |
+| Columns added, dropped or renamed, and widened from `int` to `long` or `float` to `double` | Decimal columns widened after data was written |
 | Nested `struct`, `map` and `list` columns | |
 
-A table with position or equality delete files is **refused rather than read**, because reading it without applying the deletes would return deleted rows. PyIceberg never writes them. Spark, Flink and Trino can, so this is the limitation you're most likely to meet on a table they wrote. Deletion vectors, which version 3 tables use instead of position delete files, are applied. A version 3 table can still be refused: Flink upserts write equality delete files to those too.
+**A partition column that's missing from the data files reads as `NULL`.** Iceberg lets a data file leave out a column the table is partitioned by, and keeps the value in the table's metadata. Tables migrated from Hive are often like this. Opteryx doesn't currently fill the value in, and there's no error: the column is `NULL` in every row from those files, so a filter on it leaves them out. Partitioned tables whose data files hold every column aren't affected.
+
+A table with equality delete files is **refused rather than read**, because reading it without applying the deletes would return deleted rows. Flink upserts write them, on version 2 and version 3 tables. Spark, Trino and Athena record deletes by position instead, and Opteryx applies those when the data files are Parquet. It refuses them on Avro and ORC data files.
+
+Two schema changes aren't read. A table with a column that was added with a default value for existing rows is refused. So is a data file written before a decimal column was widened, such as from `decimal(9,2)` to `decimal(18,2)`.
 
 The first `UPDATE`, `DELETE` or `MERGE` that removes a row upgrades a format-version 2 table to version 3. **Iceberg can't undo that**, so check first that every other engine using the table can read version 3.
 
@@ -257,6 +289,12 @@ Writes are off by default, and a statement that would change a table is refused 
 
 - **On the hosted service**, a workspace owner runs `ALTER WORKSPACE <workspace> SET writes TO ON`, or uses the **Allow writes** switch in Studio. See [Allowing Writes](/docs/guides/connecting-an-iceberg-catalog#allowing-writes).
 - **When you run Opteryx yourself**, pass `access="read_write"` to `register_workspace`, beside the catalog's other settings. `ALTER WORKSPACE` doesn't apply there, because the catalog has nowhere to keep the setting.
+
+With writes on, in Opteryx Core:
+
+- **`ALTER TABLE`** can add, drop and rename columns, widen `int` to `long` and `float` to `double`, set a sort order with `CLUSTER BY`, and rename the table. `ADD COLUMN` doesn't accept a default value.
+- **`OPTIMIZE TABLE`** merges small data files and removes deleted rows from them. The old files stay in storage, so earlier snapshots can still be read.
+- **Snapshot expiry** is off unless you also pass `expire_snapshots=True` to `register_workspace`. Each `OPTIMIZE TABLE` then removes expired snapshots and deletes the files only they used. **This can't be undone.** The table's own `history.expire.*` properties decide what expires. Where a table sets none, snapshots over 5 days old go. The current snapshot, and any that a tag or branch names, always stay.
 
 ### Already have Parquet files?
 
@@ -295,19 +333,21 @@ A fixed in-flight cap is a trade-off. A cap that helped on a 100 Mbps link made 
 
 **`DatasetMetadataReadError: ... Iceberg properties name S3 endpoint ... but opteryx-core's S3 filesystem is configured for ... (AWS_S3_ENDPOINT)`.** The catalog's `s3.endpoint` doesn't match `AWS_S3_ENDPOINT`. Opteryx's own client reads the files, so the two have to agree. With AIStor, the catalog's value is the one AIStor advertises, not the one you passed, so make `AWS_S3_ENDPOINT` match it exactly.
 
-**`DatasetMetadataReadError: ... Iceberg properties carry an S3 access key that differs from opteryx-core's credentials`.** The same check, for `s3.access-key-id` and `AWS_ACCESS_KEY_ID`.
+**`DatasetMetadataReadError: ... Iceberg properties carry an S3 access key that differs from opteryx-core's credentials`.** The same check, for `s3.access-key-id` and `AWS_ACCESS_KEY_ID`. If you didn't set that key, the catalog is vending S3 credentials, which Opteryx asks for by default but can't use. Turn vending off by passing `**{"header.X-Iceberg-Access-Delegation": ""}` to `register_workspace`, and give the process its own access to the bucket.
 
 **`IncompatibleTypesError: ... (DATE) and literal ... (VARCHAR) cannot be compared`.** Wrap the literal in `CAST('...' AS DATE)`. `DATE '...'` isn't supported.
 
 **`DatasetReadError: No data available for the specified date`** or **`No previous version`.** The time-travel target is before the table's first snapshot. Check `SHOW SNAPSHOTS`.
 
-**A complaint about a vended GCS token (`gcs.oauth2.token`).** The catalog is handing out credentials, which Opteryx doesn't use. Give the process its own access to the bucket and turn vending off. For Polaris, send an empty `X-Iceberg-Access-Delegation` header.
+**A write is refused with a message naming `gcs.oauth2.token`.** The catalog vends the storage token for that table, and Opteryx only reads with it. To write, give the process its own access to the bucket and turn vending off. For Polaris, send an empty `X-Iceberg-Access-Delegation` header.
 
 **The catalog works, but data files return `403`.** The catalog and the files use different credentials. Check that the storage variables above are set in the process that runs the query, not only in your shell.
 
 **`DatasetNotFound` for a table you can see in the catalog.** With a SQL catalog, check that the workspace prefix matches the catalog name (see the warning above). Otherwise, check the namespace.
 
-**A table is refused with `NotImplementedError`.** It has position or equality delete files, or a nested column that isn't supported. Compact the table to apply the deletes, or rewrite it with copy-on-write deletes.
+**A table is refused with `NotImplementedError`.** The message names the cause, such as equality delete files, a nested column that isn't supported, or a column added with a default value. Compacting the table applies its deletes.
+
+**A partition column is `NULL` in every row, or a filter on it finds nothing.** The data files don't hold that column. See [What's Supported](#whats-supported).
 
 **TLS errors.** Check the scheme in `AWS_S3_ENDPOINT`. For a private CA, set `SSL_CERT_FILE`.
 

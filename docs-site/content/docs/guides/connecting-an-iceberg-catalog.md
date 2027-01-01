@@ -1,6 +1,6 @@
 ---
 title: Connecting an Iceberg Catalog - Opteryx
-description: Point an Opteryx.app workspace at your own Apache Iceberg REST catalog - Apache Polaris, Google BigLake, or any REST-spec catalog - with ambient or stored credentials, connection testing, and a dataset list you refresh on demand.
+description: Point an Opteryx.app workspace at your own Apache Iceberg REST catalog, such as Apache Polaris or Google BigLake, with its files in Google Cloud Storage - with ambient or stored credentials, connection testing, and a dataset list you refresh on demand.
 ---
 
 # Connecting an Iceberg Catalog
@@ -29,14 +29,17 @@ Connected catalogs are **read-only by default**. An owner can [allow writes](#al
 | `CREATE TABLE`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `TRUNCATE`, `DROP TABLE`, once an owner [allows writes](#allowing-writes) | Writes to partitioned tables or nested columns |
 | Predicate pushdown and file pruning from Iceberg statistics | Materialized views, triggers, webhooks on these tables |
 | Datasets listed in Studio and over [OData](/docs/guides/querying-via-odata) | Iceberg views |
-| Cross-workspace joins against your Opteryx-hosted data | A few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
+| Cross-workspace joins against your Opteryx-hosted data | Tables with equality delete files, and a few nested column shapes — see [What's Supported](/docs/guides/querying-iceberg#whats-supported) |
+
+**A partition column that's missing from the data files reads as `NULL`.** Iceberg lets a data file leave out a column the table is partitioned by, and keeps the value in the table's metadata. Tables migrated from Hive are often like this. Opteryx doesn't currently fill the value in, and there's no error: the column is `NULL` in every row from those files, so a filter on it leaves them out. Partitioned tables whose data files hold every column aren't affected.
 
 Until writes are allowed, a query that writes to a connected workspace is refused when it is planned, so nothing runs half-way; it does not fall back to Opteryx storage.
 
 ## Before You Start
 
 - **An Iceberg REST catalog reachable over the public internet, on `https`.** Opteryx will not send a credential over an unencrypted connection, and it refuses addresses that resolve to private, loopback, or link-local ranges. A catalog inside your VPC with no public endpoint cannot be reached.
-- **Read access for whichever identity you choose below**, on both the catalog and the object storage holding its data files. Give it write access only if you plan to [allow writes](#allowing-writes).
+- **Read access for whichever identity you choose below**, on both the catalog and the bucket holding its data files. Give it write access only if you plan to [allow writes](#allowing-writes).
+- **Table files in Google Cloud Storage.** The hosted service doesn't read Iceberg tables whose files are in S3, whichever catalog manages them.
 - **Workspace ownership.** Binding a catalog can carry a credential and redefines where a workspace's data comes from, so only a workspace *owner* can do it. Owners and admins can read the settings, test the connection, and refresh the dataset list.
 
 ## The Choice Is Made When the Workspace Is Created
@@ -213,7 +216,7 @@ gcloud storage buckets add-iam-policy-binding gs://YOUR-WAREHOUSE-BUCKET \
 
 `serviceusage.serviceUsageConsumer` is the one people miss, and it is invisible until you try. The BigLake API attributes each call to a project, and a caller from outside that project must be permitted to use it. Anyone testing from inside their own project never sees this, because a project's own members can always use it — it appears only once the caller is genuinely external, which Opteryx always is.
 
-The bucket grant is on the one bucket holding your warehouse, not on the project. Opteryx can see nothing else.
+Grant access only to the bucket that holds your warehouse, not to the whole project. Opteryx reads Google Cloud Storage with one identity, which it uses for all customers.
 
 If your organization enforces `iam.allowedPolicyMemberDomains`, these grants are refused before IAM evaluates them, because the identity is outside your organization. Add Opteryx's customer ID to the allowed values first.
 
@@ -226,11 +229,9 @@ Amazon S3 Tables does expose an Iceberg REST endpoint, so it looks like it shoul
 1. **It authenticates with AWS SigV4**, which signs every request with an access key ID *and* a secret access key. A binding stores exactly one secret, so there is nowhere to put the pair.
 2. **Ambient mode is a Google identity.** Opteryx's engine runs on Google Cloud and its ambient credential is a Google service account — there is nothing for an AWS account to grant it.
 
-S3 Tables has a further obstacle: it refuses the presigned URLs Opteryx uses to read private `s3://` files.
-
 AWS Glue has an Iceberg REST endpoint too, and it is signed with SigV4 in the same way, so the same two reasons apply.
 
-What *does* work today is any Iceberg REST catalog that authenticates with a bearer token or OAuth2 client credentials, over a warehouse Opteryx's identity can read. If AWS support matters to you, [tell us](/docs/support/getting-help) — the credential model and the catalog-type list are both designed to grow, and demand is what orders them.
+What *does* work today is any Iceberg REST catalog that authenticates with a bearer token, OAuth2 client credentials or, for BigLake, Google sign-in, over a warehouse in Google Cloud Storage that Opteryx's identity can read. If AWS support matters to you, [tell us](/docs/support/getting-help) — the credential model and the catalog-type list are both designed to grow, and demand is what orders them.
 
 ## Rotating a Credential
 

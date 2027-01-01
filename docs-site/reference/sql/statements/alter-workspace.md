@@ -197,11 +197,11 @@ work as a `Compaction: <strategy>, N files -> 1 file` commit in a dataset's hist
 
 It is on by default and applies to every table in the workspace.
 
-**It applies to Opteryx storage only.** Compaction rewrites a table's file layout, and
-Opteryx only does that in storage it owns. A workspace whose tables live in an external
-catalog — Iceberg, or a database bound as a metastore — is read by Opteryx and never
-rewritten by it, so their layout stays that catalog's own business and this setting has
-nothing to act on. The statement is still accepted there; it simply turns nothing on. In
+**It applies to Opteryx storage only.** A connected PostgreSQL database is only ever read.
+Tables in a connected Iceberg catalog are read-only too, unless an owner turns on
+[`writes`](#writes). Opteryx can then rewrite them, so if you want to keep a catalog's files
+exactly as they are, leave `writes` off: this setting doesn't protect them. The statement is
+still accepted there; it simply turns nothing on. In
 the web app it is a setting of **Opteryx storage** specifically, shown inside that card and
 absent for a workspace backed by anything else.
 

@@ -111,11 +111,4 @@ Then copy `connecting-an-iceberg-catalog.md` over `docs-site/content/docs/guides
 
 ## opteryx.app pages to change at the same time
 
-These say that Glue, S3 Tables or Iceberg files in S3 don't work in the hosted service. The new claim is "AWS Glue and Amazon S3 Tables, read-only, with an access key". Some pages also repeat the text in their FAQ data for search engines.
-
-- `static/index.html`
-- `static/use/query-iceberg-without-spark/index.html`
-- `static/use/query-s3-without-athena/index.html`
-- `static/compare/athena/index.html`
-- `static/compare/motherduck/index.html`
-- `static/compare/clickhouse-cloud/index.html`
+[opteryx-app-pages.md](opteryx-app-pages.md) has the exact replacements for eight pages, and what to check before publishing them.

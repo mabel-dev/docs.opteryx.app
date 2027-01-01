@@ -14,6 +14,8 @@ tags:
 
 # Iceberg Redux
 
+> **Update, 1 January 2027.** This post describes Iceberg support as it was in October 2026, and some of its limits have gone. If you run Opteryx yourself, `opteryx-iceberg` 0.2.12 can also write Iceberg tables, reads most nested columns, and applies position delete files and deletion vectors to Parquet data files. It reads with a Google Cloud Storage token if the catalog supplies one. REST catalogs use our own client, so PyIceberg is only needed for SQL, Hive and Glue catalogs. Tables with equality delete files are still refused. [Querying Iceberg](/docs/guides/querying-iceberg#whats-supported) has the current list, and [Connecting an Iceberg Catalog](/docs/guides/connecting-an-iceberg-catalog) covers the hosted service.
+
 ## TL;DR
 
 * [Opteryx](https://opteryx.app)'s catalog began, in December 2025, as an [Apache Iceberg](https://iceberg.apache.org/) catalog. Within a month it had stopped writing Iceberg's metadata. Planning was faster from our own manifests, and we wanted statistics and commit records the format has no room for.

@@ -62,7 +62,7 @@ Storage is reached through one generic `FileSystemConnector`, which picks a file
 
 `DiskConnector` and `GcpCloudStorageConnector` still work as names, but they are backwards-compatible aliases for `FileSystemConnector` rather than separate implementations.
 
-One exception worth knowing: the `READ_*` table functions are bare dataset functions with no per-query authorization layer, so a `gs://` path given to one of them is fetched **anonymously** — a plain unauthenticated HTTPS GET, never this process's ambient service-account credential. GCS's own object-level IAM decides whether that succeeds.
+One exception worth knowing: a `gs://` or `s3://` path given to a `READ_*` table function is never read with this process's own credentials. By default it's fetched **anonymously** — a plain unauthenticated HTTPS GET — and the store's own permissions decide whether that succeeds. To read a private object, name a [stored secret](/docs/reference/sql/advanced/adv-secret-management) with `credentials => '<workspace>.<name>'`, and the read uses that secret.
 
 The complete set of protocols the engine will resolve is `file`, `gs`, `gcs`, `s3`, `http`, `https`, and a bare path; anything else is refused at plan time with `Unsupported storage protocol`.
 
