@@ -145,11 +145,15 @@ access (`p.name`).
 | Kind | Supported |
 |---|---|
 | Literals | numbers, `'strings'`, `TRUE`, `FALSE`, `NULL` |
-| Temporal literals | `DATE '2026-01-01'`, `TIME '...'`, `DATETIME '...'`, `TIMESTAMP '...'`, `DURATION 'P30D'` |
+| Temporal literals | `DATE '2026-01-01'`, `TIME '...'`, `DURATION 'P30D'` (see below) |
 | Current time | `CURRENT_DATE`, `CURRENT_TIME`, `CURRENT_TIMESTAMP` |
 | Parameters | `$name` |
 | Functions | any Opteryx function, `name([DISTINCT] args)`, and `COUNT(*)` |
 | Conditionals | simple and searched `CASE ... END` |
+
+The `DATE` and `TIME` prefix forms work only inside the graph pattern. The surrounding SQL
+refuses them: write `CAST('2026-01-01' AS DATE)` or `'2026-01-01'::DATE` there. Timestamp
+literals (`TIMESTAMP '...'` and `DATETIME '...'`) are not supported in either place yet.
 
 Function names are passed through to Opteryx, so any [function](../functions) works.
 `COLLECT_LIST` becomes `ARRAY_AGG`. A `DURATION` must be a single whole-number unit
