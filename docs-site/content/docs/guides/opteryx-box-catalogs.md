@@ -5,7 +5,7 @@ description: Connect self-hosted Opteryx Box to your Apache Iceberg catalog, wit
 
 # Connecting a Catalog to Opteryx Box
 
-[Opteryx Box](/docs/guides/opteryx-box) queries the tables in your [Apache Iceberg](https://iceberg.apache.org/) catalog. You connect one by adding settings to the `.env` file from [Set Up a Lasting Deployment](/docs/guides/opteryx-box#set-up-a-lasting-deployment). Those settings reach the `api` container only if you also created the `compose.override.yaml` file described there.
+[Opteryx Box](/docs/guides/opteryx-box) queries the tables in your [Apache Iceberg](https://iceberg.apache.org/) catalog. You connect one by adding settings to the `.env` file from the [quick start](/docs/guides/opteryx-box#quick-start).
 
 Your catalog takes the place of the demo one.
 

@@ -12,7 +12,7 @@ description: Secure a self-hosted Opteryx Box with a private network, TLS, a str
 1. Keep the box on a private network.
 2. Put TLS in front of it.
 3. Use a long, random password.
-4. Turn off local reads.
+4. Leave local reads off.
 5. Give the box read-only access to only the data it needs.
 
 ### Keep It on a Private Network
@@ -21,7 +21,7 @@ Make the box reachable only from your network or VPN. **Nothing in the box limit
 
 ### Put TLS in Front
 
-The box serves plain HTTP. Without TLS, the password and your results cross the network unencrypted. Use the reverse proxy or load balancer you already run, and point it at the `ui` container from [Set Up a Lasting Deployment](/docs/guides/opteryx-box#set-up-a-lasting-deployment). There, the box listens on `127.0.0.1:8080`, so a proxy on another machine needs that address changed in `compose.override.yaml`.
+The box serves plain HTTP. Without TLS, the password and your results cross the network unencrypted. Use the reverse proxy or load balancer you already run, and point it at the `ui` container from [Set Up a Lasting Deployment](/docs/guides/opteryx-box#set-up-a-lasting-deployment). There, the box listens on `127.0.0.1:8080`, so a proxy on another machine needs that address changed in `compose.yaml`.
 
 In the proxy:
 
@@ -41,14 +41,14 @@ The box logs each failed sign-in as `sign-in refused for`, so you can alert on i
 
 **Changing the password doesn't sign anyone out.** A browser that's signed in can stay signed in, because its sign-in lasts 30 days and is renewed while it's in use. To sign everyone out, change `OPTERYX_SIGNING_KEY` as well, then run `docker compose up --detach`.
 
-### Turn Off Local Reads
+### Leave Local Reads Off
 
-Set `ALLOW_LOCAL_READS=0` on the `api` container. It's on by default, and while it's on, anyone signed in can use functions such as `READ_CSV` to:
+The box refuses local reads by default. Setting `ALLOW_LOCAL_READS=1` on the `api` container turns them on, and anyone signed in can then use functions such as `READ_CSV` to:
 
 - read files inside the `api` container, which can include secrets such as a generated signing key
 - fetch addresses on your private network that the container can reach
 
-With it off, those reads are refused. Your catalog's tables still work, and so do public files. If you mount secrets into the container, treat this setting as essential.
+You don't need it for your catalog's tables, even when their files are on a private address, or for public files.
 
 On EC2, also require IMDSv2 on the instance.
 
@@ -64,7 +64,7 @@ Studio makes one outside request. Each time it opens, your browser loads the **F
 
 Some links in Studio open our public website, and only when you click them.
 
-Building the images needs the internet. For a closed network, build them on a connected machine and copy them across.
+Downloading the images needs the internet. For a closed network, download them on a connected machine and copy them across.
 
 ## Limits
 
@@ -97,7 +97,7 @@ docker compose logs api
 
 **The catalog panel is empty.** The box couldn't reach the catalog, or wasn't allowed to list it. Look for `could not list catalog` in the log. A new table can take 30 seconds to appear.
 
-**The demo tables are still there after you set up a catalog.** The settings didn't reach the container. Check that `compose.override.yaml` exists and has `env_file: .env`, then run `docker compose up --detach`.
+**The demo tables are still there after you set up a catalog.** The settings didn't reach the container. Check that `compose.yaml` has `env_file: .env` under `api`, then run `docker compose up --detach`.
 
 **Tables are listed, but queries fail with a 403.** The identity can read the catalog but not the files. Allow `s3:GetObject` on the tables' bucket, or `s3tables:GetTableData` for S3 Tables.
 

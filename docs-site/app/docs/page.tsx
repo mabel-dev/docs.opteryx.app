@@ -41,6 +41,12 @@ const GETTING_STARTED: DocSection[] = [
 
 const CORE_CONCEPTS: DocSection[] = [
   {
+    title: "Enterprise security",
+    description: "Lock your people to your billing account with a verified email domain, and protect your data",
+    href: "/docs/core-concepts/enterprise-security",
+    icon: "lock",
+  },
+  {
     title: "Access and permissions",
     description: "Understand how access control works",
     href: "/docs/core-concepts/access-and-permissions",

@@ -26,6 +26,16 @@ API_DOC_SPECS = {
         'status': 'Published',
         'base_url': 'https://control.opteryx.app',
         'summary': 'Billing accounts and membership, payment methods and invoices, workspace lifecycle and catalogs, and the notification feed behind the Studio bell. Access policies are granted in SQL rather than here \u2014 see GRANT and REVOKE.',
+        # Shown above the description of every endpoint with the tag. Kept here,
+        # not in the definition, so a re-export of the spec can't drop it.
+        # Remove when authenticate.opteryx enforces the policy.
+        'tag_notices': {
+            'IDP Policy': (
+                '**Not enforced yet.** Opteryx stores this policy but does not apply it when '
+                'people sign in, so setting one restricts nobody. Do not rely on it as a '
+                'security control. The description below is how it is intended to work.'
+            ),
+        },
         'try_it_live': True,
     },
     'api-opteryx-authenticate.json': {
@@ -917,6 +927,12 @@ def build_api_docs():
             if tags:
                 lines.append(f"**Tags:** {', '.join(tags)}")
                 lines.append('')
+
+            for tag in tags:
+                notice = doc_meta.get('tag_notices', {}).get(tag)
+                if notice:
+                    lines.append(f'> {notice}')
+                    lines.append('')
 
             if description:
                 lines.append(_api_prose(description))

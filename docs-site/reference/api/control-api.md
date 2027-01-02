@@ -1190,6 +1190,8 @@ A lookup that failed and a record that is missing are different errors, on purpo
 
 **Tags:** IDP Policy
 
+> **Not enforced yet.** Opteryx stores this policy but does not apply it when people sign in, so setting one restricts nobody. Do not rely on it as a security control. The description below is how it is intended to work.
+
 Read the account's sign-in requirements.
 
 Any active member may read: knowing the rules you must satisfy to sign in
@@ -1248,6 +1250,8 @@ tickets. Changing them is billing_admin-only.
 **Request:** <span class="ep-verb ep-verb--put">put</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>idp-policy</code>
 
 **Tags:** IDP Policy
+
+> **Not enforced yet.** Opteryx stores this policy but does not apply it when people sign in, so setting one restricts nobody. Do not rely on it as a security control. The description below is how it is intended to work.
 
 Replace the account's sign-in requirements.
 
@@ -1358,6 +1362,8 @@ tightening a policy cannot be outlived by sessions that predate it.
 
 **Tags:** IDP Policy
 
+> **Not enforced yet.** Opteryx stores this policy but does not apply it when people sign in, so setting one restricts nobody. Do not rely on it as a security control. The description below is how it is intended to work.
+
 Remove the account's sign-in requirements entirely.
 
 Deliberately unguarded, unlike the write path: removing a restriction can
@@ -1417,6 +1423,8 @@ what an attacker holding a stale machine credential would want to do.
 **Request:** <span class="ep-verb ep-verb--get">get</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>idp-policy/<wbr>denials</code>
 
 **Tags:** IDP Policy
+
+> **Not enforced yet.** Opteryx stores this policy but does not apply it when people sign in, so setting one restricts nobody. Do not rely on it as a security control. The description below is how it is intended to work.
 
 Recent sign-ins this account's policy refused.
 
@@ -1495,6 +1503,8 @@ denials" is the normal, healthy state and must not read as an error.
 **Request:** <span class="ep-verb ep-verb--post">post</span><code>/<wbr>v1/<wbr>accounts/<wbr>{account_id}/<wbr>idp-policy/<wbr>preview</code>
 
 **Tags:** IDP Policy
+
+> **Not enforced yet.** Opteryx stores this policy but does not apply it when people sign in, so setting one restricts nobody. Do not rely on it as a security control. The description below is how it is intended to work.
 
 Report who a candidate policy would admit, writing nothing.
 

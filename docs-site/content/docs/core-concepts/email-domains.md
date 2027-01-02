@@ -16,7 +16,7 @@ Domain locking controls **billing-account membership**, and nothing else. Read t
 - **It does not stop other organisations sharing data with your people.** Being a member of a billing account is about who pays, not what you can see (see [Billing accounts](/docs/core-concepts/billing-accounts)). Another organisation can't name someone with an `@acme.com` address as one of a new workspace's initial users, but it can grant them access to one of *its* existing workspaces afterwards, and they can query it. Their usage there is charged to that organisation, not to you.
 - **It does not move anyone.** Verifying a domain does not pull in people who already belong to another billing account. You see who they are and decide, one at a time, whether to move them or leave them where they are.
 - **It does not remove anyone.** Removing a domain, or letting it lapse, lifts the lock. Nobody is taken out of your account.
-- **It does not sign people in.** Which identity providers people may use is a separate setting. Domain locking applies to whoever signs in with an address in the domain, however they signed in.
+- **It does not control how people sign in.** You can't yet restrict your people to one identity provider, or require MFA, in Opteryx. Domain locking applies to whoever signs in with an address in the domain, however they signed in.
 - **It does not cover personal addresses.** Someone who signs in with `jo@gmail.com` is not locked, even if they work for you. Public email providers (Gmail, Outlook, iCloud, Yahoo, Proton and others) cannot be claimed at all.
 
 ## Who is locked
@@ -83,6 +83,7 @@ Everything about a domain - adding it, verifying it, its policy, the people else
 
 ## Related
 
+- [Enterprise security](/docs/core-concepts/enterprise-security) - the other controls for organisations
 - [Managing your email domain](/docs/guides/managing-your-email-domain) - setting it up, step by step
 - [Joining your organisation](/docs/guides/joining-your-organisation) - what people in your domain see
 - [Billing accounts](/docs/core-concepts/billing-accounts)

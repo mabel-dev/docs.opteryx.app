@@ -2,6 +2,8 @@
 
 Opteryx uses workspaces as the default permission boundary. Within a workspace, access is granted with a **role** on a **resource pattern** - a glob over `collection.dataset` (e.g. `analytics.*` for every dataset in a collection, or `analytics.sales` for one dataset). A grant on `*` covers the whole workspace.
 
+To control which billing account your organisation's people belong to, see [Enterprise security](/docs/core-concepts/enterprise-security).
+
 ## Roles and capabilities
 
 | Action | reader | writer | owner |

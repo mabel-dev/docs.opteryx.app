@@ -97,6 +97,9 @@
       {
         "Accounts & Access": [
           {
+            "Enterprise security": "core-concepts/enterprise-security.md"
+          },
+          {
             "Access and permissions": "core-concepts/access-and-permissions.md"
           },
           {
