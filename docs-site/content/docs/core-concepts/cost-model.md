@@ -150,5 +150,4 @@ stored, so the amount of data a query reads may change over time.
   and the change takes effect at the start of the next billing month after that
   notice. If a change increases what you pay and you don't want to accept it,
   you can close your account before it takes effect.
-- All prices are exclusive of VAT and any other applicable taxes, which are
-  added where required by law.
+- Prices are in GBP. No VAT is charged.
