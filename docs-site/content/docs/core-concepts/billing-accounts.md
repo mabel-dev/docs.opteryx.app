@@ -12,7 +12,7 @@ An organisation can also tie its email domain to its billing account, so that pe
 | --- | :---: | :---: |
 | See the account and which workspaces it pays for | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
 | See the account's usage and current charges | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
-| Add or change the payment method | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
+| Add, change or remove the payment method | | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
 | Incur charges against the account | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
 | Edit the account record (name, tax ID, billing address) | | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
 | Invite and remove members | | <img src="/images/square-check.svg" alt="Allowed" class="table-check" /> |
@@ -23,7 +23,7 @@ An organisation can also tie its email domain to its billing account, so that pe
 
 **member** is the ordinary state: your usage is charged here, and you can see what it is costing. That is the whole of it. A member cannot change what the account says on an invoice, cannot change who else is on it, and cannot create or delete anything. If you are a member and you need something on this list changed, a billing admin has to do it.
 
-The one thing a member can do that looks administrative is **attach a payment method**. That is deliberate: an account with no card can't be charged, so its usage stops when it reaches the free allowance instead of going past it (see [Cost Model](/docs/core-concepts/cost-model)), and anyone blocked by that should be able to unblock it without waiting for an admin. Adding a card cannot remove one that is already there.
+That includes the **payment method**: only a billing admin can add, change or remove the card. An account with no card can't be charged, so its queries stop when it reaches the day's free allowance instead of going past it (see [Cost Model](/docs/core-concepts/cost-model)). If that happens to you as a member, ask a billing admin to add a card, or wait for the allowance to reset at 00:00 UTC.
 
 ## Invites
 
